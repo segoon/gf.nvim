@@ -5,7 +5,7 @@ local M = {}
 ---@return gf.Matcher
 local function read(path)
 	local spec = dofile(path)
-	validate.options("discovery", spec, { desc = true, filetypes = true, match = true })
+	validate.options("discovery", spec, { desc = true, filetypes = true, basenames = true, match = true })
 	return validate.provider("discovery", spec, false)
 end
 
@@ -13,7 +13,7 @@ end
 ---@return table<string,gf.Matcher>, string[]
 function M.scan()
 	local groups, dirs = {}, {}
-	for _, path in ipairs(vim.api.nvim_get_runtime_file("gf/matchers/*.lua", true)) do
+	for _, path in ipairs(vim.api.nvim_get_runtime_file("lua/gf/matchers/*.lua", true)) do
 		local dir = vim.fs.dirname(path)
 		if not groups[dir] then
 			groups[dir] = {}

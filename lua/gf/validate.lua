@@ -62,7 +62,26 @@ function V.provider(op, spec, allow_callback)
 			allow_callback and "Pass a callback or Lua module name." or "Pass a Lua module name."
 		)
 	end
-	return { desc = spec.desc, filetypes = V.filetypes(op, spec.filetypes), match = spec.match }
+	local filetypes = V.filetypes(op, spec.filetypes)
+	local aliases = spec.basenames
+	if aliases ~= nil then
+		local remedy = "Map each exact basename to one of this matcher's declared filetypes."
+		if type(aliases) ~= "table" then
+			V.fail(op, "basenames", aliases, remedy)
+		end
+		for basename, ft in pairs(aliases) do
+			if
+				not V.text(basename)
+				or basename:find("[/\\]")
+				or not V.text(ft)
+				or ft == "*"
+				or not vim.tbl_contains(filetypes, ft)
+			then
+				V.fail(op, "basenames", aliases, remedy)
+			end
+		end
+	end
+	return { desc = spec.desc, filetypes = filetypes, basenames = vim.deepcopy(aliases), match = spec.match }
 end
 
 return V

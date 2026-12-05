@@ -14,11 +14,11 @@ vim.opt.path = { root .. "/one", root .. "/two" }
 vim.opt.runtimepath:prepend(path)
 vim.o.loadplugins = true
 local extension = root .. "/company"
-vim.fn.mkdir(extension .. "/gf/matchers", "p")
+vim.fn.mkdir(extension .. "/lua/gf/matchers", "p")
 vim.fn.mkdir(extension .. "/lua/company", "p")
 vim.fn.writefile(
 	{ 'return {desc="Follow company build paths",filetypes={"companybuild"},match="company.paths"}' },
-	extension .. "/gf/matchers/company.paths.lua"
+	extension .. "/lua/gf/matchers/company.paths.lua"
 )
 vim.fn.writefile({ "return function(ctx) return {path=ctx.line_content} end" }, extension .. "/lua/company/paths.lua")
 require("lazy").setup({
@@ -36,6 +36,7 @@ require("lazy").setup({
 assert(not package.loaded.gf)
 vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
 assert(package.loaded.gf)
+assert(package.loaded["gf.matchers.cmake.init"])
 local expected = root .. (counted and "/two/target" or "/one/target")
 assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))
 

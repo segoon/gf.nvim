@@ -1,4 +1,5 @@
 local nav = require("gf.navigation")
+local script = vim.fs.joinpath(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h"), "schema.cjs")
 
 ---@param buf integer
 local function contents(buf)
@@ -12,7 +13,7 @@ return function(ctx)
 		return {}
 	end
 	local ft = vim.bo[ctx.bufnr].filetype
-	local result = nav.adapter("schema", {
+	local result = nav.adapter(script, {
 		filename = filename,
 		text = contents(ctx.bufnr),
 		cursor = { ctx.line, ctx.col - 1 },
@@ -28,7 +29,7 @@ return function(ctx)
 		else
 			return { path = result.path }
 		end
-		result = nav.adapter("schema", { filename = result.path, pointer = result.pointer, text = text })
+		result = nav.adapter(script, { filename = result.path, pointer = result.pointer, text = text })
 	end
 	if not result then
 		return {}

@@ -1,8 +1,8 @@
-local nav = require("gf.navigation")
+local reference = require("gf.matchers.support.build_reference")
 
 ---@param ctx gf.Context
 return function(ctx)
-	local var, suffix = nav.reference(ctx, "%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
+	local var, suffix = reference(ctx, "%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
 	if not var or not vim.tbl_contains({ "LIST", "SOURCE", "BINARY" }, var) then
 		return {}
 	end

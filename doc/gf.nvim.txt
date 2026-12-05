@@ -31,7 +31,7 @@ Call `require("gf").gf()` to dispatch directly.
 
 RUNTIME MATCHER DISCOVERY                                 *gf.nvim-discovery*
 
-Place gf/matchers/company.paths.lua in a plugin or your configuration: >lua
+Place lua/gf/matchers/company.paths.lua in a plugin or your configuration: >lua
 
     return {
       desc = "Follow company build paths",
@@ -47,6 +47,15 @@ in lua/company/paths.lua under the same runtime root: >lua
 The declaration filename supplies the name company.paths. Omit filetypes for
 wildcard activation; use {} for explicit-only activation. Use a module name
 for match. Dispatch loads the implementation only when it reaches the matcher.
+
+To migrate an extension, move gf/matchers/company.paths.lua to
+lua/gf/matchers/company.paths.lua. Its match module can stay in place.
+
+A declaration can also select its matcher by exact filename. For example,
+the bundled ya.make declaration sets basenames = { ["ya.make"] = "yamake" }.
+This activates that matcher when the session enables the buffer filetype,
+the declared alias, or all filetypes. Other yamake matchers still use their
+own activation rules.
 
 Registry queries and :checkhealth gf discover visible declarations even
 before setup. Root order and then lexical filename order determine discovery
@@ -200,7 +209,7 @@ HEALTH                                                        *gf.nvim-health*
 
 Run `:checkhealth gf` for a read-only inventory. Example: >
     Registered matchers:
-      • ya_make  filetype: yamake  module: gf.ya_make (deferred)
+      • ya_make  filetype: yamake  module: gf.matchers.ya_make.init (deferred)
 
     Filetypes:
       • *
@@ -231,7 +240,7 @@ escapes, ~1 (slash), and ~0 (tilde) are supported. Loaded buffers supply the
 current text. Remote URLs and named anchors decline.
 Requires Node.js and yaml v2 for position-aware parsing of both formats.
 Install the npm package yaml@2 where Node can resolve it from the plugin's
-scripts directory, or set NODE_PATH to the containing node_modules directory.
+schema adapter directory, or set NODE_PATH to the containing node_modules directory.
 
 MAKE INVOCATION PATHS                                          *gf.nvim-make*
 

@@ -51,8 +51,8 @@ local function report()
 end
 local output = report()
 for _, name in ipairs({ "cmake", "schema_ref", "makefile", "typescript" }) do
-	assert(output:find("module: gf." .. name .. " (deferred)", 1, true), output)
-	assert(not package.loaded["gf." .. name])
+	assert(output:find("module: gf.matchers." .. name .. ".init (deferred)", 1, true), output)
+	assert(not package.loaded["gf.matchers." .. name .. ".init"])
 end
 for _, text in ipairs({
 	"Registered matchers",

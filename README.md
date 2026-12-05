@@ -23,12 +23,12 @@ Place a declaration and its implementation under any visible runtime root,
 such as your Neovim config directory or an extension plugin:
 
 ```text
-gf/matchers/company.paths.lua    declaration
+lua/gf/matchers/company.paths.lua    declaration
 lua/company/paths.lua            implementation
 ```
 
 ```lua
--- gf/matchers/company.paths.lua
+-- lua/gf/matchers/company.paths.lua
 return {
   desc = "Follow company build paths",
   filetypes = { "companybuild" },
@@ -40,6 +40,15 @@ For a filetype whose lines each contain one absolute path, the implementation
 can return `function(ctx) return { path = ctx.line_content } end`. The filename
 of the declaration supplies the matcher name, including any dots. The module
 loads when dispatch reaches it.
+
+To migrate an extension, move gf/matchers/company.paths.lua to
+lua/gf/matchers/company.paths.lua. Its match module can stay in place.
+
+A declaration can also select its matcher by exact filename. For example,
+the bundled ya.make declaration sets basenames = { ["ya.make"] = "yamake" }.
+This activates that matcher when the session enables the buffer filetype,
+the declared alias, or all filetypes. Other yamake matchers still use their
+own activation rules.
 
 Adding, removing or reordering runtime roots updates the registry and
 reconciles open buffers automatically. Roots are searched in runtime order,
@@ -85,7 +94,7 @@ and loaded buffers with active matchers. A typical report looks like this:
 
 ```text
 Registered matchers:
-  • ya_make  filetype: yamake  module: gf.ya_make (deferred)
+  • ya_make  filetype: yamake  module: gf.matchers.ya_make.init (deferred)
 
 Filetypes:
   • *

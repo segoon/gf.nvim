@@ -8,9 +8,10 @@ local function write(file, code)
 	vim.fn.writefile({ code }, file)
 end
 local function declare(dir, name, code)
-	write(dir .. "/gf/matchers/" .. name .. ".lua", code)
+	write(dir .. "/lua/gf/matchers/" .. name .. ".lua", code)
 end
 local company = 'return {desc="Follow company build paths",filetypes={"companybuild"},match="company.paths"}'
+write(b .. "/gf/matchers/obsolete.lua", company)
 declare(b, "company.paths", company)
 declare(b, "override", company)
 declare(b, "after", company)
@@ -23,7 +24,7 @@ write(b .. "/lua/company/paths.lua", "return function(ctx) return {path=ctx.line
 local scans = 0
 local runtime_files = api.nvim_get_runtime_file
 api.nvim_get_runtime_file = function(pattern, all)
-	if pattern == "gf/matchers/*.lua" then
+	if pattern == "lua/gf/matchers/*.lua" then
 		scans = scans + 1
 	end
 	return runtime_files(pattern, all)
@@ -36,12 +37,16 @@ gf.register_matcher({ name = "override", desc = "Explicit", match = "custom.over
 vim.opt.rtp:prepend(b)
 vim.opt.rtp:prepend(a)
 local registry = gf.matchers()
+assert(not registry.obsolete)
 assert(registry["company.paths"].desc == "Alternate")
 assert(registry.after.match == "company.paths" and registry.override.desc == "Explicit")
 assert(not registry.no_desc and not registry.bad_match)
 local errors = table.concat(messages, "\n")
 for _, pair in ipairs({ { "after", "broken declaration" }, { "no_desc", "desc" }, { "bad_match", "match" } }) do
-	assert(errors:find(a .. "/gf/matchers/" .. pair[1] .. ".lua", 1, true) and errors:find(pair[2], 1, true), errors)
+	assert(
+		errors:find(a .. "/lua/gf/matchers/" .. pair[1] .. ".lua", 1, true) and errors:find(pair[2], 1, true),
+		errors
+	)
 end
 assert(#messages == 3)
 local rows = gf._health_snapshot().matchers
@@ -115,3 +120,39 @@ api.nvim_exec_autocmds("VimEnter", {})
 assert(vim.wait(1000, function()
 	return vim.fn.maparg("gf", "n") ~= ""
 end))
+
+local bundled = { "cmake", "makefile", "schema_ref", "typescript", "ya_make" }
+local function check_bundled(visible)
+	local all = gf.matchers()
+	for _, name in ipairs(bundled) do
+		local module = "gf.matchers." .. name .. ".init"
+		if visible then
+			assert(all[name].match == module)
+		else
+			assert(all[name] == nil)
+		end
+		assert(not package.loaded[module])
+	end
+end
+check_bundled(false)
+vim.opt.rtp:prepend(".")
+check_bundled(true)
+vim.opt.rtp:remove(".")
+check_bundled(false)
+vim.opt.rtp:prepend(".")
+check_bundled(true)
+vim.bo.filetype = ""
+gf.setup({ filetypes = { "yamake" } })
+gf.register_matcher({
+	name = "other-yamake",
+	desc = "Ordinary filetype provider",
+	filetypes = { "yamake" },
+	match = "unused",
+})
+local active = gf.matchers({ buffer = buf })
+assert(active.ya_make and not active["other-yamake"] and vim.bo.filetype == "")
+gf.setup({ filetypes = { "lua" } })
+assert(not gf.matchers({ buffer = buf }).ya_make)
+gf.setup()
+gf.register_matcher({ name = "ya_make", desc = "Replacement", filetypes = { "yamake" }, match = "unused" })
+assert(not gf.matchers({ buffer = buf }).ya_make)

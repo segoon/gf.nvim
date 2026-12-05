@@ -1,5 +1,5 @@
 return {
 	desc = "Follow local JSON and YAML schema references",
 	filetypes = { "json", "yaml" },
-	match = "gf.schema_ref",
+	match = "gf.matchers.schema_ref.init",
 }

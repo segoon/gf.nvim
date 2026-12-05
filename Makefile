@@ -13,7 +13,7 @@ test:
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua counted
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua extension
 format:
-	stylua lua tests gf
+	stylua lua tests
 lint:
-	stylua --check lua tests gf
-	luacheck lua tests gf --std luajit --globals vim --max-line-length 140
+	stylua --check lua tests
+	luacheck lua tests --std luajit --globals vim --max-line-length 140

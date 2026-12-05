@@ -79,51 +79,14 @@ function M.follow(name, result)
 	return open(result.path, result.line and { result.line, (result.col or 1) - 1 })
 end
 
----Select a variable and its literal suffix from a build-file argument.
----@param ctx gf.Context
----@param pattern string Lua pattern capturing the variable
----@return string?, string?
-function M.reference(ctx, pattern)
-	local line, col = ctx.line_content, ctx.col
-	local i = 1
-	while i <= #line do
-		local c = line:sub(i, i)
-		if c == "#" then
-			break
-		end
-		local quoted = c == '"' or c == "'"
-		local start = quoted and i + 1 or i
-		local a, b, var = line:find(pattern, start)
-		local boundary = quoted or i == 1 or line:sub(i - 1, i - 1):match("[%s(=;:]")
-		if a == start and boundary then
-			local stop = quoted and line:find(c, b + 1, true) or line:find("[%s()#;\"']", b + 1)
-			local last = (stop or #line + 1) - 1
-			local suffix = line:sub(b + 1, last)
-			if col >= start and col <= last and suffix ~= "" and not suffix:find("[$%*%?]") then
-				return var, suffix
-			end
-			i = last + (quoted and 2 or 1)
-		elseif quoted then
-			i = (line:find(c, start, true) or #line) + 1
-		else
-			i = i + 1
-		end
-	end
-end
-
-local scripts =
-	vim.fs.joinpath(vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(debug.getinfo(1, "S").source:sub(2)))), "scripts")
----@param name string
+---@param script string Absolute path to the Node adapter.
 ---@param data table
 ---@return table?
-function M.adapter(name, data)
+function M.adapter(script, data)
 	if vim.fn.executable("node") == 0 then
 		return
 	end
-	local result = vim.system(
-		{ "node", vim.fs.joinpath(scripts, name .. ".cjs") },
-		{ stdin = vim.json.encode(data), text = true }
-	):wait()
+	local result = vim.system({ "node", script }, { stdin = vim.json.encode(data), text = true }):wait()
 	if result.code == 0 and result.stdout ~= "" then
 		return vim.json.decode(result.stdout)
 	end

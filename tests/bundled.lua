@@ -30,7 +30,7 @@ local function missing(needle)
 	assert(buf == vim.api.nvim_get_current_buf() and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
 end
 local function declined(name)
-	assert(vim.deep_equal(require("gf." .. name)(require("gf.context")()), {}))
+	assert(vim.deep_equal(require("gf.matchers." .. name .. ".init")(require("gf.context")()), {}))
 end
 file("cm/helper file")
 origin("cm/module.cmake", "cmake", { 'include("${UNKNOWN}/a" "${CMAKE_CURRENT_LIST_DIR}/helper file")' }, 1, "helper")
