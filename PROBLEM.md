@@ -6,7 +6,7 @@ Stock Neovim extracts a filename using `'isfname'`, searches `'path'`, tries ext
 
 ## Existing behavior
 
-`require("gf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("gf").gf()`. It calls registered matchers active in the buffer, passing the buffer, window and count. A handled result ends dispatch. When all decline, native gf receives the original count. [Implementation](lua/gf.lua) · [Configuration](README.md)
+`require("gf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("gf").gf()`. It calls registered matchers active in the buffer, passing the invoking cursor context. A path or URL destination ends dispatch; an empty table declines. When all decline, native gf receives the original count. [Implementation](lua/gf.lua) · [Configuration](README.md)
 
 ## Survey of 30 file types
 

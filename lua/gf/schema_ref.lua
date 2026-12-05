@@ -9,13 +9,13 @@ end
 return function(ctx)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
 	if filename == "" then
-		return false
+		return {}
 	end
 	local ft = vim.bo[ctx.bufnr].filetype
 	local result = nav.adapter("schema", {
 		filename = filename,
 		text = contents(ctx.bufnr),
-		cursor = vim.api.nvim_win_get_cursor(ctx.winid),
+		cursor = { ctx.line, ctx.col - 1 },
 		format = (ft == "json" or ft == "yaml") and ft or nil,
 	})
 	if result and result.pointer ~= nil then
@@ -26,15 +26,15 @@ return function(ctx)
 		elseif vim.fn.filereadable(result.path) == 1 then
 			text = table.concat(vim.fn.readfile(result.path), "\n")
 		else
-			return nav.missing(result.path)
+			return { path = result.path }
 		end
 		result = nav.adapter("schema", { filename = result.path, pointer = result.pointer, text = text })
 	end
 	if not result then
-		return false
+		return {}
 	end
 	if result.unresolved then
-		return nav.error("gf: unresolved JSON Pointer #" .. result.unresolved)
+		error("gf: unresolved JSON Pointer #" .. result.unresolved, 0)
 	end
-	return nav.open(result.path, result.position)
+	return { path = result.path, line = result.position[1], col = result.position[2] + 1 }
 end

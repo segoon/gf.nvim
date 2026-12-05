@@ -15,12 +15,21 @@ end
 
 ---@param path string
 ---@param position? integer[] Neovim cursor coordinates.
-function M.open(path, position)
-	local buf = vim.fn.bufnr(path)
-	if (buf < 0 or not vim.api.nvim_buf_is_loaded(buf)) and vim.fn.filereadable(path) == 0 then
-		return M.missing(path)
+local function open(path, position)
+	local absolute = vim.fn.fnamemodify(path, ":p")
+	if vim.fn.filereadable(path) == 0 then
+		local loaded = false
+		for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+			if vim.api.nvim_buf_is_loaded(buf) and vim.api.nvim_buf_get_name(buf) == absolute then
+				loaded = true
+				break
+			end
+		end
+		if not loaded then
+			return M.missing(path)
+		end
 	end
-	if vim.api.nvim_buf_get_name(0) ~= path then
+	if vim.api.nvim_buf_get_name(0) ~= absolute then
 		vim.api.nvim_cmd({ cmd = "edit", args = { path }, magic = { file = false } }, {})
 	end
 	if position then
@@ -29,12 +38,53 @@ function M.open(path, position)
 	return true
 end
 
+---@param value any
+local function positive_integer(value)
+	return type(value) == "number" and value > 0 and value < math.huge and value == math.floor(value)
+end
+
+---@param name string
+---@param result gf.Result
+---@return boolean handled
+function M.follow(name, result)
+	local op = "gf matcher " .. name
+	local validate = require("gf.validate")
+	if type(result) ~= "table" then
+		validate.fail(op, "result", result, "Return {}, {path = ...}, or {url = ...}.")
+	end
+	if next(result) == nil then
+		return false
+	end
+	if result.url ~= nil then
+		validate.options(op, result, { url = true })
+		if not validate.text(result.url) then
+			validate.fail(op, "url", result.url, "Supply a URL.")
+		end
+		local process, err = vim.ui.open(result.url)
+		if not process then
+			return M.error(op .. ": " .. tostring(err))
+		end
+		return true
+	end
+	validate.options(op, result, { path = true, line = true, col = true })
+	if not validate.text(result.path) then
+		validate.fail(op, "path", result.path, "Supply a file path.")
+	end
+	if result.line ~= nil and not positive_integer(result.line) then
+		validate.fail(op, "line", result.line, "Supply a one-based line number.")
+	end
+	if result.col ~= nil and (not result.line or not positive_integer(result.col)) then
+		validate.fail(op, "col", result.col, "Supply a line and a one-based byte column.")
+	end
+	return open(result.path, result.line and { result.line, (result.col or 1) - 1 })
+end
+
 ---Select a variable and its literal suffix from a build-file argument.
+---@param ctx gf.Context
 ---@param pattern string Lua pattern capturing the variable
 ---@return string?, string?
-function M.reference(pattern)
-	local line = vim.api.nvim_get_current_line()
-	local col = vim.api.nvim_win_get_cursor(0)[2] + 1
+function M.reference(ctx, pattern)
+	local line, col = ctx.line_content, ctx.col
 	local i = 1
 	while i <= #line do
 		local c = line:sub(i, i)

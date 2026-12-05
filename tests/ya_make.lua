@@ -62,7 +62,7 @@ end
 select(a, 3)
 vim.b.gf = nil
 local function declines()
-	return require("gf.ya_make")({ bufnr = 0, winid = 0, count = 0 }) == false
+	return vim.deep_equal(require("gf.ya_make")(require("gf.context")()), {})
 end
 assert(declines())
 select(a, 7)
@@ -84,6 +84,7 @@ gf.register_matcher({
 	filetypes = { "yamake" },
 	match = function()
 		later = later + 1
+		return {}
 	end,
 })
 select(a, 1, 10)

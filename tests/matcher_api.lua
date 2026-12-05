@@ -1,0 +1,93 @@
+vim.opt.runtimepath:prepend(".")
+local gf = require("gf")
+local api = vim.api
+local function register(fn)
+	gf.register_matcher({ name = "fixture", desc = "Resolve test reference", filetypes = { "x" }, match = fn })
+end
+gf.setup()
+vim.bo.filetype = "x"
+vim.bo.bufhidden = "hide"
+local path = vim.fn.tempname() .. " [%#].txt"
+vim.fn.writefile({ "one", "éabc" }, path)
+local line = 'é "${SRC}/one.h" "${GEN}/${ARCH}/two.h"'
+api.nvim_buf_set_lines(0, 0, -1, false, { line })
+local col = line:find("GEN", 1, true)
+api.nvim_win_set_cursor(0, { 1, col - 1 })
+local source = api.nvim_get_current_buf()
+local url = "https://example.test/a?b=c#d"
+local opened = {}
+vim.ui.open = function(value)
+	table.insert(opened, value)
+	return {}
+end
+register(function(ctx)
+	assert(ctx.line == 1 and ctx.col == col and ctx.line_content == line)
+	return { url = url }
+end)
+gf.gf()
+assert(vim.deep_equal(opened, { url }))
+vim.ui.open = function()
+	return nil, "launch failed"
+end
+gf.gf()
+assert(vim.v.errmsg:find("launch failed", 1, true))
+for _, value in ipairs({
+	true,
+	false,
+	"bad",
+	{ line = 2 },
+	{ path = path, col = 1 },
+	{ path = path, line = 0 },
+	{ path = path, url = url },
+	{ url = url, other = true },
+	{ path = "" },
+}) do
+	register(function()
+		return value
+	end)
+	local ok, err = pcall(gf.gf)
+	assert(not ok and err:find("fixture", 1, true))
+end
+register(function() end)
+assert(not pcall(gf.gf))
+register(function()
+	return { path = path, line = 2, col = 3 }
+end)
+gf.gf()
+assert(api.nvim_buf_get_name(0) == path and vim.deep_equal(api.nvim_win_get_cursor(0), { 2, 2 }))
+vim.bo.filetype = "x"
+register(function()
+	return { path = path, line = 1 }
+end)
+gf.gf()
+assert(vim.deep_equal(api.nvim_win_get_cursor(0), { 1, 0 }))
+api.nvim_set_current_buf(source)
+local m = require("gf.matcher")
+local pattern = '"([^"]+)"'
+assert(m.capture_at(line, col, pattern) == "${GEN}/${ARCH}/two.h")
+assert(m.capture_at(line, #line, pattern) == "${GEN}/${ARCH}/two.h")
+assert(m.capture_at(line, col - 4, pattern) == nil)
+local vars = { GEN = "/a%1", ARCH = "${GEN}" }
+local function expand(token)
+	return m.expand(token, "%${([%w_]+)}", function(key)
+		return vars[key]
+	end)
+end
+assert(expand("${GEN}/${GEN}/${ARCH}") == "/a%1//a%1/${GEN}")
+assert(expand("${SRC}/${GEN}") == nil and expand("plain") == nil)
+register(function(ctx)
+	local token = m.capture_at(ctx.line_content, ctx.col, pattern)
+	local resolved = token and expand(token)
+	return resolved and { path = resolved } or {}
+end)
+vars.GEN = vim.fs.dirname(path)
+vars.ARCH = "nested"
+local target = vars.GEN .. "/nested/two.h"
+vim.fn.mkdir(vim.fs.dirname(target), "p")
+vim.fn.writefile({}, target)
+gf.gf()
+assert(api.nvim_buf_get_name(0) == target)
+api.nvim_set_current_buf(source)
+vars.ARCH = nil
+assert(not pcall(gf.gf)) -- native gf receives the unresolved reference
+assert(api.nvim_get_current_buf() == source)

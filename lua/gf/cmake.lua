@@ -2,16 +2,14 @@ local nav = require("gf.navigation")
 
 ---@param ctx gf.Context
 return function(ctx)
-	local var, suffix = nav.reference("%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
+	local var, suffix = nav.reference(ctx, "%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
 	if not var or not vim.tbl_contains({ "LIST", "SOURCE", "BINARY" }, var) then
-		return false
+		return {}
 	end
 	local dir = (vim.b[ctx.bufnr].gf or {})["cmake_" .. var:lower() .. "_dir"]
 	if var == "LIST" and not dir then
 		local depth = 0
-		for _, line in
-			ipairs(vim.api.nvim_buf_get_lines(ctx.bufnr, 0, vim.api.nvim_win_get_cursor(ctx.winid)[1], false))
-		do
+		for _, line in ipairs(vim.api.nvim_buf_get_lines(ctx.bufnr, 0, ctx.line, false)) do
 			local cmd = line:lower():match("^%s*([%a_]+)%s*%(")
 			if cmd == "function" or cmd == "macro" then
 				depth = depth + 1
@@ -22,5 +20,8 @@ return function(ctx)
 		local file = vim.api.nvim_buf_get_name(ctx.bufnr)
 		dir = depth == 0 and file ~= "" and vim.fs.dirname(file)
 	end
-	return type(dir) == "string" and vim.startswith(dir, "/") and nav.open(vim.fs.joinpath(dir, suffix))
+	if type(dir) == "string" and vim.startswith(dir, "/") and suffix then
+		return { path = vim.fs.joinpath(dir, suffix) }
+	end
+	return {}
 end

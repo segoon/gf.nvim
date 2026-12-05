@@ -2,16 +2,21 @@ local M = {}
 local api = vim.api
 local validate = require("gf.validate")
 
----@class gf.Context
----@field bufnr integer
----@field winid integer
----@field count integer
+---@class gf.Path
+---@field path string
+---@field line? integer
+---@field col? integer
+
+---@class gf.Url
+---@field url string
+
+---@alias gf.Result gf.Path|gf.Url|table<unknown, never>
 
 ---@class gf.Registration
 ---@field desc string
 ---@field name string
 ---@field filetypes? string[]
----@field match string|fun(ctx:gf.Context):boolean?
+---@field match string|fun(ctx:gf.Context):gf.Result
 
 ---@class gf.Selector
 ---@field buffer integer
@@ -24,7 +29,7 @@ local validate = require("gf.validate")
 ---@class gf.Matcher
 ---@field desc string
 ---@field filetypes string[]
----@field match string|fun(ctx:gf.Context):boolean?
+---@field match string|fun(ctx:gf.Context):gf.Result
 
 ---@type table<string,gf.Matcher>
 local providers = {
@@ -180,7 +185,7 @@ end
 
 ---Follow the reference at the cursor with the effective matcher sequence.
 function M.gf()
-	local ctx = { bufnr = api.nvim_get_current_buf(), winid = api.nvim_get_current_win(), count = vim.v.count }
+	local ctx = require("gf.context")()
 	for _, name in ipairs(active[ctx.bufnr] or {}) do
 		local callback = providers[name].match
 		if type(callback) == "string" then
@@ -190,7 +195,7 @@ function M.gf()
 			end
 			callback = loaded
 		end
-		if callback(ctx) then
+		if require("gf.navigation").follow(name, callback(ctx)) then
 			return
 		end
 	end

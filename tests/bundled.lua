@@ -24,14 +24,13 @@ end
 local function missing(needle)
 	local buf, pos = vim.api.nvim_get_current_buf(), vim.api.nvim_win_get_cursor(0)
 	vim.v.errmsg = ""
-	vim.cmd.normal("gf")
-	assert(vim.v.errmsg:find(needle, 1, true), vim.v.errmsg)
+	local ok, err = pcall(vim.cmd.normal, "gf")
+	local message = ok and vim.v.errmsg or tostring(err)
+	assert(message:find(needle, 1, true), message)
 	assert(buf == vim.api.nvim_get_current_buf() and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
 end
 local function declined(name)
-	assert(
-		not require("gf." .. name)({ bufnr = vim.api.nvim_get_current_buf(), winid = vim.api.nvim_get_current_win() })
-	)
+	assert(vim.deep_equal(require("gf." .. name)(require("gf.context")()), {}))
 end
 file("cm/helper file")
 origin("cm/module.cmake", "cmake", { 'include("${UNKNOWN}/a" "${CMAKE_CURRENT_LIST_DIR}/helper file")' }, 1, "helper")

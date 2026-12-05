@@ -34,7 +34,8 @@ gf.enable_matcher({ filetype = "yamake", buffer = 0 })
 gf.disable_matcher({ filetype = "yamake", buffer = 0 })
 ```
 
-A callback receives `bufnr`, `winid`, and `count`. Return true when handled.
+A callback receives the cursor context and returns a destination table. See
+`:help gf.nvim-matcher-api` for the callback contract.
 Registration works before or after setup. To restrict automatic activation,
 pass `filetypes = { "yamake", "companybuild" }` to setup. Explicit selections
 apply only to the selected buffer. See `:help gf.nvim-matchers` for precedence
@@ -101,3 +102,48 @@ print(entry.desc)
 A filetype list matches any listed type and includes wildcard providers. A
 buffer filter selects active providers. Together the filters select their
 intersection. See `:help gf.nvim-registry`.
+
+## Write a matcher
+
+A callback receives `bufnr`, `winid`, `count`, one-based `line` and byte
+`col`, and `line_content` without its newline. Return `{}` to decline,
+`{ path = path }` to open a file, or `{ url = url }` to use Neovim's URL
+opener. File results can specify a line and optional byte column, also
+one-based. To migrate a callback, replace boolean or nil returns with
+these tables and let the dispatcher perform the jump.
+
+For filetype X, register the following module as the matcher. With
+`vim.b.x_dirs = { GEN = "/build", ARCH = "debug" }`, placing the cursor
+in the second path of `include "${SRC}/one.h" "${GEN}/${ARCH}/two.h"`
+opens `/build/debug/two.h`.
+
+```lua
+local matcher = require("gf.matcher")
+
+return function(ctx)
+  local token = matcher.capture_at(ctx.line_content, ctx.col, '"([^"]+)"')
+  if not token then return {} end
+
+  local dirs = vim.b[ctx.bufnr].x_dirs or {}
+  local path = matcher.expand(token, "%${([%w_]+)}", function(name)
+    return dirs[name]
+  end)
+  if not path then return {} end
+  return { path = path }
+end
+```
+
+A syntax-aware callback can open a URL inside a Lua string:
+
+```lua
+local hit = ctx:parse_treesitter()
+if hit and hit.lang == "lua" and hit.node:type() == "string_content"
+    and hit.text:match("^https?://") then
+  return { url = hit.text }
+end
+return {}
+```
+
+`parse_treesitter()` resolves the native node, its source text and grammar
+on first use. Calls in one dispatch share the result, including a missing
+parser or node (`nil`). Text-only matchers incur no parser lookup.

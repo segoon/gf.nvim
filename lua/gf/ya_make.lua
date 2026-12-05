@@ -42,15 +42,16 @@ local function resolve(reference, filename, ctx)
 		CURDIR = module,
 		BINDIR = ctx.build_root and moddir and vim.fs.joinpath(ctx.build_root, moddir),
 	}
-	local unresolved = reference:gsub("%${([%u_]+)}", function(name)
-		if variables[name] then
-			return ""
-		end
-	end)
-	if unresolved:find("$", 1, true) then
+	local pattern = "%${([%u_]+)}"
+	if reference:gsub(pattern, ""):find("$", 1, true) then
 		return
 	end
-	local path = reference:gsub("%${([%u_]+)}", variables)
+	local path = require("gf.matcher").expand(reference, pattern, function(name)
+		return variables[name]
+	end)
+	if not path then
+		return
+	end
 	if reference:match("^%${MODDIR}") then
 		if not ctx.relative_base then
 			return
@@ -64,21 +65,13 @@ end
 ---@param ctx gf.Context
 return function(ctx)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
-	local col = vim.api.nvim_win_get_cursor(ctx.winid)[2] + 1
-	local reference = reference_at(vim.api.nvim_get_current_line(), col)
+	local reference = reference_at(ctx.line_content, ctx.col)
 	if not reference then
-		return false
+		return {}
 	end
 	local path = resolve(reference, filename, vim.b[ctx.bufnr].gf or {})
 	if not path then
-		return false
+		return {}
 	end
-	if not vim.uv.fs_stat(path) then
-		local message = ('E447: Can\'t find file "%s" in path'):format(path)
-		vim.v.errmsg = message
-		vim.api.nvim_echo({ { message, "ErrorMsg" } }, true, {})
-		return true
-	end
-	vim.api.nvim_cmd({ cmd = "edit", args = { path }, magic = { file = false } }, {})
-	return true
+	return { path = path }
 end

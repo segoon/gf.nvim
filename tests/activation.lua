@@ -4,6 +4,9 @@ local api = vim.api
 local a = api.nvim_get_current_buf()
 local b = api.nvim_create_buf(true, false)
 vim.bo[a].filetype = "custom"
+vim.ui.open = function()
+	return {}
+end
 local calls = {}
 local function provider(name, scope, handled)
 	n.register_matcher({
@@ -13,7 +16,7 @@ local function provider(name, scope, handled)
 		match = function(ctx)
 			assert(ctx.bufnr == api.nvim_get_current_buf() and ctx.winid == api.nvim_get_current_win())
 			table.insert(calls, name .. ctx.count)
-			return handled
+			return handled and { url = "test:handled" } or {}
 		end,
 	})
 end
@@ -99,7 +102,7 @@ api.nvim_set_current_buf(b)
 package.preload["test.provider"] = function()
 	return function()
 		table.insert(calls, "module")
-		return true
+		return { url = "test:module" }
 	end
 end
 n.register_matcher({ name = "module", desc = "Exercise module", filetypes = {}, match = "test.provider" })

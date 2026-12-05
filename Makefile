@@ -3,6 +3,8 @@ NVIM ?= nvim
 test:
 	$(NVIM) --headless -u NONE -i NONE -l tests/health.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/registry.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/matcher_api.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/syntax.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/bundled.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua

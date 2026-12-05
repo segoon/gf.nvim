@@ -1,7 +1,7 @@
 vim.opt.runtimepath:prepend(".")
 local gf = require("gf")
 local function callback()
-	return true
+	return {}
 end
 local registration = { name = "private", desc = "Follow company paths", filetypes = {}, match = callback }
 gf.register_matcher(registration)

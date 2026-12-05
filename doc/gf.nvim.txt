@@ -11,6 +11,7 @@ original count. For example, 2gf selects the second match in 'path'.
     |gf.nvim-health|      Inspect configuration
     |gf.nvim-setup|       Enable the mapping
     |gf.nvim-registry|  Inspect registered matchers
+    |gf.nvim-matcher-api| Write a matcher
     |gf.nvim-matchers|    Configure matcher callbacks
     |gf.nvim-ya-make|     Follow ya.make directory variables
 
@@ -39,8 +40,7 @@ Register a callback or a Lua module that returns one: >lua
       match = "company.paths",
     })
 <
-The callback receives a table containing bufnr, winid, and count. Return true
-when handled and false or nil to continue. A module is loaded only when gf
+See |gf.nvim-matcher-api| for callback inputs and destination results. A module is loaded only when gf
 reaches it. Registrations survive setup calls. Reusing a name updates its
 provider in place. Omitted filetypes mean {"*"}, including unnamed filetypes.
 An empty list {} allows explicit activation by name only.
@@ -64,6 +64,56 @@ displaced mapping when gf still owns gf and explicit precedence ends.
 
 Register custom callbacks with register_matcher(). To use explicit activation
 only, pass { filetypes = {} } to setup().
+
+MATCHER CALLBACKS                                         *gf.nvim-matcher-api*
+
+ctx.bufnr, ctx.winid and ctx.count identify the invocation. ctx.line is the
+one-based line number, ctx.col the one-based byte column and ctx.line_content
+the line text without its newline. Replace old boolean/nil returns with:
+
+    {}                               Try the next matcher.
+    { path = path }                  Open the literal filename.
+    { path = path, line = 8, col = 2 } Open at a one-based byte position.
+    { url = url }                    Pass the complete URL to vim.ui.open().
+
+A line alone selects its first column. Missing files report E447 at the
+original location. When all providers decline, native gf gets the count.
+
+For quoted X-filetype paths, use this registered module with a buffer-local
+x_dirs table mapping names to directories: >lua
+
+    local matcher = require("gf.matcher")
+
+    return function(ctx)
+      local token = matcher.capture_at(ctx.line_content, ctx.col, '"([^"]+)"')
+      if not token then return {} end
+
+      local dirs = vim.b[ctx.bufnr].x_dirs or {}
+      local path = matcher.expand(token, "%${([%w_]+)}", function(name)
+        return dirs[name]
+      end)
+      if not path then return {} end
+      return { path = path }
+    end
+<
+capture_at selects the string capture when the cursor is anywhere in the
+full Lua-pattern match (including delimiters). expand substitutes each name
+once and returns nil for no matches or any unknown name. Replacement strings
+are literal. The matcher supplies its own patterns and lookup function.
+
+ctx:parse_treesitter() returns { node = TSNode, text = string, lang = string }
+or nil. The node is the smallest named node covering the captured byte in the
+innermost applicable grammar, including injected languages. Its text is exact
+source text. A hit or miss is cached for this dispatch only. A matcher can
+decline if a parser is missing. For example, inside a callback: >lua
+
+    local hit = ctx:parse_treesitter()
+    if hit and hit.lang == "lua" and hit.node:type() == "string_content"
+        and hit.text:match("^https?://") then
+      return { url = hit.text }
+    end
+    return {}
+<
 
 REGISTRY QUERY                                            *gf.nvim-registry*
 
