@@ -35,19 +35,49 @@ end
 file("cm/helper file")
 origin("cm/module.cmake", "cmake", { 'include("${UNKNOWN}/a" "${CMAKE_CURRENT_LIST_DIR}/helper file")' }, 1, "helper")
 jump("cm/helper file")
-for _, var in ipairs({ "SOURCE", "BINARY" }) do
-	local dir = var:lower()
-	file(dir .. "/target")
-	local opts = { ["cmake_" .. dir .. "_dir"] = root .. "/" .. dir }
-	origin("cm/module.cmake", "cmake", { "${CMAKE_CURRENT_" .. var .. "_DIR}/target" }, 1, var, opts)
-	jump(dir .. "/target")
+file("cm/target")
+file("cwd/target")
+file("configured/target")
+local previous_cwd = vim.fn.getcwd()
+vim.cmd.lcd(vim.fn.fnameescape(root .. "/cwd"))
+local stale = {
+	cmake_list_dir = root .. "/configured",
+	cmake_source_dir = root .. "/configured",
+	cmake_binary_dir = root .. "/configured",
+}
+for _, var in ipairs({
+	"CMAKE_CURRENT_LIST_DIR",
+	"CMAKE_CURRENT_FUNCTION_LIST_DIR",
+	"CMAKE_CURRENT_SOURCE_DIR",
+	"CMAKE_CURRENT_BINARY_DIR",
+	"CMAKE_SOURCE_DIR",
+	"CMAKE_BINARY_DIR",
+	"PROJECT_SOURCE_DIR",
+	"PROJECT_BINARY_DIR",
+}) do
+	origin("cm/module.cmake", "cmake", { "${" .. var .. "}/target" }, 1, var, stale)
+	jump("cm/target")
+end
+for _, scope in ipairs({ "function", "macro" }) do
+	origin(
+		"cm/module.cmake",
+		"cmake",
+		{ scope .. "(example)", "include(${CMAKE_CURRENT_LIST_DIR}/target)", "end" .. scope .. "()" },
+		2,
+		"target",
+		stale
+	)
+	jump("cm/target")
 end
 origin("cm/module.cmake", "cmake", { "${CMAKE_CURRENT_LIST_DIR}/absent" }, 1, "absent")
 missing(root .. "/cm/absent")
-for _, var in ipairs({ "UNKNOWN", "CMAKE_CURRENT_BINARY_DIR" }) do
-	origin("cm/module.cmake", "cmake", { "${" .. var .. "}/target" }, 1, var)
-	declined("cmake")
-end
+origin("cm/module.cmake", "cmake", { "${UNKNOWN}/target" }, 1, "UNKNOWN")
+declined("cmake")
+vim.cmd.enew()
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "${PROJECT_SOURCE_DIR}/target" })
+declined("cmake")
+vim.cmd("enew!")
+vim.cmd.lcd(vim.fn.fnameescape(previous_cwd))
 file("inc/mk/rules.mk")
 for _, dir in ipairs({ "one", "two" }) do
 	file(dir .. "/mk/rules.mk")
@@ -168,14 +198,6 @@ jump("models.yaml")
 origin("custom.txt", "custom", { "$(CURDIR)/mk/rules.mk" }, 1, "rules", { make_curdir = root .. "/one" })
 n.enable_matcher({ name = "makefile", buffer = 0 })
 jump("one/mk/rules.mk")
-origin(
-	"cm/module.cmake",
-	"cmake",
-	{ "function(example)", "include(${CMAKE_CURRENT_LIST_DIR}/target)", "endfunction()" },
-	2,
-	"target"
-)
-declined("cmake")
 vim.o.hidden = true
 origin("models.yaml", "yaml", { "items: []" }, 1, "items")
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { "items:", "  - unsaved" })

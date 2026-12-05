@@ -1,28 +1,64 @@
----@param ctx gf.Context
-local function match(ctx)
-	local reference = require("gf.matchers.support.build_reference")
-	local var, suffix = reference(ctx, "%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
-	if not var or not vim.tbl_contains({ "LIST", "SOURCE", "BINARY" }, var) then
-		return {}
+local file_relative = {
+	CMAKE_CURRENT_LIST_DIR = true,
+	CMAKE_CURRENT_FUNCTION_LIST_DIR = true,
+	CMAKE_CURRENT_SOURCE_DIR = true,
+	CMAKE_CURRENT_BINARY_DIR = true,
+	CMAKE_SOURCE_DIR = true,
+	CMAKE_BINARY_DIR = true,
+	PROJECT_SOURCE_DIR = true,
+	PROJECT_BINARY_DIR = true,
+}
+
+local script = vim.fs.joinpath(vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":p:h"), "cmake/root.cmake")
+---@type table<string,string>
+local roots = {}
+
+---@return string?
+local function installation_root()
+	local executable = vim.fn.exepath("cmake")
+	if executable == "" then
+		return
 	end
-	local dir = (vim.b[ctx.bufnr].gf or {})["cmake_" .. var:lower() .. "_dir"]
-	if var == "LIST" and not dir then
-		local depth = 0
-		for _, line in ipairs(vim.api.nvim_buf_get_lines(ctx.bufnr, 0, ctx.line, false)) do
-			local cmd = line:lower():match("^%s*([%a_]+)%s*%(")
-			if cmd == "function" or cmd == "macro" then
-				depth = depth + 1
-			elseif cmd == "endfunction" or cmd == "endmacro" then
-				depth = math.max(0, depth - 1)
-			end
+	if roots[executable] then
+		return roots[executable]
+	end
+	local ok, process = pcall(vim.system, { executable, "-P", script }, { text = true })
+	if not ok then
+		return
+	end
+	local result = process:wait()
+	if result.code ~= 0 then
+		return
+	end
+	for line in (result.stderr or ""):gmatch("[^\r\n]+") do
+		local dir = line:match("^gf%.nvim CMAKE_ROOT=(.+)$")
+		if dir and vim.fn.isabsolutepath(dir) == 1 and vim.fn.isdirectory(dir) == 1 then
+			roots[executable] = dir
+			return dir
 		end
-		local file = vim.api.nvim_buf_get_name(ctx.bufnr)
-		dir = depth == 0 and file ~= "" and vim.fs.dirname(file)
 	end
-	if type(dir) == "string" and vim.startswith(dir, "/") and suffix then
-		return { path = vim.fs.joinpath(dir, suffix) }
-	end
-	return {}
 end
 
-return { desc = "Follow CMake directory variables", filetypes = { "cmake" }, match = match }
+return {
+	desc = "Follow CMake directory variables",
+	filetypes = { "cmake" },
+	---@param ctx gf.Context
+	---@return gf.Result
+	match = function(ctx)
+		local reference = require("gf.matchers.support.build_reference")
+		local var, suffix = reference(ctx, "%${([%w_]+)}/")
+		local dir
+		if var == "CMAKE_ROOT" then
+			dir = installation_root()
+		elseif file_relative[var] then
+			local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
+			if filename ~= "" then
+				dir = vim.fs.dirname(filename)
+			end
+		end
+		if dir then
+			return { path = vim.fs.joinpath(dir, suffix) }
+		end
+		return {}
+	end,
+}

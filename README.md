@@ -107,10 +107,18 @@ settings are absolute paths and apply to the current buffer.
 
 | Filetype | Reference under the cursor | Resolution |
 |---|---|---|
-| `cmake` | `${CMAKE_CURRENT_LIST_DIR}/helper file` inside quotes | Directory of the containing list file. Set `cmake_list_dir` for a function or macro called from another list file. |
-| `cmake` | `${CMAKE_CURRENT_SOURCE_DIR}/input`, `${CMAKE_CURRENT_BINARY_DIR}/generated.h` | Set `vim.b.gf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }`. |
+| `cmake` | `${CMAKE_CURRENT_LIST_DIR}/helper file` inside quotes | Open the file beside the current CMake file. This file-relative rule applies to all eight directory variables listed below. |
+| `cmake` | `${CMAKE_ROOT}/Modules/FindZLIB.cmake` | Open the module under the resource directory of the `cmake` executable on PATH. |
 | `make` | `$(CURDIR)/mk/rules.mk` | For `make -C /src/app`, set `vim.b.gf = { make_curdir = "/src/app" }` in the makefile or include buffer. |
 | `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. |
+
+For CMake paths, `gf` uses the current file’s parent for `CMAKE_CURRENT_LIST_DIR`,
+`CMAKE_CURRENT_FUNCTION_LIST_DIR`, `CMAKE_CURRENT_SOURCE_DIR`, `CMAKE_CURRENT_BINARY_DIR`,
+`CMAKE_SOURCE_DIR`, `CMAKE_BINARY_DIR`, `PROJECT_SOURCE_DIR`, and `PROJECT_BINARY_DIR`.
+This navigation heuristic also applies inside functions and macros and in out-of-tree builds.
+Remove the obsolete `cmake_list_dir`, `cmake_source_dir`, and `cmake_binary_dir` buffer settings.
+Selecting a `CMAKE_ROOT` reference triggers an on-demand lookup. Successful lookups are
+cached per executable path. If the lookup is unavailable, the matcher declines silently.
 
 Install the optional JSON and YAML Tree-sitter parsers for the formats you
 navigate. A JSON reference into YAML needs both. If a parser is missing,

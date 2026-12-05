@@ -2,6 +2,7 @@
 local path = vim.env.LAZY_NVIM_PATH or (vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 assert(vim.uv.fs_stat(path .. "/lua/lazy/init.lua"), "Set LAZY_NVIM_PATH to a lazy.nvim checkout")
 local root = vim.fn.tempname()
+assert(vim.fn.getcwd() ~= root, "Run the lazy-loading fixture outside its CMake source directory")
 vim.fn.mkdir(root .. "/one", "p")
 vim.fn.mkdir(root .. "/two", "p")
 vim.fn.writefile({}, root .. "/one/target")

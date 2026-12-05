@@ -226,14 +226,22 @@ A name= entry identifies a matcher explicitly enabled by name.
 
 CMAKE DIRECTORY PATHS                                         *gf.nvim-cmake*
 
-Active for cmake. In ordinary list files, gf on
-"${CMAKE_CURRENT_LIST_DIR}/helper file" uses the containing directory.
-Inside a function or macro, supply cmake_list_dir for the effective caller.
-For CMAKE_CURRENT_SOURCE_DIR and CMAKE_CURRENT_BINARY_DIR, set the known
-absolute directories in the current buffer: >lua
+For these variables, gf resolves the suffix beside the current CMake file,
+including inside functions and macros and in out-of-tree builds:
 
-    vim.b.gf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }
-<
+    CMAKE_CURRENT_LIST_DIR           CMAKE_CURRENT_FUNCTION_LIST_DIR
+    CMAKE_CURRENT_SOURCE_DIR         CMAKE_CURRENT_BINARY_DIR
+    CMAKE_SOURCE_DIR                 CMAKE_BINARY_DIR
+    PROJECT_SOURCE_DIR               PROJECT_BINARY_DIR
+
+For example, "${PROJECT_BINARY_DIR}/generated.h" opens generated.h beside the
+list file. Remove cmake_list_dir, cmake_source_dir and cmake_binary_dir from
+vim.b.gf when upgrading.
+
+Selecting "${CMAKE_ROOT}/Modules/FindZLIB.cmake" queries the cmake executable
+on PATH for its resource directory. Successful lookups are cached per executable
+path. An unavailable executable or failed lookup silently declines.
+
 LOCAL SCHEMA REFERENCES                                      *gf.nvim-schema*
 
 Active for json and yaml. Place the cursor inside a $ref string such as
