@@ -6,16 +6,26 @@ Open paths built from GNU Make's working directory in makefiles and their includ
 
 ## Requirements
 
-### Requirement: Use the invocation directory
+### Requirement: Follow CURDIR references beside the Makefile
 
-The Makefile matcher SHALL resolve a cursor-selected literal $(CURDIR)/path against Make's known invocation directory after -C processing. Unknown invocation context SHALL decline. A fully resolved missing file SHALL report E447 and preserve the original buffer and cursor.
+The Make matcher SHALL use the make Tree-sitter parser to select a literal $(CURDIR)/path under the cursor in includes, prerequisites, assignment values and recipe commands. It SHALL resolve the suffix against the named buffer’s parent directory. Missing syntax or filename SHALL silently decline. A resolved missing file SHALL report E447 and preserve the source buffer and cursor.
 
-#### Scenario: Included makefile outside the invocation directory
+#### Scenario: Included file independent of invocation
 
-- **WHEN** an included .mk file references `$(CURDIR)/mk/rules.mk` and both the include directory and the invocation directory contain mk/rules.mk
-- **THEN** gf opens the file under the invocation directory.
+- **WHEN** an included .mk file contains an include directive referencing $(CURDIR)/rules.mk and the editor working directory and obsolete make_curdir setting both point elsewhere
+- **THEN** gf opens rules.mk beside the .mk file using the cursor on either the variable or the suffix.
 
-#### Scenario: Unknown invocation
+#### Scenario: Prerequisite, assignment or recipe
 
-- **WHEN** the same reference occurs without invocation context
-- **THEN** dispatch continues silently even if the editor working directory contains a candidate.
+- **WHEN** the cursor selects $(CURDIR)/src/a.c in a prerequisite, $(CURDIR)/config.ini in an assignment value, or $(CURDIR)/doc.txt in a recipe command
+- **THEN** gf follows the selected token relative to the containing file, including with another path on the same line.
+
+#### Scenario: Missing context
+
+- **WHEN** the make parser is unavailable or the buffer has no filename
+- **THEN** the matcher declines silently and native gf receives the original count if all matchers decline.
+
+#### Scenario: Nonliteral reference
+
+- **WHEN** the cursor is in a comment or the selected suffix contains another expansion or a wildcard
+- **THEN** the matcher declines.

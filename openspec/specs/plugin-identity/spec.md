@@ -26,8 +26,8 @@ The plugin SHALL export its Lua API and providers under gf, read buffer context 
 
 #### Scenario: Buffer configuration
 
-- **WHEN** a Make buffer supplies its invocation directory through vim.b.gf.make_curdir and the user follows a supported reference
-- **THEN** gf resolves the path using that directory.
+- **WHEN** a named ya.make buffer supplies its source root through vim.b.gf.source_root and the cursor selects a supported ARCADIA_ROOT reference
+- **THEN** gf resolves the path using that source root.
 
 ### Requirement: Discover help without shadowing the native command
 
