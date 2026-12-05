@@ -27,8 +27,6 @@ equal(snapshot().matchers[7].filetypes[1], "companybuild")
 package.loaded["test.deferred"] = unexpected
 assert(snapshot().matchers[6].loaded)
 package.loaded["test.deferred"] = nil
-gf.setup({ matchers = {} })
-equal(snapshot().filetypes, { "legacy mode" })
 gf.setup({ filetypes = {} })
 equal(snapshot().filetypes, {})
 gf.setup()

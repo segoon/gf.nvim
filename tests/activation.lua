@@ -133,15 +133,6 @@ assert(mapping(newer))
 vim.bo.filetype = "yamake"
 api.nvim_buf_set_name(newer, vim.fn.tempname() .. "/common.inc")
 assert(mapping(newer))
-local legacy_calls = 0
-n.setup({
-	matchers = {
-		function(...)
-			assert(select("#", ...) == 0)
-			legacy_calls = legacy_calls + 1
-			return true
-		end,
-	},
-})
-vim.cmd.normal("gf")
-assert(legacy_calls == 1)
+local ok, err = pcall(n.setup, { matchers = {} })
+assert(not ok and err:find("matchers", 1, true))
+assert(mapping(newer))

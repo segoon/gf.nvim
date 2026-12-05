@@ -42,10 +42,10 @@ and mapping ownership.
 
 ## Migrating an existing setup
 
-An explicit `opts.matchers` list keeps the original global mapping, callback
-order and zero-argument contract. Use `setup({ matchers = {} })` for the
-previous empty default. To adopt automatic activation, omit `matchers` and
-register custom providers by name. See `:help gf.nvim-ya-make` for context fields.
+Move each callback from an old `setup({ matchers = ... })` list into a named
+`register_matcher()` declaration with a description and applicable filetypes.
+Use `setup({ filetypes = {} })` to enable matchers only by explicit selection.
+For ya.make directory overrides, set `vim.b.gf` in the relevant buffer.
 
 ## Inspect configuration
 

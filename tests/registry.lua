@@ -36,5 +36,3 @@ for _, opts in ipairs({ false, { unknown = true }, { buffer = -1 }, { filetypes 
 	local ok, err = pcall(gf.matchers, opts)
 	assert(not ok and err:find("gf.matchers", 1, true))
 end
-gf.setup({ matchers = {} })
-assert(vim.tbl_isempty(gf.matchers({ buffer = 0 })) and gf.matchers().any)

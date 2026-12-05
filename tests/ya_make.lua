@@ -1,7 +1,6 @@
 -- Run from the repository root with nvim --headless -u NONE -l tests/ya_make.lua
 vim.opt.runtimepath:prepend(".")
 local gf = require("gf")
-local matcher = require("gf.matchers.ya_make")
 local tmp = vim.fn.tempname()
 local function write(path, lines)
 	vim.fn.mkdir(vim.fs.dirname(path), "p")
@@ -39,7 +38,7 @@ local function at(path)
 	assert(vim.api.nvim_buf_get_name(0) == path, vim.api.nvim_buf_get_name(0))
 end
 
-gf.setup({ matchers = { matcher() } })
+gf.setup()
 for _, root in ipairs({ a, b }) do
 	for col = start - 1, start + #compound - 2 do
 		select(root, 1, col)
@@ -54,37 +53,41 @@ end
 local build = tmp .. "/build"
 write(build .. "/mod/generated.h")
 local ctx = { build_root = build, relative_base = a }
-local configured = matcher({
-	context = function()
-		return ctx
-	end,
-})
 for _, row in ipairs({ 3, 4, 6 }) do
 	select(a, row)
-	assert(configured())
+	vim.b.gf = ctx
+	gf.gf()
 	at(row == 6 and a .. "/mod/config" or build .. "/mod/generated.h")
 end
 select(a, 3)
-assert(matcher()() == false)
+vim.b.gf = nil
+local function declines()
+	return require("gf.ya_make")({ bufnr = 0, winid = 0, count = 0 }) == false
+end
+assert(declines())
 select(a, 7)
-assert(configured() == false)
+assert(declines())
 write(a .. "/common.inc", { "${CURDIR}/config" })
 edit(a .. "/common.inc")
-assert(configured() == false)
+assert(not gf.matchers({ buffer = 0 }).ya_make)
 vim.bo.filetype = "yamake"
-assert(configured() == false)
+assert(declines())
 ctx.module_dir = a .. "/mod"
-assert(configured())
+vim.b.gf = ctx
+vim.cmd.normal("gf")
 at(a .. "/mod/config")
 
 local later = 0
-gf.setup({ matchers = {
-	matcher(),
-	function()
+gf.register_matcher({
+	name = "later",
+	desc = "Observe ya.make fallback",
+	filetypes = { "yamake" },
+	match = function()
 		later = later + 1
 	end,
-} })
+})
 select(a, 1, 10)
+vim.bo.filetype = "yamake"
 write(b .. "/mod/other")
 vim.opt.path = { b .. "/mod", a .. "/mod" }
 local cursor = vim.api.nvim_win_get_cursor(0)
@@ -98,7 +101,7 @@ vim.cmd.normal("2gf")
 at(a .. "/mod/plain")
 assert(later == 1)
 
-gf.setup({ matchers = {} })
+gf.setup({ filetypes = {} })
 select(a, 2)
 local ok, err = pcall(gf.gf)
 assert(not ok and err:find("E447", 1, true))

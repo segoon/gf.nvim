@@ -6,9 +6,7 @@ Stock Neovim extracts a filename using `'isfname'`, searches `'path'`, tries ext
 
 ## Existing behavior
 
-`require("gf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("gf").gf()`. It calls the configured matchers in order with no arguments. A matcher can inspect the buffer and cursor, perform the jump, and return true. A false or nil result passes control to the next matcher. An error interrupts dispatch. With no match, the function runs the built-in `normal! [count]gf`, bypassing mappings and preserving the original count. The default matcher list is empty. [Implementation](lua/gf.lua) · [Configuration](README.md)
-
-Headless Neovim smoke checks exercised direct invocation, the mapped keypress, matcher order, early exit, and native fallback. With two directories containing a file named `target`, plain `gf` opened the first and `2gf` opened the second. These were manual checks. The project review found no checked-in automated tests or CI configuration.
+`require("gf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("gf").gf()`. It calls registered matchers active in the buffer, passing the buffer, window and count. A handled result ends dispatch. When all decline, native gf receives the original count. [Implementation](lua/gf.lua) · [Configuration](README.md)
 
 ## Survey of 30 file types
 

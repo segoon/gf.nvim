@@ -62,21 +62,14 @@ end
 
 ---Follow a ya.make reference in an eligible buffer.
 ---@param ctx gf.Context
----@param context? fun(filename:string):table?
-return function(ctx, context)
+return function(ctx)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
 	local col = vim.api.nvim_win_get_cursor(ctx.winid)[2] + 1
 	local reference = reference_at(vim.api.nvim_get_current_line(), col)
 	if not reference then
 		return false
 	end
-	local roots
-	if context then
-		roots = context(filename)
-	else
-		roots = vim.b[ctx.bufnr].gf
-	end
-	local path = resolve(reference, filename, roots or {})
+	local path = resolve(reference, filename, vim.b[ctx.bufnr].gf or {})
 	if not path then
 		return false
 	end
