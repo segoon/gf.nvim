@@ -1,11 +1,11 @@
-local nav = require("neogf.navigation")
+local nav = require("gf.navigation")
 
 ---@param buf integer
 local function contents(buf)
 	return table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
 end
 
----@param ctx neogf.Context
+---@param ctx gf.Context
 return function(ctx)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
 	if filename == "" then
@@ -34,7 +34,7 @@ return function(ctx)
 		return false
 	end
 	if result.unresolved then
-		return nav.error("neogf: unresolved JSON Pointer #" .. result.unresolved)
+		return nav.error("gf: unresolved JSON Pointer #" .. result.unresolved)
 	end
 	return nav.open(result.path, result.position)
 end

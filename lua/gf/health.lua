@@ -15,7 +15,7 @@ end
 
 ---Report registered providers and their configured activation scopes.
 function M.check()
-	local state = require("neogf")._health_snapshot()
+	local state = require("gf")._health_snapshot()
 	local matchers = {}
 	for _, matcher in ipairs(state.matchers) do
 		local scope = #matcher.filetypes > 0 and table.concat(matcher.filetypes, ", ") or "explicit-only"

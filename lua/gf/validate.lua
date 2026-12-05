@@ -11,7 +11,7 @@ end
 ---@param value any
 ---@param remedy string
 function V.fail(op, field, value, remedy)
-	error(("neogf.%s: %s = %s. %s"):format(op, field, vim.inspect(value), remedy), 0)
+	error(("gf.%s: %s = %s. %s"):format(op, field, vim.inspect(value), remedy), 0)
 end
 
 ---@param op string

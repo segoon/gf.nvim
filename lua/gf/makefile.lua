@@ -1,9 +1,9 @@
-local nav = require("neogf.navigation")
+local nav = require("gf.navigation")
 
----@param ctx neogf.Context
+---@param ctx gf.Context
 return function(ctx)
 	local _, suffix = nav.reference("%$%((CURDIR)%)/")
-	local dir = (vim.b[ctx.bufnr].neogf or {}).make_curdir
+	local dir = (vim.b[ctx.bufnr].gf or {}).make_curdir
 	return suffix ~= nil
 		and type(dir) == "string"
 		and vim.startswith(dir, "/")

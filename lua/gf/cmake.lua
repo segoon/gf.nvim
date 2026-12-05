@@ -1,12 +1,12 @@
-local nav = require("neogf.navigation")
+local nav = require("gf.navigation")
 
----@param ctx neogf.Context
+---@param ctx gf.Context
 return function(ctx)
 	local var, suffix = nav.reference("%${CMAKE_CURRENT_([A-Z]+)_DIR}/")
 	if not var or not vim.tbl_contains({ "LIST", "SOURCE", "BINARY" }, var) then
 		return false
 	end
-	local dir = (vim.b[ctx.bufnr].neogf or {})["cmake_" .. var:lower() .. "_dir"]
+	local dir = (vim.b[ctx.bufnr].gf or {})["cmake_" .. var:lower() .. "_dir"]
 	if var == "LIST" and not dir then
 		local depth = 0
 		for _, line in

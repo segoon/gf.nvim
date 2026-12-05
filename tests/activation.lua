@@ -1,5 +1,5 @@
 vim.opt.runtimepath:prepend(".")
-local n = require("neogf")
+local n = require("gf")
 local api = vim.api
 local a = api.nvim_get_current_buf()
 local b = api.nvim_create_buf(true, false)
@@ -58,7 +58,7 @@ local invalid = {
 }
 for _, attempt in ipairs(invalid) do
 	local ok, err = pcall(attempt)
-	assert(not ok and err:find("neogf%."))
+	assert(not ok and err:find("gf%."))
 	assert(mapping(a).callback == owned)
 	run("gf", "specific0")
 end
@@ -112,7 +112,7 @@ n.enable_matcher({ filetype = "yamake", buffer = 0 })
 local root = vim.fn.tempname()
 vim.fn.mkdir(root)
 vim.fn.writefile({}, root .. "/target")
-vim.b.neogf = { source_root = root }
+vim.b.gf = { source_root = root }
 api.nvim_buf_set_lines(0, 0, -1, false, { "${ARCADIA_ROOT}/target" })
 vim.cmd.normal("gf")
 assert(api.nvim_buf_get_name(0) == root .. "/target")

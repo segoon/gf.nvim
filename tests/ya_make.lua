@@ -1,7 +1,7 @@
 -- Run from the repository root with nvim --headless -u NONE -l tests/ya_make.lua
 vim.opt.runtimepath:prepend(".")
-local neogf = require("neogf")
-local matcher = require("neogf.matchers.ya_make")
+local gf = require("gf")
+local matcher = require("gf.matchers.ya_make")
 local tmp = vim.fn.tempname()
 local function write(path, lines)
 	vim.fn.mkdir(vim.fs.dirname(path), "p")
@@ -39,11 +39,11 @@ local function at(path)
 	assert(vim.api.nvim_buf_get_name(0) == path, vim.api.nvim_buf_get_name(0))
 end
 
-neogf.setup({ matchers = { matcher() } })
+gf.setup({ matchers = { matcher() } })
 for _, root in ipairs({ a, b }) do
 	for col = start - 1, start + #compound - 2 do
 		select(root, 1, col)
-		neogf.gf()
+		gf.gf()
 		at(root .. "/mod/config file")
 	end
 	select(root, 2)
@@ -78,7 +78,7 @@ assert(configured())
 at(a .. "/mod/config")
 
 local later = 0
-neogf.setup({ matchers = {
+gf.setup({ matchers = {
 	matcher(),
 	function()
 		later = later + 1
@@ -88,7 +88,7 @@ select(a, 1, 10)
 write(b .. "/mod/other")
 vim.opt.path = { b .. "/mod", a .. "/mod" }
 local cursor = vim.api.nvim_win_get_cursor(0)
-neogf.gf()
+gf.gf()
 at(a .. "/mod/ya.make")
 assert(vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
 assert(vim.v.errmsg == "E447: Can't find file \"" .. a .. '/mod/other" in path')
@@ -98,8 +98,8 @@ vim.cmd.normal("2gf")
 at(a .. "/mod/plain")
 assert(later == 1)
 
-neogf.setup({ matchers = {} })
+gf.setup({ matchers = {} })
 select(a, 2)
-local ok, err = pcall(neogf.gf)
+local ok, err = pcall(gf.gf)
 assert(not ok and err:find("E447", 1, true))
 vim.fn.delete(tmp, "rf")

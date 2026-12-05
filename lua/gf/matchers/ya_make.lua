@@ -9,7 +9,7 @@ return function(opts)
 		end
 		local ctx =
 			{ bufnr = vim.api.nvim_get_current_buf(), winid = vim.api.nvim_get_current_win(), count = vim.v.count }
-		return require("neogf.ya_make")(ctx, opts and opts.context or function()
+		return require("gf.ya_make")(ctx, opts and opts.context or function()
 			return {}
 		end)
 	end

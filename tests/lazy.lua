@@ -14,7 +14,7 @@ vim.opt.path = { root .. "/one", root .. "/two" }
 vim.opt.runtimepath:prepend(path)
 vim.o.loadplugins = true
 require("lazy").setup({
-	{ dir = vim.fn.getcwd(), name = "neogf.nvim", keys = { "gf" }, opts = {} },
+	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf" }, opts = {} },
 }, {
 	root = root .. "/plugins",
 	lockfile = root .. "/lock.json",
@@ -24,8 +24,8 @@ require("lazy").setup({
 	performance = { rtp = { reset = false } },
 	readme = { enabled = false },
 })
-assert(not package.loaded.neogf)
+assert(not package.loaded.gf)
 vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
-assert(package.loaded.neogf)
+assert(package.loaded.gf)
 local expected = root .. (counted and "/two/target" or "/one/target")
 assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))

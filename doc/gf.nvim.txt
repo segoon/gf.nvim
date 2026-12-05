@@ -1,37 +1,37 @@
-*neogf.txt*  Follow project-specific file references with gf          *neogf*
+*gf.nvim.txt*  Follow project-specific file references with gf          *gf.nvim*
 
 Press |gf| in Normal mode to follow the reference under the cursor. Setup enables matchers
 for applicable buffers. If all matchers decline, Neovim runs its built-in gf with the
 original count. For example, 2gf selects the second match in 'path'.
 
-    |neogf-cmake|       Follow CMake directory variables
-    |neogf-schema|      Jump to local JSON or YAML reference targets
-    |neogf-make|        Follow Make invocation paths
-    |neogf-typescript|  Resolve TypeScript import aliases
-    |neogf-health|      Inspect configuration
-    |neogf-setup|       Enable the mapping
-    |neogf-matchers|    Configure matcher callbacks
-    |neogf-ya-make|     Follow ya.make directory variables
+    |gf.nvim-cmake|       Follow CMake directory variables
+    |gf.nvim-schema|      Jump to local JSON or YAML reference targets
+    |gf.nvim-make|        Follow Make invocation paths
+    |gf.nvim-typescript|  Resolve TypeScript import aliases
+    |gf.nvim-health|      Inspect configuration
+    |gf.nvim-setup|       Enable the mapping
+    |gf.nvim-matchers|    Configure matcher callbacks
+    |gf.nvim-ya-make|     Follow ya.make directory variables
 
-SETUP                                                          *neogf-setup*
+SETUP                                                          *gf.nvim-setup*
 
 Call setup() once. Registered matchers become active in matching buffers.
 Omitting filetypes allows all filetypes. To restrict automatic activation: >lua
 
-    require("neogf").setup({ filetypes = { "yamake", "companybuild" } })
+    require("gf").setup({ filetypes = { "yamake", "companybuild" } })
 <
 For lazy.nvim, load on the first gf with this plugin spec: >lua
 
-    { "segoon/neogf.nvim", keys = { "gf" }, opts = {} },
+    { "segoon/gf.nvim", keys = { "gf" }, opts = {} },
 <
-Call `require("neogf").gf()` to dispatch directly.
+Call `require("gf").gf()` to dispatch directly.
 
-MATCHER REGISTRATION AND ACTIVATION                          *neogf-matchers*
+MATCHER REGISTRATION AND ACTIVATION                          *gf.nvim-matchers*
 
 Register a callback or a Lua module that returns one: >lua
 
-    local neogf = require("neogf")
-    neogf.register_matcher({
+    local gf = require("gf")
+    gf.register_matcher({
       name = "company.paths",
       filetypes = { "companybuild" },
       match = "company.paths",
@@ -45,9 +45,9 @@ An empty list {} allows explicit activation by name only.
 
 To enable a matcher or a live filetype group for the current buffer: >lua
 
-    neogf.enable_matcher({ name = "company.paths", buffer = 0 })
-    neogf.enable_matcher({ filetype = "yamake", buffer = 0 })
-    neogf.disable_matcher({ filetype = "yamake", buffer = 0 })
+    gf.enable_matcher({ name = "company.paths", buffer = 0 })
+    gf.enable_matcher({ filetype = "yamake", buffer = 0 })
+    gf.disable_matcher({ filetype = "yamake", buffer = 0 })
 <
 Pass exactly one selector and a buffer number. A named matcher must already
 exist. A filetype selection also picks up future registrations. Selections
@@ -58,12 +58,12 @@ ties. Each provider runs at most once.
 
 Automatic activation uses a buffer-local mapping and respects an existing
 local gf. An explicit selection can take precedence. Disabling it restores the
-displaced mapping when neogf still owns gf and explicit precedence ends.
+displaced mapping when gf still owns gf and explicit precedence ends.
 
 Legacy setup with opts.matchers uses the supplied ordered zero-argument
 callbacks and a global gf mapping. An explicit empty list uses native gf.
 
-YA.MAKE                                                      *neogf-ya-make*
+YA.MAKE                                                      *gf.nvim-ya-make*
 
 The bundled ya_make provider is registered for yamake on Neovim 0.11+.
 In a file named ya.make, place the cursor anywhere on a reference such as
@@ -79,9 +79,9 @@ set its 'filetype' to yamake. The matcher expands these directory variables:
 By default, the nearest ancestor containing .arcadia.root supplies the source
 root. The parent of a module's ya.make supplies its module directory.
 
-Set vim.b.neogf to a table of absolute directories for the current buffer,
-for example `vim.b.neogf = { build_root = "/build/worktree-a" }`. Omit
-unknown fields. The legacy require("neogf.matchers.ya_make") factory also
+Set vim.b.gf to a table of absolute directories for the current buffer,
+for example `vim.b.gf = { build_root = "/build/worktree-a" }`. Omit
+unknown fields. The legacy require("gf.matchers.ya_make") factory also
 accepts a context(filename) function returning these fields.
 
     source_root     Override source root discovery for this buffer.
@@ -93,11 +93,11 @@ If a reference needs an unknown directory or variable, the matcher declines.
 If the resolved file is missing, it reports |E447| with the resolved path,
 ends dispatch and leaves the cursor in place.
 
-HEALTH                                                        *neogf-health*
+HEALTH                                                        *gf.nvim-health*
 
-Run `:checkhealth neogf` for a read-only inventory. Example: >
+Run `:checkhealth gf` for a read-only inventory. Example: >
     Registered matchers:
-      • ya_make  filetype: yamake  module: neogf.ya_make (deferred)
+      • ya_make  filetype: yamake  module: gf.ya_make (deferred)
 
     Filetypes:
       • *
@@ -109,7 +109,7 @@ Filetypes shows the session scope. A single * means all filetypes. Buffers
 lists loaded buffers with active registered matchers, in buffer-number order.
 A name= entry identifies a matcher explicitly enabled by name.
 
-CMAKE DIRECTORY PATHS                                         *neogf-cmake*
+CMAKE DIRECTORY PATHS                                         *gf.nvim-cmake*
 
 Active for cmake. In ordinary list files, gf on
 "${CMAKE_CURRENT_LIST_DIR}/helper file" uses the containing directory.
@@ -117,9 +117,9 @@ Inside a function or macro, supply cmake_list_dir for the effective caller.
 For CMAKE_CURRENT_SOURCE_DIR and CMAKE_CURRENT_BINARY_DIR, set the known
 absolute directories in the current buffer: >lua
 
-    vim.b.neogf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }
+    vim.b.gf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }
 <
-LOCAL SCHEMA REFERENCES                                      *neogf-schema*
+LOCAL SCHEMA REFERENCES                                      *gf.nvim-schema*
 
 Active for json and yaml. Place the cursor inside a $ref string such as
 "./models.yaml#/items/0" to jump to the first element. A bare "#" selects the
@@ -130,22 +130,22 @@ Requires Node.js and yaml v2 for position-aware parsing of both formats.
 Install the npm package yaml@2 where Node can resolve it from the plugin's
 scripts directory, or set NODE_PATH to the containing node_modules directory.
 
-MAKE INVOCATION PATHS                                          *neogf-make*
+MAKE INVOCATION PATHS                                          *gf.nvim-make*
 
 Active for make. For make -C /src/app, configure the invocation directory in
 each applicable buffer, including included .mk files: >lua
 
-    vim.b.neogf = { make_curdir = "/src/app" }
+    vim.b.gf = { make_curdir = "/src/app" }
 <
 Then gf on $(CURDIR)/mk/rules.mk opens /src/app/mk/rules.mk.
 
-TYPESCRIPT IMPORT ALIASES                                *neogf-typescript*
+TYPESCRIPT IMPORT ALIASES                                *gf.nvim-typescript*
 
 Active for typescript and typescriptreact. For import X from "@app/x", gf
 uses the importing project's TypeScript compiler and paths configuration.
 Install Node.js and typescript in the project. The nearest tsconfig.json is
 used by default. To select a config relative to the importing file: >lua
 
-    vim.b.neogf = { typescript_config = "tsconfig.app.json" }
+    vim.b.gf = { typescript_config = "tsconfig.app.json" }
 <
 vim:tw=78:ts=8:noet:ft=help:norl:

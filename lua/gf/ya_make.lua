@@ -61,7 +61,7 @@ local function resolve(reference, filename, ctx)
 end
 
 ---Follow a ya.make reference in an eligible buffer.
----@param ctx neogf.Context
+---@param ctx gf.Context
 ---@param context? fun(filename:string):table?
 return function(ctx, context)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
@@ -74,7 +74,7 @@ return function(ctx, context)
 	if context then
 		roots = context(filename)
 	else
-		roots = vim.b[ctx.bufnr].neogf
+		roots = vim.b[ctx.bufnr].gf
 	end
 	local path = resolve(reference, filename, roots or {})
 	if not path then

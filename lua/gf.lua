@@ -1,32 +1,32 @@
 local M = {}
 local api = vim.api
-local validate = require("neogf.validate")
+local validate = require("gf.validate")
 
----@class neogf.Context
+---@class gf.Context
 ---@field bufnr integer
 ---@field winid integer
 ---@field count integer
 
----@class neogf.Registration
+---@class gf.Registration
 ---@field name string
 ---@field filetypes? string[]
----@field match string|fun(ctx:neogf.Context):boolean?
+---@field match string|fun(ctx:gf.Context):boolean?
 
----@class neogf.Selector
+---@class gf.Selector
 ---@field buffer integer
 ---@field name? string
 ---@field filetype? string
 
----@class neogf.Options
+---@class gf.Options
 ---@field filetypes? string[]
 ---@field matchers? (fun():boolean?)[]
 
-local providers = { ya_make = { filetypes = { "yamake" }, match = "neogf.ya_make" } }
+local providers = { ya_make = { filetypes = { "yamake" }, match = "gf.ya_make" } }
 local order = { "ya_make", "cmake", "schema_ref", "makefile", "typescript" }
-providers.cmake = { filetypes = { "cmake" }, match = "neogf.cmake" }
-providers.schema_ref = { filetypes = { "json", "yaml" }, match = "neogf.schema_ref" }
-providers.makefile = { filetypes = { "make" }, match = "neogf.makefile" }
-providers.typescript = { filetypes = { "typescript", "typescriptreact" }, match = "neogf.typescript" }
+providers.cmake = { filetypes = { "cmake" }, match = "gf.cmake" }
+providers.schema_ref = { filetypes = { "json", "yaml" }, match = "gf.schema_ref" }
+providers.makefile = { filetypes = { "make" }, match = "gf.makefile" }
+providers.typescript = { filetypes = { "typescript", "typescriptreact" }, match = "gf.typescript" }
 local selectors = {}
 local enabled_types, legacy
 local active = {}
@@ -112,20 +112,20 @@ local function resolve(buf, labels)
 	return result, explicit
 end
 
----@class neogf.HealthMatcher
+---@class gf.HealthMatcher
 ---@field name string
 ---@field filetypes string[]
 ---@field module? string
 ---@field loaded? boolean
 
----@class neogf.HealthSnapshot
+---@class gf.HealthSnapshot
 ---@field buffers {bufnr:integer, labels:string[]}[]
----@field matchers neogf.HealthMatcher[]
+---@field matchers gf.HealthMatcher[]
 ---@field filetypes string[]
 
 ---A detached view for :checkhealth. Inspecting a provider must not load it.
 ---@private
----@return neogf.HealthSnapshot
+---@return gf.HealthSnapshot
 function M._health_snapshot()
 	local filetypes
 	if legacy then
@@ -251,7 +251,7 @@ local function reconcile_all()
 	end
 end
 
----@param spec neogf.Registration
+---@param spec gf.Registration
 function M.register_matcher(spec)
 	local op = "register_matcher"
 	validate.options(op, spec, { name = true, filetypes = true, match = true })
@@ -270,7 +270,7 @@ function M.register_matcher(spec)
 end
 
 ---@param op string
----@param opts neogf.Selector
+---@param opts gf.Selector
 ---@param enable boolean
 local function select_matcher(op, opts, enable)
 	validate.options(op, opts, { buffer = true, name = true, filetype = true })
@@ -313,17 +313,17 @@ local function select_matcher(op, opts, enable)
 	reconcile(buf)
 end
 
----@param opts neogf.Selector
+---@param opts gf.Selector
 function M.enable_matcher(opts)
 	select_matcher("enable_matcher", opts, true)
 end
 
----@param opts neogf.Selector
+---@param opts gf.Selector
 function M.disable_matcher(opts)
 	select_matcher("disable_matcher", opts, false)
 end
 
----@param opts? neogf.Options
+---@param opts? gf.Options
 function M.setup(opts)
 	if opts == nil then
 		opts = {}
@@ -366,7 +366,7 @@ function M.setup(opts)
 	end
 	legacy, enabled_types = callbacks, types
 	if not group then
-		group = api.nvim_create_augroup("neogf_activation", {})
+		group = api.nvim_create_augroup("gf_activation", {})
 		api.nvim_create_autocmd({ "BufNew", "BufEnter", "BufReadPost", "BufNewFile", "BufFilePost", "FileType" }, {
 			group = group,
 			callback = function(ev)

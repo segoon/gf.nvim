@@ -6,7 +6,7 @@ Stock Neovim extracts a filename using `'isfname'`, searches `'path'`, tries ext
 
 ## Existing behavior
 
-`require("neogf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("neogf").gf()`. It calls the configured matchers in order with no arguments. A matcher can inspect the buffer and cursor, perform the jump, and return true. A false or nil result passes control to the next matcher. An error interrupts dispatch. With no match, the function runs the built-in `normal! [count]gf`, bypassing mappings and preserving the original count. The default matcher list is empty. [Implementation](lua/neogf.lua) · [Configuration](README.md)
+`require("gf").setup(opts)` maps Normal-mode `gf` to the public Lua function `require("gf").gf()`. It calls the configured matchers in order with no arguments. A matcher can inspect the buffer and cursor, perform the jump, and return true. A false or nil result passes control to the next matcher. An error interrupts dispatch. With no match, the function runs the built-in `normal! [count]gf`, bypassing mappings and preserving the original count. The default matcher list is empty. [Implementation](lua/gf.lua) · [Configuration](README.md)
 
 Headless Neovim smoke checks exercised direct invocation, the mapped keypress, matcher order, early exit, and native fallback. With two directories containing a file named `target`, plain `gf` opened the first and `2gf` opened the second. These were manual checks. The project review found no checked-in automated tests or CI configuration.
 
@@ -54,7 +54,7 @@ The examples describe common ecosystems and the information needed for a reliabl
 | 24 | Rust source | `mod transport;` | Resolve relative to the parent module, accounting for `transport.rs`, `transport/mod.rs`, and explicit path attributes. [Rust](https://doc.rust-lang.org/reference/items/modules.html#module-source-filenames) |
 | 25 | Go source | `import "example.com/acme/app/internal/log"` | Resolve the import in the active module or workspace. Its destination is a package directory which can contain several files. [Go](https://go.dev/ref/mod#resolve-pkg-mod) |
 | 26 | PHP source | `use Acme\Billing\Invoice;` | Under Composer PSR-4 autoloading, match the configured namespace prefix and map the remaining class name to a PHP file. [Composer](https://getcomposer.org/doc/04-schema.md#psr-4) |
-| 27 | Lua source | `require("neogf.matchers")` | Apply module search patterns. In Neovim, candidates on the runtime path include `lua/neogf/matchers.lua` and `lua/neogf/matchers/init.lua`. [Neovim](https://neovim.io/doc/user/lua/#lua-module-load) |
+| 27 | Lua source | `require("gf.matchers")` | Apply module search patterns. In Neovim, candidates on the runtime path include `lua/gf/matchers.lua` and `lua/gf/matchers/init.lua`. [Neovim](https://neovim.io/doc/user/lua/#lua-module-load) |
 
 ### References to a location inside a document
 

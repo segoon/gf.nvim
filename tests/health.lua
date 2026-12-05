@@ -1,7 +1,7 @@
 vim.opt.runtimepath:prepend(".")
-local neogf = require("neogf")
+local gf = require("gf")
 local function snapshot()
-	return neogf._health_snapshot()
+	return gf._health_snapshot()
 end
 local function equal(actual, expected)
 	assert(vim.deep_equal(actual, expected), vim.inspect(actual))
@@ -10,8 +10,8 @@ local function unexpected()
 	error("health executed provider code")
 end
 package.preload["test.deferred"] = unexpected
-neogf.register_matcher({ name = "deferred", filetypes = {}, match = "test.deferred" })
-neogf.register_matcher({ name = "company.paths", filetypes = { "companybuild", "other" }, match = unexpected })
+gf.register_matcher({ name = "deferred", filetypes = {}, match = "test.deferred" })
+gf.register_matcher({ name = "company.paths", filetypes = { "companybuild", "other" }, match = unexpected })
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
 equal(matchers[1].name, "ya_make")
@@ -22,11 +22,11 @@ equal(snapshot().matchers[7].filetypes[1], "companybuild")
 package.loaded["test.deferred"] = unexpected
 assert(snapshot().matchers[6].loaded)
 package.loaded["test.deferred"] = nil
-neogf.setup({ matchers = {} })
+gf.setup({ matchers = {} })
 equal(snapshot().filetypes, { "legacy mode" })
-neogf.setup({ filetypes = {} })
+gf.setup({ filetypes = {} })
 equal(snapshot().filetypes, {})
-neogf.setup()
+gf.setup()
 equal(snapshot().filetypes, { "*" })
 local api = vim.api
 local a = api.nvim_get_current_buf()
@@ -34,22 +34,22 @@ vim.bo[a].filetype = "yamake"
 local b = api.nvim_create_buf(true, false)
 vim.bo[b].filetype = "companybuild"
 api.nvim_create_buf(true, false)
-neogf.enable_matcher({ filetype = "yamake", buffer = b })
-neogf.enable_matcher({ name = "company.paths", buffer = b })
+gf.enable_matcher({ filetype = "yamake", buffer = b })
+gf.enable_matcher({ name = "company.paths", buffer = b })
 equal(snapshot().buffers, {
 	{ bufnr = a, labels = { "yamake" } },
 	{ bufnr = b, labels = { "companybuild", "yamake", "name=company.paths" } },
 })
-neogf.setup({ filetypes = { "yamake", "companybuild" } })
+gf.setup({ filetypes = { "yamake", "companybuild" } })
 equal(snapshot().filetypes, { "yamake", "companybuild" })
 local function report()
-	vim.cmd("checkhealth neogf")
+	vim.cmd("checkhealth gf")
 	return table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 end
 local output = report()
 for _, name in ipairs({ "cmake", "schema_ref", "makefile", "typescript" }) do
-	assert(output:find("module: neogf." .. name .. " (deferred)", 1, true), output)
-	assert(not package.loaded["neogf." .. name])
+	assert(output:find("module: gf." .. name .. " (deferred)", 1, true), output)
+	assert(not package.loaded["gf." .. name])
 end
 for _, text in ipairs({
 	"Registered matchers",
@@ -62,7 +62,7 @@ for _, text in ipairs({
 }) do
 	assert(output:find(text, 1, true), output)
 end
-neogf.setup()
+gf.setup()
 local wildcard = report():match("Filetypes(.-)Buffers")
 assert(wildcard and wildcard:match("%*") and not wildcard:find("yamake"), wildcard)
 assert(not package.loaded["test.deferred"])

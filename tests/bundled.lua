@@ -1,5 +1,5 @@
 vim.opt.runtimepath:prepend(".")
-local n = require("neogf")
+local n = require("gf")
 n.setup()
 local root = vim.fn.tempname()
 local function file(path, lines)
@@ -11,7 +11,7 @@ end
 local function origin(path, ft, lines, row, needle, opts)
 	vim.cmd.edit(vim.fn.fnameescape(file(path, lines)))
 	vim.bo.filetype = ft
-	vim.b.neogf = opts
+	vim.b.gf = opts
 	vim.api.nvim_win_set_cursor(0, { row, assert(lines[row]:find(needle, 1, true)) - 1 })
 end
 local function jump(path, pos)
@@ -30,7 +30,7 @@ local function missing(needle)
 end
 local function declined(name)
 	assert(
-		not require("neogf." .. name)({ bufnr = vim.api.nvim_get_current_buf(), winid = vim.api.nvim_get_current_win() })
+		not require("gf." .. name)({ bufnr = vim.api.nvim_get_current_buf(), winid = vim.api.nvim_get_current_win() })
 	)
 end
 file("cm/helper file")
@@ -64,7 +64,7 @@ for _, dir in ipairs({ "one", "two" }) do
 end
 origin("inc/m.mk", "make", { "$(CURDIR)/absent" }, 1, "CURDIR")
 declined("makefile")
-vim.b.neogf = { make_curdir = root }
+vim.b.gf = { make_curdir = root }
 missing(root .. "/absent")
 local schema = { "id:", "  $id: nested/resource.json", "  a/b:", '    "~x": [zero, one]', '  $ref: "#/a~1b/%7E0x/1"' }
 origin("schema.yaml", "yaml", schema, 5, "a~1b")
@@ -93,8 +93,8 @@ local resolved = vim.system(
 	{ text = true }
 ):wait()
 local ts = assert(
-	vim.env.NEOGF_TEST_TYPESCRIPT or (resolved.code == 0 and vim.trim(resolved.stdout)),
-	"Set NEOGF_TEST_TYPESCRIPT to an installed typescript package directory"
+	vim.env.GF_TEST_TYPESCRIPT or (resolved.code == 0 and vim.trim(resolved.stdout)),
+	"Set GF_TEST_TYPESCRIPT to an installed typescript package directory"
 )
 for _, project in ipairs({ "alpha", "beta" }) do
 	local target = project .. "/src/x.tsx"
