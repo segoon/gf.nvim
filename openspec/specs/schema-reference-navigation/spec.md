@@ -8,7 +8,7 @@ Navigate from a local schema reference to its precise value in a JSON or YAML do
 
 ### Requirement: Follow a local reference and pointer
 
-The matcher SHALL recognize a string-valued $ref in supported OpenAPI and JSON Schema documents, resolve its local document URI against the applicable base, and move to the JSON Pointer target. It SHALL handle mapping keys, array indices, URI fragment decoding and JSON Pointer escapes. Unsupported references and insufficient context SHALL decline.
+The matcher SHALL recognize a string-valued $ref in supported OpenAPI and JSON Schema documents, resolve its local document URI against the applicable base, and move to the JSON Pointer target. It SHALL handle mapping keys, array indices, URI fragment decoding and JSON Pointer escapes. Navigation SHALL work without Node.js. Unsupported references, insufficient context and unavailable required Tree-sitter parsers SHALL cause a silent decline.
 
 #### Scenario: Same-document escaped pointer
 
@@ -33,9 +33,14 @@ The matcher SHALL recognize a string-valued $ref in supported OpenAPI and JSON S
 #### Scenario: Cursor syntax identifies an unrelated value
 
 - **WHEN** Tree-sitter identifies the cursor inside a JSON or YAML string value belonging to a key other than $ref
-- **THEN** the matcher declines without starting the schema adapter.
+- **THEN** the matcher declines silently.
 
 #### Scenario: Parser unavailable
 
-- **WHEN** cursor syntax is unavailable on a supported local $ref
-- **THEN** existing document-based recognition and pointer resolution still follow the reference.
+- **WHEN** the source document’s Tree-sitter parser is unavailable on a supported local $ref
+- **THEN** the matcher returns an empty result and dispatch continues.
+
+#### Scenario: Destination parser unavailable
+
+- **WHEN** a parsed JSON reference points into an existing YAML file and the YAML parser is unavailable
+- **THEN** the locator returns an empty result and dispatch continues silently with the source buffer and cursor still in place.
