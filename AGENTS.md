@@ -1,6 +1,18 @@
 # neogf.nvim
 
+## Project goals
+
 Extend Normal-mode `gf` so users can follow project-specific file references under the cursor.
+
+## Quick Reference
+
+**Language:** Lua. Neovim plugin. Minimum Neovim: 0.11.
+
+**Conventions**
+- stylua
+- luacheck
+- luacats annotations (**MANDATORY**)
+- make test + make format + make lint
 
 ## Architecture
 
@@ -9,27 +21,25 @@ Extend Normal-mode `gf` so users can follow project-specific file references und
 - The shipped matcher supports five directory variables in `ya.make`. Initial coverage also calls for CMake, OpenAPI/JSON Schema, Makefile, and TypeScript matchers. Those four are planned.
 - Decline silently when a matcher lacks the context its reference needs. For example, `${BINDIR}/generated.h` needs the module's build output directory. Once a path is fully resolved, a missing file is a handled error: report `E447` with the resolved path and keep the cursor in place. See the [headless navigation checks](tests/ya_make.lua).
 
-## Custom matchers
+## Core documentation
 
-Add callbacks to `opts.matchers`. A callback can check the current filetype or read a buffer-local setting before attempting a jump. For example, this adapter enables a project's own matcher for its custom filetype or for individual buffers whose owner sets `vim.b.project_paths = true`:
+- @README.md - the main user documentation
+- doc/ - the vim help file
 
-```lua
-local function scoped_matcher(project_matcher)
-  return function()
-    if vim.bo.filetype == "projectconfig" or vim.b.project_paths == true then
-      return project_matcher()
-    end
-    return false
-  end
-end
-```
+## Development
 
-Register `scoped_matcher(project_matcher)` at the desired position in the matcher list.
+- TDD
+- DRY, KISS, SOLID
+- When fixing a bug, search for similar bugs in the nearby code
+- When found a bug, elaborate whether it is possible to redesign the system to make such bugs impossible
+- max *.lua file size = 600 lines
 
-## Repository conventions
+## User interaction
 
-- Use ASCII diagrams in interactive chat.
-- Write Arcanum issues, comments, and replies in Russian.
-- Write PR titles and descriptions in English.
-- Never run `ya make --no-locked`.
-- Update the Neovim help page (`doc/neogf.txt`) after every change.
+User experience is the priority.
+Handle anything related to user interaction very carefully.
+Examples:
+- error messages (`vim.notify`, `:checkhealth`)
+- documentation
+- `setup()` and its validation
+- user commands
