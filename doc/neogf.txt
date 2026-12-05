@@ -4,6 +4,10 @@ Press |gf| in Normal mode to follow the reference under the cursor. Setup enable
 for applicable buffers. If all matchers decline, Neovim runs its built-in gf with the
 original count. For example, 2gf selects the second match in 'path'.
 
+    |neogf-cmake|       Follow CMake directory variables
+    |neogf-schema|      Jump to local JSON or YAML reference targets
+    |neogf-make|        Follow Make invocation paths
+    |neogf-typescript|  Resolve TypeScript import aliases
     |neogf-health|      Inspect configuration
     |neogf-setup|       Enable the mapping
     |neogf-matchers|    Configure matcher callbacks
@@ -105,4 +109,43 @@ Filetypes shows the session scope. A single * means all filetypes. Buffers
 lists loaded buffers with active registered matchers, in buffer-number order.
 A name= entry identifies a matcher explicitly enabled by name.
 
+CMAKE DIRECTORY PATHS                                         *neogf-cmake*
+
+Active for cmake. In ordinary list files, gf on
+"${CMAKE_CURRENT_LIST_DIR}/helper file" uses the containing directory.
+Inside a function or macro, supply cmake_list_dir for the effective caller.
+For CMAKE_CURRENT_SOURCE_DIR and CMAKE_CURRENT_BINARY_DIR, set the known
+absolute directories in the current buffer: >lua
+
+    vim.b.neogf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }
+<
+LOCAL SCHEMA REFERENCES                                      *neogf-schema*
+
+Active for json and yaml. Place the cursor inside a $ref string such as
+"./models.yaml#/items/0" to jump to the first element. A bare "#" selects the
+resource root. Relative $id values establish nested resource bases. Percent
+escapes, ~1 (slash), and ~0 (tilde) are supported. Loaded buffers supply the
+current text. Remote URLs and named anchors decline.
+Requires Node.js and yaml v2 for position-aware parsing of both formats.
+Install the npm package yaml@2 where Node can resolve it from the plugin's
+scripts directory, or set NODE_PATH to the containing node_modules directory.
+
+MAKE INVOCATION PATHS                                          *neogf-make*
+
+Active for make. For make -C /src/app, configure the invocation directory in
+each applicable buffer, including included .mk files: >lua
+
+    vim.b.neogf = { make_curdir = "/src/app" }
+<
+Then gf on $(CURDIR)/mk/rules.mk opens /src/app/mk/rules.mk.
+
+TYPESCRIPT IMPORT ALIASES                                *neogf-typescript*
+
+Active for typescript and typescriptreact. For import X from "@app/x", gf
+uses the importing project's TypeScript compiler and paths configuration.
+Install Node.js and typescript in the project. The nearest tsconfig.json is
+used by default. To select a config relative to the importing file: >lua
+
+    vim.b.neogf = { typescript_config = "tsconfig.app.json" }
+<
 vim:tw=78:ts=8:noet:ft=help:norl:

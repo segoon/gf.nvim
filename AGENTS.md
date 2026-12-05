@@ -18,7 +18,7 @@ Extend Normal-mode `gf` so users can follow project-specific file references und
 
 - Keep dispatch in `lua/neogf.lua`. Filetype-specific matchers recognize references, resolve them in the current buffer's context, and perform the jump. Register providers by name and filetype. Reconcile buffer-local gf mappings after configuration changes. Preserve explicit legacy callback lists and their order. If all decline, run native `gf` with the original count.
 - Support lazy.nvim for both ordinary setup and deferred loading. With key-triggered loading, the first `gf` must load the plugin and follow the reference in one keypress. Exercise handled and counted fallback cases with tests/lazy.lua. See the [README](README.md) for the documented setup.
-- The shipped matcher supports five directory variables in `ya.make`. Initial coverage also calls for CMake, OpenAPI/JSON Schema, Makefile, and TypeScript matchers. Those four are planned.
+- Bundled providers handle ya.make directory variables, CMake directory variables, local OpenAPI/JSON Schema references, Make invocation paths, and TypeScript import aliases. See `:help neogf` for context and runtime requirements.
 - Decline silently when a matcher lacks the context its reference needs. For example, `${BINDIR}/generated.h` needs the module's build output directory. Once a path is fully resolved, a missing file is a handled error: report `E447` with the resolved path and keep the cursor in place. See the [headless navigation checks](tests/ya_make.lua).
 
 ## Core documentation

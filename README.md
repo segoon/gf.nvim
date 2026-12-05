@@ -64,3 +64,20 @@ Buffers:
 
 A row such as `9: companybuild, name=company.paths` includes a matcher explicitly
 enabled by name. Inspecting the report leaves deferred modules unloaded.
+
+## Bundled navigation
+
+After `setup()`, the following matchers activate by filetype. Build directory
+settings are absolute paths and apply to the current buffer.
+
+| Filetype | Reference under the cursor | Resolution |
+|---|---|---|
+| `cmake` | `${CMAKE_CURRENT_LIST_DIR}/helper file` inside quotes | Directory of the containing list file. Set `cmake_list_dir` for a function or macro called from another list file. |
+| `cmake` | `${CMAKE_CURRENT_SOURCE_DIR}/input`, `${CMAKE_CURRENT_BINARY_DIR}/generated.h` | Set `vim.b.neogf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }`. |
+| `make` | `$(CURDIR)/mk/rules.mk` | For `make -C /src/app`, set `vim.b.neogf = { make_curdir = "/src/app" }` in the makefile or include buffer. |
+| `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. Requires Node.js and the `yaml` v2 package visible to the plugin's Node process (for example via `NODE_PATH`). |
+| `typescript`, `typescriptreact` | `import X from "@app/x"` | Requires Node.js and the importing project's `typescript` package. The nearest ancestor `tsconfig.json` supplies `compilerOptions.paths`, including inherited mappings. Set `vim.b.neogf = { typescript_config = "tsconfig.app.json" }` to select another config relative to the importing file. |
+
+For the headless tests, install Node.js, yaml v2, TypeScript and lazy.nvim.
+If TypeScript is installed outside Node's package search path, set
+`NEOGF_TEST_TYPESCRIPT` to its package directory before running `make test`.

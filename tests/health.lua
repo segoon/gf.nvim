@@ -15,12 +15,12 @@ neogf.register_matcher({ name = "company.paths", filetypes = { "companybuild", "
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
 equal(matchers[1].name, "ya_make")
-equal(matchers[2], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
-equal(matchers[3], { name = "company.paths", filetypes = { "companybuild", "other" } })
-matchers[3].filetypes[1] = "changed"
-equal(snapshot().matchers[3].filetypes[1], "companybuild")
+equal(matchers[6], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
+equal(matchers[7], { name = "company.paths", filetypes = { "companybuild", "other" } })
+matchers[7].filetypes[1] = "changed"
+equal(snapshot().matchers[7].filetypes[1], "companybuild")
 package.loaded["test.deferred"] = unexpected
-assert(snapshot().matchers[2].loaded)
+assert(snapshot().matchers[6].loaded)
 package.loaded["test.deferred"] = nil
 neogf.setup({ matchers = {} })
 equal(snapshot().filetypes, { "legacy mode" })
@@ -47,6 +47,10 @@ local function report()
 	return table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 end
 local output = report()
+for _, name in ipairs({ "cmake", "schema_ref", "makefile", "typescript" }) do
+	assert(output:find("module: neogf." .. name .. " (deferred)", 1, true), output)
+	assert(not package.loaded["neogf." .. name])
+end
 for _, text in ipairs({
 	"Registered matchers",
 	"Filetypes",

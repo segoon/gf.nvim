@@ -22,7 +22,11 @@ local validate = require("neogf.validate")
 ---@field matchers? (fun():boolean?)[]
 
 local providers = { ya_make = { filetypes = { "yamake" }, match = "neogf.ya_make" } }
-local order = { "ya_make" }
+local order = { "ya_make", "cmake", "schema_ref", "makefile", "typescript" }
+providers.cmake = { filetypes = { "cmake" }, match = "neogf.cmake" }
+providers.schema_ref = { filetypes = { "json", "yaml" }, match = "neogf.schema_ref" }
+providers.makefile = { filetypes = { "make" }, match = "neogf.makefile" }
+providers.typescript = { filetypes = { "typescript", "typescriptreact" }, match = "neogf.typescript" }
 local selectors = {}
 local enabled_types, legacy
 local active = {}

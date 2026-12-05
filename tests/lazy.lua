@@ -7,8 +7,9 @@ vim.fn.mkdir(root .. "/two", "p")
 vim.fn.writefile({}, root .. "/one/target")
 vim.fn.writefile({}, root .. "/two/target")
 local counted = arg[1] == "counted"
-vim.fn.writefile({ counted and "target" or "${CURDIR}/one/target" }, root .. "/ya.make")
-vim.cmd.edit(vim.fn.fnameescape(root .. "/ya.make"))
+vim.fn.writefile({ counted and "target" or "${CMAKE_CURRENT_LIST_DIR}/one/target" }, root .. "/CMakeLists.txt")
+vim.cmd.edit(vim.fn.fnameescape(root .. "/CMakeLists.txt"))
+vim.bo.filetype = "cmake"
 vim.opt.path = { root .. "/one", root .. "/two" }
 vim.opt.runtimepath:prepend(path)
 vim.o.loadplugins = true
