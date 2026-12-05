@@ -117,8 +117,10 @@ local root = vim.fn.tempname()
 vim.fn.mkdir(root)
 vim.fn.writefile({}, root .. "/target")
 vim.b.gf = { source_root = root }
-api.nvim_buf_set_lines(0, 0, -1, false, { "${ARCADIA_ROOT}/target" })
+api.nvim_buf_set_lines(0, 0, -1, false, { "FILES(${ARCADIA_ROOT}/target)" })
+api.nvim_win_set_cursor(0, { 1, 6 })
 vim.cmd.normal("gf")
+assert(vim.bo[scratch].filetype == "")
 assert(api.nvim_buf_get_name(0) == root .. "/target")
 vim.fn.delete(root, "rf")
 

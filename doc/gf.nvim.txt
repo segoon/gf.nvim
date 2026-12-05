@@ -182,8 +182,9 @@ Before setup, a buffer query returns {}.
 YA.MAKE                                                      *gf.nvim-ya-make*
 
 The bundled ya_make provider is registered for yamake on Neovim 0.11+.
-In a file named ya.make, place the cursor anywhere on a reference such as
-`${ARCADIA_ROOT}/${MODDIR}/config.yaml` and press gf. For a shared include,
+Install the optional yamake Tree-sitter parser to enable navigation. In a file
+named ya.make, place the cursor on the path in `FILES(${CURDIR}/config)` and
+press gf. A missing parser or standalone path silently declines. For a shared include,
 set its 'filetype' to yamake. The matcher expands these directory variables:
 
     ${ARCADIA_ROOT}        Source root of the current buffer's checkout.

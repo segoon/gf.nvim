@@ -1,29 +1,33 @@
-local function reference_at(line, col)
-	local pos = 1
-	while pos <= #line do
-		local char = line:sub(pos, pos)
-		local first, last
-		if char == "#" then
+---@param ctx gf.Context
+---@return string?
+local function reference_at(ctx)
+	local ok, parser = pcall(vim.treesitter.get_parser, ctx.bufnr, "yamake")
+	if not ok or not parser then
+		return
+	end
+	local row, col = ctx.line - 1, ctx.col - 1
+	local range = { row, col, row, col + 1 }
+	parser:parse(range)
+	local node = parser:named_node_for_range(range, { ignore_injections = true })
+	while node and node:type() ~= "parameters" do
+		if node:type() == "ERROR" then
 			return
-		elseif char == '"' or char == "'" then
-			local closing = line:find(char, pos + 1, true)
-			if not closing then
-				return
-			end
-			first, last = pos + 1, closing - 1
-			pos = closing + 1
-		elseif char:match("[%s()]") then
-			pos = pos + 1
-		else
-			first, last = line:find([[^[^%s()"'#]+]], pos)
-			pos = last + 1
 		end
-		if first and first <= col and col <= last then
-			local token = line:sub(first, last)
-			if token:match("^%${[%u_]+}") then
-				return token
-			end
-			return
+		node = node:parent()
+	end
+	if not node then
+		return
+	end
+	local query = vim.treesitter.query.parse(
+		"yamake",
+		[[
+		[(unquoted_argument) (single_quoted_element) (double_quoted_element)] @argument
+	]]
+	)
+	for _, argument in query:iter_captures(node, ctx.bufnr, row, row + 1) do
+		if vim.treesitter.is_in_node_range(argument, row, col) and not argument:has_error() then
+			local text = vim.treesitter.get_node_text(argument, ctx.bufnr)
+			return text:match("^%${[%u_]+}.*$")
 		end
 	end
 end
@@ -65,7 +69,7 @@ end
 ---@param ctx gf.Context
 local function match(ctx)
 	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
-	local reference = reference_at(ctx.line_content, ctx.col)
+	local reference = reference_at(ctx)
 	if not reference then
 		return {}
 	end

@@ -8,9 +8,17 @@ vim.fn.mkdir(root .. "/two", "p")
 vim.fn.writefile({}, root .. "/one/target")
 vim.fn.writefile({}, root .. "/two/target")
 local counted = arg[1] == "counted"
-vim.fn.writefile({ counted and "target" or "include(${CMAKE_CURRENT_LIST_DIR}/one/target)" }, root .. "/CMakeLists.txt")
-vim.cmd.edit(vim.fn.fnameescape(root .. "/CMakeLists.txt"))
-vim.bo.filetype = "cmake"
+local yamake = arg[1] == "yamake"
+local source = root .. (yamake and "/ya.make" or "/CMakeLists.txt")
+local line = "include(${CMAKE_CURRENT_LIST_DIR}/one/target)"
+if yamake then
+	line = "FILES(${CURDIR}/one/target)"
+elseif counted then
+	line = "target"
+end
+vim.fn.writefile({ line }, source)
+vim.cmd.edit(vim.fn.fnameescape(source))
+vim.bo.filetype = yamake and "yamake" or "cmake"
 if not counted then
 	vim.api.nvim_win_set_cursor(0, { 1, 8 })
 end

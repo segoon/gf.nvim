@@ -11,6 +11,7 @@ test:
 	$(NVIM) --headless -u NONE -i NONE -l tests/makefile.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua yamake
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua handled
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua counted
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua extension

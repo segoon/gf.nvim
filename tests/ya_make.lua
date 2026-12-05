@@ -20,19 +20,21 @@ for _, root in ipairs({ a, b }) do
 	write(root .. "/mod/config file")
 	write(root .. "/mod/ya.make", {
 		line,
-		"${CURDIR}/config",
-		"${BINDIR}/generated.h",
-		"${ARCADIA_BUILD_ROOT}/${MODDIR}/generated.h",
+		"FILES(${CURDIR}/config)",
+		"FILES(${BINDIR}/generated.h)",
+		"FILES(${ARCADIA_BUILD_ROOT}/${MODDIR}/generated.h)",
 		"plain",
-		"${MODDIR}/config",
-		"${UNKNOWN}/file",
+		"FILES(${MODDIR}/config)",
+		"FILES(${UNKNOWN}/file)",
+		"FILES('${CURDIR}/config file') # ${CURDIR}/config",
+		"${CURDIR}/config",
 	})
 	write(root .. "/mod/config")
 	write(root .. "/mod/plain")
 end
 local function select(root, row, col)
 	edit(root .. "/mod/ya.make")
-	vim.api.nvim_win_set_cursor(0, { row, col or 0 })
+	vim.api.nvim_win_set_cursor(0, { row, col or 6 })
 end
 local function at(path)
 	assert(vim.api.nvim_buf_get_name(0) == path, vim.api.nvim_buf_get_name(0))
@@ -67,8 +69,18 @@ end
 assert(declines())
 select(a, 7)
 assert(declines())
-write(a .. "/common.inc", { "${CURDIR}/config" })
+select(a, 8, 8)
+gf.gf()
+at(a .. "/mod/config file")
+for _, col in ipairs({ 6, 28, 35 }) do
+	select(a, 8, col)
+	assert(declines())
+end
+select(a, 9, 0)
+assert(declines())
+write(a .. "/common.inc", { "FILES(${CURDIR}/config)" })
 edit(a .. "/common.inc")
+vim.api.nvim_win_set_cursor(0, { 1, 6 })
 assert(not gf.matchers({ buffer = 0 }).ya_make)
 vim.bo.filetype = "yamake"
 assert(declines())
@@ -97,10 +109,25 @@ at(a .. "/mod/ya.make")
 assert(vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
 assert(vim.v.errmsg == "E447: Can't find file \"" .. a .. '/mod/other" in path')
 assert(later == 0)
-select(a, 5)
+select(a, 5, 0)
 vim.cmd.normal("2gf")
 at(a .. "/mod/plain")
 assert(later == 1)
+
+select(a, 2, 16)
+local get_parser = vim.treesitter.get_parser
+vim.treesitter.get_parser = function(buf, lang, ...)
+	if lang == "yamake" then
+		return nil
+	end
+	return get_parser(buf, lang, ...)
+end
+assert(declines())
+vim.opt_local.isfname:remove("/")
+write(b .. "/mod/config")
+vim.cmd.normal("2gf")
+at(a .. "/mod/config")
+vim.treesitter.get_parser = get_parser
 
 gf.setup({ filetypes = {} })
 select(a, 2)
