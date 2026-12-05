@@ -10,6 +10,7 @@ original count. For example, 2gf selects the second match in 'path'.
     |gf.nvim-typescript|  Resolve TypeScript import aliases
     |gf.nvim-health|      Inspect configuration
     |gf.nvim-setup|       Enable the mapping
+    |gf.nvim-registry|  Inspect registered matchers
     |gf.nvim-matchers|    Configure matcher callbacks
     |gf.nvim-ya-make|     Follow ya.make directory variables
 
@@ -33,6 +34,7 @@ Register a callback or a Lua module that returns one: >lua
     local gf = require("gf")
     gf.register_matcher({
       name = "company.paths",
+      desc = "Follow company build paths",
       filetypes = { "companybuild" },
       match = "company.paths",
     })
@@ -62,6 +64,25 @@ displaced mapping when gf still owns gf and explicit precedence ends.
 
 Legacy setup with opts.matchers uses the supplied ordered zero-argument
 callbacks and a global gf mapping. An explicit empty list uses native gf.
+
+REGISTRY QUERY                                            *gf.nvim-registry*
+
+Every registration and replacement requires a nonblank desc string. Add it
+to existing custom registrations when upgrading. gf.matchers() returns a
+snapshot keyed by name. Entries contain desc, filetypes, and match (the
+original callback or module string). Editing a snapshot is local to the caller.
+Queries preserve deferred loading. Example after setup: >lua
+
+    local gf = require("gf")
+    gf.enable_matcher({ name = "schema_ref", buffer = 0 })
+    local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).schema_ref
+    print(entry.desc)
+<
+Omit both filters to include every registration. A filetypes list selects
+any listed type, including wildcard providers. An empty list selects none.
+A buffer filter selects active registrations, including explicit activations.
+Zero denotes the current buffer. Both filters together select the intersection.
+Before setup or during legacy callback dispatch, a buffer query returns {}.
 
 YA.MAKE                                                      *gf.nvim-ya-make*
 

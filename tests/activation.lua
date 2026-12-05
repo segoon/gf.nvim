@@ -8,6 +8,7 @@ local calls = {}
 local function provider(name, scope, handled)
 	n.register_matcher({
 		name = name,
+		desc = "Exercise " .. name,
 		filetypes = scope,
 		match = function(ctx)
 			assert(ctx.bufnr == api.nvim_get_current_buf() and ctx.winid == api.nvim_get_current_win())
@@ -41,7 +42,7 @@ provider("specific", { "custom" }, true)
 run("gf", "specific0")
 local invalid = {
 	function()
-		n.register_matcher({ name = "specific", match = 42 })
+		n.register_matcher({ name = "specific", desc = "Exercise specific", match = 42 })
 	end,
 	function()
 		n.enable_matcher({ name = "named", filetype = "custom", buffer = 0 })
@@ -101,7 +102,7 @@ package.preload["test.provider"] = function()
 		return true
 	end
 end
-n.register_matcher({ name = "module", filetypes = {}, match = "test.provider" })
+n.register_matcher({ name = "module", desc = "Exercise module", filetypes = {}, match = "test.provider" })
 n.enable_matcher({ name = "module", buffer = b })
 assert(not package.loaded["test.provider"])
 run("gf", "module")

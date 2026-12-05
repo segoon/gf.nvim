@@ -23,6 +23,7 @@ Supply extra context per buffer, e.g. `vim.b.gf = { build_root = "/tmp/build" }`
 local gf = require("gf")
 gf.register_matcher({
   name = "company.paths",
+  desc = "Follow company build paths",
   filetypes = { "companybuild" },
   match = "company.paths", -- Lua module returning function(ctx)
 })
@@ -81,3 +82,22 @@ settings are absolute paths and apply to the current buffer.
 For the headless tests, install Node.js, yaml v2, TypeScript and lazy.nvim.
 If TypeScript is installed outside Node's package search path, set
 `GF_TEST_TYPESCRIPT` to its package directory before running `make test`.
+
+## Inspect registered matchers
+
+Every registration and replacement requires a nonblank `desc` string. Add it to existing custom registrations when upgrading.
+
+`gf.matchers()` returns a snapshot keyed by name. Each entry contains
+`desc`, normalized `filetypes`, and the original `match` callback or module name.
+Querying preserves lazy loading. To inspect an explicitly activated matcher:
+
+```lua
+local gf = require("gf")
+gf.enable_matcher({ name = "schema_ref", buffer = 0 })
+local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).schema_ref
+print(entry.desc)
+```
+
+A filetype list matches any listed type and includes wildcard providers. A
+buffer filter selects active providers. Together the filters select their
+intersection. See `:help gf.nvim-registry`.

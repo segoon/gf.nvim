@@ -8,6 +8,7 @@ local validate = require("gf.validate")
 ---@field count integer
 
 ---@class gf.Registration
+---@field desc string
 ---@field name string
 ---@field filetypes? string[]
 ---@field match string|fun(ctx:gf.Context):boolean?
@@ -21,12 +22,32 @@ local validate = require("gf.validate")
 ---@field filetypes? string[]
 ---@field matchers? (fun():boolean?)[]
 
-local providers = { ya_make = { filetypes = { "yamake" }, match = "gf.ya_make" } }
+---@class gf.Matcher
+---@field desc string
+---@field filetypes string[]
+---@field match string|fun(ctx:gf.Context):boolean?
+
+---@type table<string,gf.Matcher>
+local providers = {
+	ya_make = { desc = "Follow ya.make directory variables", filetypes = { "yamake" }, match = "gf.ya_make" },
+	cmake = { desc = "Follow CMake directory variables", filetypes = { "cmake" }, match = "gf.cmake" },
+	schema_ref = {
+		desc = "Follow local JSON and YAML schema references",
+		filetypes = { "json", "yaml" },
+		match = "gf.schema_ref",
+	},
+	makefile = {
+		desc = "Follow paths relative to the Make invocation directory",
+		filetypes = { "make" },
+		match = "gf.makefile",
+	},
+	typescript = {
+		desc = "Resolve TypeScript import aliases",
+		filetypes = { "typescript", "typescriptreact" },
+		match = "gf.typescript",
+	},
+}
 local order = { "ya_make", "cmake", "schema_ref", "makefile", "typescript" }
-providers.cmake = { filetypes = { "cmake" }, match = "gf.cmake" }
-providers.schema_ref = { filetypes = { "json", "yaml" }, match = "gf.schema_ref" }
-providers.makefile = { filetypes = { "make" }, match = "gf.makefile" }
-providers.typescript = { filetypes = { "typescript", "typescriptreact" }, match = "gf.typescript" }
 local selectors = {}
 local enabled_types, legacy
 local active = {}
@@ -254,14 +275,17 @@ end
 ---@param spec gf.Registration
 function M.register_matcher(spec)
 	local op = "register_matcher"
-	validate.options(op, spec, { name = true, filetypes = true, match = true })
+	validate.options(op, spec, { name = true, desc = true, filetypes = true, match = true })
 	if not validate.text(spec.name) then
 		validate.fail(op, "name", spec.name, "Supply a stable matcher name.")
+	end
+	if not validate.text(spec.desc) then
+		validate.fail(op, "desc", spec.desc, "Describe what this matcher follows using a nonblank string.")
 	end
 	if type(spec.match) ~= "function" and not validate.text(spec.match) then
 		validate.fail(op, "match", spec.match, "Pass a callback or Lua module name.")
 	end
-	local registration = { filetypes = validate.filetypes(op, spec.filetypes), match = spec.match }
+	local registration = { desc = spec.desc, filetypes = validate.filetypes(op, spec.filetypes), match = spec.match }
 	if not providers[spec.name] then
 		order[#order + 1] = spec.name
 	end
@@ -270,11 +294,9 @@ function M.register_matcher(spec)
 end
 
 ---@param op string
----@param opts gf.Selector
----@param enable boolean
-local function select_matcher(op, opts, enable)
-	validate.options(op, opts, { buffer = true, name = true, filetype = true })
-	local buf = opts.buffer
+---@param buf integer
+---@return integer
+local function buffer_number(op, buf)
 	if
 		type(buf) ~= "number"
 		or buf < 0
@@ -287,6 +309,52 @@ local function select_matcher(op, opts, enable)
 	if buf == 0 then
 		buf = api.nvim_get_current_buf()
 	end
+	return buf
+end
+
+---@class gf.MatcherQuery
+---@field filetypes? string[]
+---@field buffer? integer
+
+---Return registered matchers selected by declaration and buffer activation.
+---@param opts? gf.MatcherQuery
+---@return table<string,gf.Matcher>
+function M.matchers(opts)
+	if opts == nil then
+		opts = {}
+	end
+	validate.options("matchers", opts, { buffer = true, filetypes = true })
+	local types
+	if opts.filetypes ~= nil then
+		types = validate.filetypes("matchers", opts.filetypes)
+	end
+	local names = order
+	if opts.buffer ~= nil then
+		local buf = buffer_number("matchers", opts.buffer)
+		names = api.nvim_buf_is_loaded(buf) and active[buf] or {}
+	end
+	local result = {}
+	for _, name in ipairs(names) do
+		local provider = providers[name]
+		if
+			not types
+			or vim.iter(types):any(function(ft)
+				return vim.tbl_contains(provider.filetypes, ft) or vim.tbl_contains(provider.filetypes, "*")
+			end)
+		then
+			result[name] =
+				{ desc = provider.desc, filetypes = vim.list_slice(provider.filetypes), match = provider.match }
+		end
+	end
+	return result
+end
+
+---@param op string
+---@param opts gf.Selector
+---@param enable boolean
+local function select_matcher(op, opts, enable)
+	validate.options(op, opts, { buffer = true, name = true, filetype = true })
+	local buf = buffer_number(op, opts.buffer)
 	if (opts.name == nil) == (opts.filetype == nil) then
 		validate.fail(op, "selector", opts, "Pass exactly one of name or filetype.")
 	end

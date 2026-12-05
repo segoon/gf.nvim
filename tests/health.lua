@@ -10,8 +10,13 @@ local function unexpected()
 	error("health executed provider code")
 end
 package.preload["test.deferred"] = unexpected
-gf.register_matcher({ name = "deferred", filetypes = {}, match = "test.deferred" })
-gf.register_matcher({ name = "company.paths", filetypes = { "companybuild", "other" }, match = unexpected })
+gf.register_matcher({ name = "deferred", desc = "Exercise deferred", filetypes = {}, match = "test.deferred" })
+gf.register_matcher({
+	name = "company.paths",
+	desc = "Exercise company.paths",
+	filetypes = { "companybuild", "other" },
+	match = unexpected,
+})
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
 equal(matchers[1].name, "ya_make")
