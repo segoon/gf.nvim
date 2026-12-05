@@ -1,0 +1,49 @@
+# ya-make-navigation Specification
+
+## Purpose
+
+Let developers follow directory-variable references from ya.make files into the owning checkout or build tree.
+
+## Requirements
+
+### Requirement: Select the reference under the cursor
+
+The opt-in matcher SHALL handle ya.make syntax only in a ya.make context and select the entire variable-qualified path containing the cursor, excluding surrounding quotes.
+
+#### Scenario: Two quoted references on one line
+
+- **WHEN** a line contains two quoted paths and the cursor is on either variable or the suffix of the second path `${ARCADIA_ROOT}/${MODDIR}/config.yaml`
+- **THEN** the matcher follows the second path as a single reference.
+
+### Requirement: Resolve directory variables in buffer context
+
+The matcher SHALL expand ARCADIA_ROOT to the owning source root, ARCADIA_BUILD_ROOT to its applicable build root, MODDIR to the module path relative to the source root, CURDIR to the module source directory, and BINDIR to the module output directory. It SHALL use only the context required for the selected expression.
+
+#### Scenario: Two worktrees with identical module paths
+
+- **WHEN** two buffers in different worktrees reference an existing file via `${ARCADIA_ROOT}/${MODDIR}/config.yaml` or `${CURDIR}/config.yaml`
+- **THEN** either spelling opens the current module's copy with Neovim's working directory held fixed.
+
+#### Scenario: Generated file
+
+- **WHEN** the build root and module path are known and the generated file exists
+- **THEN** both `${BINDIR}/generated.h` and `${ARCADIA_BUILD_ROOT}/${MODDIR}/generated.h` open the same module output file.
+
+### Requirement: Decline unresolved context and report missing files
+
+The matcher SHALL decline ordinary filenames, unsupported references, and expressions lacking required context. For a fully resolved missing file it SHALL stop dispatch, preserve the current buffer and cursor, and report E447 with the resolved path.
+
+#### Scenario: Shared include with unknown module
+
+- **WHEN** the cursor selects `${CURDIR}/config.yaml` in a shared ya.make include whose owning module is unknown
+- **THEN** dispatch continues silently to the next matcher.
+
+#### Scenario: Native count on fallback
+
+- **WHEN** the user types `2gf` on an ordinary filename and all matchers decline
+- **THEN** native gf receives the count of two.
+
+#### Scenario: Same-named file elsewhere
+
+- **WHEN** the resolved file is missing and another worktree contains a same-named file on the search path
+- **THEN** the matcher reports E447 for the resolved path and leaves the cursor in the original buffer.

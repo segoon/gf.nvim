@@ -1,0 +1,63 @@
+*neogf.txt*  Follow project-specific file references with gf          *neogf*
+
+Press |gf| in Normal mode to follow the reference under the cursor. Matchers
+are opt-in. If all matchers decline, Neovim runs its built-in gf with the
+original count. For example, 2gf selects the second match in 'path'.
+
+    |neogf-setup|       Enable the mapping
+    |neogf-matchers|    Configure matcher callbacks
+    |neogf-ya-make|     Follow ya.make directory variables
+
+SETUP                                                          *neogf-setup*
+
+Call setup() to map Normal-mode gf. The default matcher list is empty. >lua
+
+    require("neogf").setup({})
+<
+With lazy.nvim, add this entry to your plugin list: >lua
+
+    { "segoon/neogf.nvim", opts = {} },
+<
+To invoke the configured handler directly, call `require("neogf").gf()`.
+
+MATCHER CALLBACKS                                           *neogf-matchers*
+
+Pass a list of functions in opts.matchers. On each gf, the handler calls them
+in list order with no arguments. A matcher can inspect the current buffer,
+filetype and cursor. Return true after handling the reference. Return false
+or nil to let the next matcher try. An error interrupts dispatch.
+
+YA.MAKE                                                      *neogf-ya-make*
+
+Enable the bundled matcher on Neovim 0.11 or later: >lua
+
+    local ya_make = require("neogf.matchers.ya_make")
+    require("neogf").setup({ matchers = { ya_make() } })
+<
+In a file named ya.make, place the cursor anywhere on a reference such as
+`${ARCADIA_ROOT}/${MODDIR}/config.yaml` and press gf. For a shared include,
+set its 'filetype' to yamake. The matcher expands these directory variables:
+
+    ${ARCADIA_ROOT}        Source root of the current buffer's checkout.
+    ${ARCADIA_BUILD_ROOT}  Root of the build output tree.
+    ${MODDIR}              Module directory relative to the source root.
+    ${CURDIR}              Module's source directory.
+    ${BINDIR}              Build root joined with the relative module path.
+
+By default, the nearest ancestor containing .arcadia.root supplies the source
+root. The parent of a module's ya.make supplies its module directory.
+
+To provide more context, pass a table with a context callback to ya_make().
+It receives the current buffer's filename and returns a table of absolute
+directories. Omit unknown fields.
+
+    source_root     Override source root discovery for this buffer.
+    module_dir      Identify the owning module, including in a shared include.
+    build_root      Supply the build output root.
+    relative_base   Anchor a reference that starts with `${MODDIR}`.
+
+If a reference needs an unknown directory or variable, the matcher declines.
+If the resolved file is missing, it reports |E447| with the resolved path,
+ends dispatch and leaves the cursor in place.
+
+vim:tw=78:ts=8:noet:ft=help:norl:
