@@ -85,7 +85,7 @@ for _, ref in ipairs({ "models.yaml#/absent", "absent.yaml" }) do
 end
 for _, line in ipairs({ '{"other":"models.yaml"}', '{"$ref":"https://example.org/models.yaml"}' }) do
 	origin("api.json", "json", { line }, 1, "models")
-	declined("schema_ref")
+	declined("jsonschema_ref")
 end
 -- Exercise real cursor nodes whenever the corresponding grammar is installed.
 for _, fixture in ipairs({
@@ -96,13 +96,7 @@ for _, fixture in ipairs({
 	origin("syntax." .. ft, ft, { line }, 1, "models")
 	local ctx = require("gf.context")()
 	if ctx:parse_treesitter() then
-		local nav = require("gf.navigation")
-		local adapter = nav.adapter
-		nav.adapter = function()
-			error("unrelated syntax started the schema adapter")
-		end
-		declined("schema_ref")
-		nav.adapter = adapter
+		declined("jsonschema_ref")
 		origin("syntax." .. ft, ft, { line }, 1, "items")
 		jump("models.yaml", { 2, 4 })
 	end
@@ -111,9 +105,55 @@ for _, fixture in ipairs({
 	ctx.parse_treesitter = function()
 		return nil
 	end
-	local result = n.matchers().schema_ref.match(ctx)
-	assert(result.path == root .. "/models.yaml" and result.line == 2)
+	local result = n.matchers().jsonschema_ref.match(ctx)
+	assert(vim.deep_equal(result, {}))
 end
+for _, line in ipairs({ '{"$ref":42}', '{"$ref":"#/ok", broken}', '{"nested":{"$ref":false}}' }) do
+	origin("bad.json", "json", { line }, 1, "$ref")
+	declined("jsonschema_ref")
+end
+local escaped = { [[quoted: {"a/b": value}]], [[$ref: "\x23/quoted/a~1b"]] }
+origin("escaped.yaml", "yaml", escaped, 2, "quoted")
+jump("escaped.yaml", { 1, assert(escaped[1]:find("value", 1, true)) - 1 })
+local block = { "value: found", "$ref: >-", "  #/value" }
+origin("block.yaml", "yaml", block, 3, "value")
+jump("block.yaml", { 1, 7 })
+local unicode = [[{"é":{"0":"mapped"},"$ref":"#/%C3%A9/0"}]]
+origin("unicode.json", "json", { unicode }, 1, "C3")
+jump("unicode.json", { 1, assert(unicode:find('"mapped"', 1, true)) - 1 })
+origin("api.json", "json", { '{"$ref":"models.yaml#/items/0"}' }, 1, "models")
+local get_parser = vim.treesitter.get_parser
+vim.treesitter.get_parser = function(buf, lang, ...)
+	if lang == "yaml" then
+		return nil
+	end
+	return get_parser(buf, lang, ...)
+end
+local located = n.matchers().jsonschema_ref.match(require("gf.context")())
+assert(not require("gf.navigation").follow("jsonschema_ref", located))
+assert(vim.api.nvim_buf_get_name(0) == root .. "/api.json")
+vim.treesitter.get_parser = get_parser
+-- A missing source parser lets the next matcher see the original count.
+file("first/token")
+file("second/token")
+origin("fallback.json", "json", { '{"$ref":"token"}' }, 1, "token")
+vim.opt_local.path = { root .. "/first", root .. "/second" }
+local observed
+n.register_matcher({
+	name = "after.schema",
+	desc = "Observe fallback",
+	filetypes = { "json" },
+	match = function(ctx)
+		observed = ctx.count
+		return {}
+	end,
+})
+vim.treesitter.get_parser = function()
+	return nil
+end
+vim.cmd.normal("2gf")
+vim.treesitter.get_parser = get_parser
+assert(observed == 2 and vim.api.nvim_buf_get_name(0) == root .. "/second/token")
 origin("view.ts", "typescript", { "models.yaml" }, 1, "models")
 assert(not n.matchers().typescript and vim.fn.maparg("gf", "n") == "")
 n.register_matcher({

@@ -6,6 +6,9 @@ local validate = require("gf.validate")
 ---@field path string
 ---@field line? integer
 ---@field col? integer
+---@field locate? fun(bufnr:integer):gf.Location Exclusive with line and col.
+
+---@alias gf.Location {line:integer,col:integer}|{error:string}|table<unknown,never>
 
 ---@class gf.Url
 ---@field url string

@@ -118,6 +118,12 @@ the line text without its newline. Replace old boolean/nil returns with:
 A line alone selects its first column. Missing files report E447 at the
 original location. When all providers decline, native gf gets the count.
 
+For deferred positioning return { path = path, locate = callback }. Core loads
+or reuses the destination buffer and calls callback(bufnr) from the source
+window. Return { line = line, col = col } with one-based coordinates, {} to
+decline, or { error = message } to stop with an error. A missing file reports
+E447 before the call. Combining locate with either outer coordinate is invalid.
+
 For quoted X-filetype paths, use this registered module with a buffer-local
 x_dirs table mapping names to directories: >lua
 
@@ -163,8 +169,8 @@ original callback or module string). Editing a snapshot is local to the caller.
 Queries preserve deferred loading. Example after setup: >lua
 
     local gf = require("gf")
-    gf.enable_matcher({ name = "schema_ref", buffer = 0 })
-    local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).schema_ref
+    gf.enable_matcher({ name = "jsonschema_ref", buffer = 0 })
+    local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).jsonschema_ref
     print(entry.desc)
 <
 Omit both filters to include every registration. A filetypes list selects
@@ -235,11 +241,10 @@ Active for json and yaml. Place the cursor inside a $ref string such as
 resource root. Relative $id values establish nested resource bases. Percent
 escapes, ~1 (slash), and ~0 (tilde) are supported. Loaded buffers supply the
 current text. Remote URLs and named anchors decline.
-An optional JSON or YAML Tree-sitter parser identifies unrelated values before
-the adapter runs. Reference navigation also works without a parser.
-Requires Node.js and yaml v2 for position-aware parsing of both formats.
-Install the npm package yaml@2 where Node can resolve it from the plugin's
-schema adapter directory, or set NODE_PATH to the containing node_modules directory.
+Install the optional JSON and YAML Tree-sitter parsers for the formats in use.
+A JSON reference into a YAML file needs both grammars. If a required parser
+is missing, the matcher declines silently. Update explicit matcher selections
+from schema_ref to jsonschema_ref.
 
 MAKE INVOCATION PATHS                                          *gf.nvim-make*
 

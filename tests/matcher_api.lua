@@ -48,6 +48,35 @@ for _, value in ipairs({
 	local ok, err = pcall(gf.gf)
 	assert(not ok and err:find("fixture", 1, true))
 end
+local function unexpected()
+	error("unexpected locator invocation")
+end
+for _, coords in ipairs({ { line = 1 }, { col = 1 }, { line = 1, col = 1 } }) do
+	local result = vim.tbl_extend("force", coords, { path = path, locate = unexpected })
+	register(function()
+		return result
+	end)
+	local ok, err = pcall(gf.gf)
+	assert(not ok and err:find("fixture") and err:find("locate"))
+	for key in pairs(coords) do
+		assert(err:find(key))
+	end
+	assert(vim.fn.bufnr(path) == -1)
+end
+local nav = require("gf.navigation")
+for _, entry in ipairs({ { result = {}, handled = false }, { result = { error = "missing pointer" }, handled = true } }) do
+	assert(nav.follow("fixture", {
+		path = path,
+		locate = function(buf)
+			assert(api.nvim_get_current_buf() == source and api.nvim_buf_is_loaded(buf))
+			return entry.result
+		end,
+	}) == entry.handled)
+	assert(api.nvim_get_current_buf() == source)
+end
+assert(vim.v.errmsg == "missing pointer")
+assert(nav.follow("fixture", { path = path .. ".missing", locate = unexpected }))
+assert(vim.v.errmsg:find("E447") and api.nvim_get_current_buf() == source)
 register(function() end)
 assert(not pcall(gf.gf))
 register(function()

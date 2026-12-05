@@ -110,14 +110,15 @@ settings are absolute paths and apply to the current buffer.
 | `cmake` | `${CMAKE_CURRENT_LIST_DIR}/helper file` inside quotes | Directory of the containing list file. Set `cmake_list_dir` for a function or macro called from another list file. |
 | `cmake` | `${CMAKE_CURRENT_SOURCE_DIR}/input`, `${CMAKE_CURRENT_BINARY_DIR}/generated.h` | Set `vim.b.gf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }`. |
 | `make` | `$(CURDIR)/mk/rules.mk` | For `make -C /src/app`, set `vim.b.gf = { make_curdir = "/src/app" }` in the makefile or include buffer. |
-| `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. Requires Node.js and the `yaml` v2 package visible to the plugin's Node process (for example via `NODE_PATH`). |
+| `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. |
 
-With an optional JSON or YAML Tree-sitter parser, the schema matcher skips
-unrelated values before starting Node.js. Local references also work without a parser.
+Install the optional JSON and YAML Tree-sitter parsers for the formats you
+navigate. A JSON reference into YAML needs both. If a parser is missing,
+the matcher silently declines. For explicit selection, rename `schema_ref`
+to `jsonschema_ref`.
 
 For TypeScript import aliases, use LSP go-to-definition or register a custom matcher.
-The headless tests require Node.js, yaml v2 and lazy.nvim. Install JSON and YAML
-Tree-sitter parsers to exercise both syntax-aware navigation paths.
+The full headless suite uses both grammars and lazy.nvim.
 
 ## Inspect registered matchers
 
@@ -129,8 +130,8 @@ Querying preserves lazy loading. To inspect an explicitly activated matcher:
 
 ```lua
 local gf = require("gf")
-gf.enable_matcher({ name = "schema_ref", buffer = 0 })
-local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).schema_ref
+gf.enable_matcher({ name = "jsonschema_ref", buffer = 0 })
+local entry = gf.matchers({ buffer = 0, filetypes = { "yaml" } }).jsonschema_ref
 print(entry.desc)
 ```
 
@@ -146,6 +147,13 @@ A callback receives `bufnr`, `winid`, `count`, one-based `line` and byte
 opener. File results can specify a line and optional byte column, also
 one-based. To migrate a callback, replace boolean or nil returns with
 these tables and let the dispatcher perform the jump.
+
+For deferred positioning, return `{ path = path, locate = callback }`.
+Core loads or reuses the destination buffer and calls `callback(bufnr)` while
+the source window is still active. Return `{ line = line, col = col }` with
+one-based coordinates, `{}` to decline, or `{ error = message }` to report
+a handled error. A missing file reports E447 before the callback runs.
+Combining `locate` with either top-level coordinate is invalid.
 
 For filetype X, register the following module as the matcher. With
 `vim.b.x_dirs = { GEN = "/build", ARCH = "debug" }`, placing the cursor

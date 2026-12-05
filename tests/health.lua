@@ -19,6 +19,13 @@ gf.register_matcher({
 })
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
+assert(gf.matchers().schema_ref == nil and gf.matchers().jsonschema_ref)
+assert(vim.tbl_contains(
+	vim.tbl_map(function(m)
+		return m.name
+	end, matchers),
+	"jsonschema_ref"
+))
 equal(matchers[1].name, "cmake")
 equal(matchers[5], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
 equal(matchers[6], { name = "company.paths", filetypes = { "companybuild", "other" } })

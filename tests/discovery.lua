@@ -121,7 +121,7 @@ assert(vim.wait(1000, function()
 	return vim.fn.maparg("gf", "n") ~= ""
 end))
 
-local bundled = { "cmake", "makefile", "schema_ref", "ya_make" }
+local bundled = { "cmake", "makefile", "jsonschema_ref", "ya_make" }
 local function check_bundled(visible)
 	local all = gf.matchers()
 	for _, name in ipairs(bundled) do
