@@ -8,6 +8,7 @@ test:
 	$(NVIM) --headless -u NONE -i NONE -l tests/syntax.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/bundled.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/cmake_root.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/makefile.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua handled

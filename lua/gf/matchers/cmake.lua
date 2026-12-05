@@ -39,14 +39,44 @@ local function installation_root()
 	end
 end
 
+---@param ctx gf.Context
+---@return string? variable
+---@return string? suffix
+local function reference(ctx)
+	local syntax = ctx:parse_treesitter()
+	if not syntax or syntax.lang ~= "cmake" then
+		return
+	end
+	local node = syntax.node
+	while node do
+		local kind = node:type()
+		if kind == "quoted_argument" or kind == "unquoted_argument" then
+			if node:has_error() then
+				return
+			end
+			local text = vim.treesitter.get_node_text(node, ctx.bufnr)
+			if kind == "quoted_argument" then
+				local row, col, endrow, endcol = node:range()
+				if (ctx.line == row + 1 and ctx.col == col + 1) or (ctx.line == endrow + 1 and ctx.col == endcol) then
+					return
+				end
+				text = text:sub(2, -2)
+			elseif text:find(";", 1, true) then
+				return
+			end
+			return text:match("^%${([%w_]+)}/([^$*?\r\n]+)$")
+		end
+		node = node:parent()
+	end
+end
+
 return {
 	desc = "Follow CMake directory variables",
 	filetypes = { "cmake" },
 	---@param ctx gf.Context
 	---@return gf.Result
 	match = function(ctx)
-		local reference = require("gf.matchers.support.build_reference")
-		local var, suffix = reference(ctx, "%${([%w_]+)}/")
+		local var, suffix = reference(ctx)
 		local dir
 		if var == "CMAKE_ROOT" then
 			dir = installation_root()

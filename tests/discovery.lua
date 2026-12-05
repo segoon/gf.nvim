@@ -130,7 +130,6 @@ local function check_bundled(visible)
 		else
 			assert(all[name] == nil)
 		end
-		assert(not package.loaded["gf.matchers.support.build_reference"])
 	end
 end
 check_bundled(false)

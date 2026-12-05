@@ -35,9 +35,39 @@ local function select_ref(line, needle)
 	return gf.matchers().cmake.match(require("gf.context")())
 end
 local line = [[include("${CMAKE_ROOT}/Modules/unit.cmake" "${PROJECT_SOURCE_DIR}/other")]]
+local get_parser = vim.treesitter.get_parser
+vim.treesitter.get_parser = function()
+	return nil
+end
+assert(vim.tbl_isempty(select_ref(line, "unit")))
+assert(vim.fn.filereadable(log) == 0)
+vim.bo.bufhidden = "hide"
+local source = vim.api.nvim_get_current_buf()
+for _, dir in ipairs({ "one", "two" }) do
+	vim.fn.mkdir(root .. "/" .. dir, "p")
+	vim.fn.writefile({}, root .. "/" .. dir .. "/target")
+end
+vim.opt_local.path = { root .. "/one", root .. "/two" }
+select_ref("include(target)", "target")
+vim.cmd.normal("2gf")
+assert(vim.api.nvim_buf_get_name(0) == root .. "/two/target")
+vim.api.nvim_set_current_buf(source)
+vim.treesitter.get_parser = get_parser
+for _, text in ipairs({
+	"include([=[${CMAKE_ROOT}/unit]=])",
+	'#[=[ include("${CMAKE_ROOT}/unit") ]=]',
+	'include("${CMAKE_ROOT}/unit${MORE}")',
+	'include("${CMAKE_ROOT}/unit*.cmake")',
+}) do
+	assert(vim.tbl_isempty(select_ref(text, "unit")))
+end
+local quoted = [[include("${CMAKE_ROOT}/unit" "${PROJECT_SOURCE_DIR}/some file")]]
+for _, needle in ipairs({ "PROJECT_SOURCE_DIR", "some file" }) do
+	assert(select_ref(quoted, needle).path == root .. "/some file")
+end
 assert(select_ref(line, "other").path == root .. "/other")
 for _, var in ipairs({ "CMAKE_SYSROOT", "Foo_ROOT" }) do
-	assert(vim.tbl_isempty(select_ref("${" .. var .. "}/x", var)))
+	assert(vim.tbl_isempty(select_ref("include(${" .. var .. "}/x)", var)))
 end
 assert(vim.fn.filereadable(log) == 0)
 assert(select_ref(line, "CMAKE_ROOT").path == target)

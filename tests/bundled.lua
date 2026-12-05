@@ -55,7 +55,7 @@ for _, var in ipairs({
 	"PROJECT_SOURCE_DIR",
 	"PROJECT_BINARY_DIR",
 }) do
-	origin("cm/module.cmake", "cmake", { "${" .. var .. "}/target" }, 1, var, stale)
+	origin("cm/module.cmake", "cmake", { "include(${" .. var .. "}/target)" }, 1, var, stale)
 	jump("cm/target")
 end
 for _, scope in ipairs({ "function", "macro" }) do
@@ -69,9 +69,9 @@ for _, scope in ipairs({ "function", "macro" }) do
 	)
 	jump("cm/target")
 end
-origin("cm/module.cmake", "cmake", { "${CMAKE_CURRENT_LIST_DIR}/absent" }, 1, "absent")
+origin("cm/module.cmake", "cmake", { "include(${CMAKE_CURRENT_LIST_DIR}/absent)" }, 1, "absent")
 missing(root .. "/cm/absent")
-origin("cm/module.cmake", "cmake", { "${UNKNOWN}/target" }, 1, "UNKNOWN")
+origin("cm/module.cmake", "cmake", { "include(${UNKNOWN}/target)" }, 1, "UNKNOWN")
 declined("cmake")
 vim.cmd.enew()
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { "${PROJECT_SOURCE_DIR}/target" })
@@ -89,12 +89,10 @@ for _, dir in ipairs({ "one", "two" }) do
 		"rules",
 		{ make_curdir = root .. "/" .. dir }
 	)
-	jump(dir .. "/mk/rules.mk")
+	jump("inc/mk/rules.mk")
 end
-origin("inc/m.mk", "make", { "$(CURDIR)/absent" }, 1, "CURDIR")
-declined("makefile")
-vim.b.gf = { make_curdir = root }
-missing(root .. "/absent")
+origin("inc/m.mk", "make", { "include $(CURDIR)/absent" }, 1, "CURDIR")
+missing(root .. "/inc/absent")
 local schema = { "id:", "  $id: nested/resource.json", "  a/b:", '    "~x": [zero, one]', '  $ref: "#/a~1b/%7E0x/1"' }
 origin("schema.yaml", "yaml", schema, 5, "a~1b")
 jump("schema.yaml", { 4, 17 })
@@ -195,9 +193,11 @@ n.register_matcher({
 	end,
 })
 jump("models.yaml")
-origin("custom.txt", "custom", { "$(CURDIR)/mk/rules.mk" }, 1, "rules", { make_curdir = root .. "/one" })
+origin("inc/custom.txt", "custom", { "include $(CURDIR)/mk/rules.mk" }, 1, "rules")
 n.enable_matcher({ name = "makefile", buffer = 0 })
-jump("one/mk/rules.mk")
+declined("makefile")
+vim.treesitter.language.register("make", "custom")
+jump("inc/mk/rules.mk")
 vim.o.hidden = true
 origin("models.yaml", "yaml", { "items: []" }, 1, "items")
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { "items:", "  - unsaved" })

@@ -6,7 +6,7 @@ original count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-schema|      Jump to local JSON or YAML reference targets
-    |gf.nvim-make|        Follow Make invocation paths
+    |gf.nvim-make|        Follow file-relative Make paths
     |gf.nvim-typescript|  TypeScript import navigation
     |gf.nvim-health|      Inspect configuration
     |gf.nvim-setup|       Enable the mapping
@@ -226,6 +226,7 @@ A name= entry identifies a matcher explicitly enabled by name.
 
 CMAKE DIRECTORY PATHS                                         *gf.nvim-cmake*
 
+Install the cmake Tree-sitter parser to follow CMake arguments.
 For these variables, gf resolves the suffix beside the current CMake file,
 including inside functions and macros and in out-of-tree builds:
 
@@ -254,14 +255,15 @@ A JSON reference into a YAML file needs both grammars. If a required parser
 is missing, the matcher declines silently. Update explicit matcher selections
 from schema_ref to jsonschema_ref.
 
-MAKE INVOCATION PATHS                                          *gf.nvim-make*
+MAKEFILE PATHS                                                 *gf.nvim-make*
 
-Active for make. For make -C /src/app, configure the invocation directory in
-each applicable buffer, including included .mk files: >lua
+Install the make Tree-sitter parser to follow $(CURDIR)/path in includes,
+prerequisites, assignment values and recipe commands. Place the cursor on the
+variable or the literal suffix. In /repo/mk/common.mk, $(CURDIR)/rules.mk
+opens /repo/mk/rules.mk. Remove the obsolete vim.b.gf.make_curdir setting.
 
-    vim.b.gf = { make_curdir = "/src/app" }
-<
-Then gf on $(CURDIR)/mk/rules.mk opens /src/app/mk/rules.mk.
+Both build matchers decline silently when the relevant parser is unavailable.
+If all matchers decline, native gf receives the original count.
 
 TYPESCRIPT IMPORT ALIASES                                *gf.nvim-typescript*
 
