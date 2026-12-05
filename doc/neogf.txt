@@ -1,7 +1,7 @@
 *neogf.txt*  Follow project-specific file references with gf          *neogf*
 
-Press |gf| in Normal mode to follow the reference under the cursor. Matchers
-are opt-in. If all matchers decline, Neovim runs its built-in gf with the
+Press |gf| in Normal mode to follow the reference under the cursor. Setup enables matchers
+for applicable buffers. If all matchers decline, Neovim runs its built-in gf with the
 original count. For example, 2gf selects the second match in 'path'.
 
     |neogf-setup|       Enable the mapping
@@ -10,30 +10,57 @@ original count. For example, 2gf selects the second match in 'path'.
 
 SETUP                                                          *neogf-setup*
 
-Call setup() to map Normal-mode gf. The default matcher list is empty. >lua
+Call setup() once. Registered matchers become active in matching buffers.
+Omitting filetypes allows all filetypes. To restrict automatic activation: >lua
 
-    require("neogf").setup({})
+    require("neogf").setup({ filetypes = { "yamake", "companybuild" } })
 <
-With lazy.nvim, add this entry to your plugin list: >lua
+For lazy.nvim, load on the first gf with this plugin spec: >lua
 
-    { "segoon/neogf.nvim", opts = {} },
+    { "segoon/neogf.nvim", keys = { "gf" }, opts = {} },
 <
-To invoke the configured handler directly, call `require("neogf").gf()`.
+Call `require("neogf").gf()` to dispatch directly.
 
-MATCHER CALLBACKS                                           *neogf-matchers*
+MATCHER REGISTRATION AND ACTIVATION                          *neogf-matchers*
 
-Pass a list of functions in opts.matchers. On each gf, the handler calls them
-in list order with no arguments. A matcher can inspect the current buffer,
-filetype and cursor. Return true after handling the reference. Return false
-or nil to let the next matcher try. An error interrupts dispatch.
+Register a callback or a Lua module that returns one: >lua
+
+    local neogf = require("neogf")
+    neogf.register_matcher({
+      name = "company.paths",
+      filetypes = { "companybuild" },
+      match = "company.paths",
+    })
+<
+The callback receives a table containing bufnr, winid, and count. Return true
+when handled and false or nil to continue. A module is loaded only when gf
+reaches it. Registrations survive setup calls. Reusing a name updates its
+provider in place. Omitted filetypes mean {"*"}, including unnamed filetypes.
+An empty list {} allows explicit activation by name only.
+
+To enable a matcher or a live filetype group for the current buffer: >lua
+
+    neogf.enable_matcher({ name = "company.paths", buffer = 0 })
+    neogf.enable_matcher({ filetype = "yamake", buffer = 0 })
+    neogf.disable_matcher({ filetype = "yamake", buffer = 0 })
+<
+Pass exactly one selector and a buffer number. A named matcher must already
+exist. A filetype selection also picks up future registrations. Selections
+survive filetype changes until disabled or the buffer is wiped. Explicit names
+run first, followed by selected filetypes, the automatic filetype, and finally
+applicable wildcard matchers. Selector order and then registration order break
+ties. Each provider runs at most once.
+
+Automatic activation uses a buffer-local mapping and respects an existing
+local gf. An explicit selection can take precedence. Disabling it restores the
+displaced mapping when neogf still owns gf and explicit precedence ends.
+
+Legacy setup with opts.matchers uses the supplied ordered zero-argument
+callbacks and a global gf mapping. An explicit empty list uses native gf.
 
 YA.MAKE                                                      *neogf-ya-make*
 
-Enable the bundled matcher on Neovim 0.11 or later: >lua
-
-    local ya_make = require("neogf.matchers.ya_make")
-    require("neogf").setup({ matchers = { ya_make() } })
-<
+The bundled ya_make provider is registered for yamake on Neovim 0.11+.
 In a file named ya.make, place the cursor anywhere on a reference such as
 `${ARCADIA_ROOT}/${MODDIR}/config.yaml` and press gf. For a shared include,
 set its 'filetype' to yamake. The matcher expands these directory variables:
@@ -47,9 +74,10 @@ set its 'filetype' to yamake. The matcher expands these directory variables:
 By default, the nearest ancestor containing .arcadia.root supplies the source
 root. The parent of a module's ya.make supplies its module directory.
 
-To provide more context, pass a table with a context callback to ya_make().
-It receives the current buffer's filename and returns a table of absolute
-directories. Omit unknown fields.
+Set vim.b.neogf to a table of absolute directories for the current buffer,
+for example `vim.b.neogf = { build_root = "/build/worktree-a" }`. Omit
+unknown fields. The legacy require("neogf.matchers.ya_make") factory also
+accepts a context(filename) function returning these fields.
 
     source_root     Override source root discovery for this buffer.
     module_dir      Identify the owning module, including in a shared include.

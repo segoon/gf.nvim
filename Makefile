@@ -1,0 +1,12 @@
+.PHONY: test format lint
+NVIM ?= nvim
+test:
+	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua
+	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua handled
+	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua counted
+format:
+	stylua lua tests
+lint:
+	stylua --check lua tests
+	luacheck lua tests --std luajit --globals vim --max-line-length 140

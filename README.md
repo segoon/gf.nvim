@@ -1,58 +1,47 @@
 # neogf.nvim
 
-Wraps Normal-mode `gf` with optional custom matchers. If no matcher handles the jump, Neovim runs its built-in `gf` with the original count.
-The mapping calls `require("neogf").gf()`. You can also call this function directly or bind it to another key.
+Follow project-specific references with Normal-mode `gf` on Neovim 0.11+.
+If all eligible matchers decline, Neovim runs native `gf` with the original count.
 
-## Setup with lazy.nvim
+## Setup
 
-Add this entry to your plugin list:
+With lazy.nvim, load and follow the reference on the first keypress:
 
 ```lua
-{ "segoon/neogf.nvim", opts = {} },
+{ "segoon/neogf.nvim", keys = { "gf" }, opts = {} }
 ```
 
-## Custom matchers
+For direct setup, call `require("neogf").setup()`. The bundled `ya_make` matcher
+activates in files named `ya.make` and buffers with filetype `yamake`.
+Try `gf` anywhere on `${ARCADIA_ROOT}/${MODDIR}/config.yaml`. The plugin finds
+the checkout from the buffer's nearest ancestor containing `.arcadia.root`.
+Supply extra context per buffer, e.g. `vim.b.neogf = { build_root = "/tmp/build" }`.
 
-To customize the same plugin entry, set `opts.matchers` to an ordered list of callbacks. Each matcher can inspect the current buffer and cursor. Return `true` after handling a jump, or `false` or `nil` to try the next matcher.
-
-```lua
-{
-  "segoon/neogf.nvim",
-  opts = {
-    matchers = {
-      function()
-        -- Add a check and jump here.
-        return false
-      end,
-    },
-  },
-},
-```
-
-## ya.make matcher
-
-With Neovim 0.11 or later, enable the matcher in your setup:
+## Register and activate matchers
 
 ```lua
-require("neogf").setup({
-  matchers = { require("neogf.matchers.ya_make")() },
+local neogf = require("neogf")
+neogf.register_matcher({
+  name = "company.paths",
+  filetypes = { "companybuild" },
+  match = "company.paths", -- Lua module returning function(ctx)
 })
+-- A scratch buffer can use the same matcher without changing its filetype.
+neogf.enable_matcher({ name = "company.paths", buffer = 0 })
+-- Or select all matchers for a filetype, including later registrations.
+neogf.enable_matcher({ filetype = "yamake", buffer = 0 })
+neogf.disable_matcher({ filetype = "yamake", buffer = 0 })
 ```
 
-Press `gf` anywhere on a reference such as `${ARCADIA_ROOT}/${MODDIR}/config.yaml`.
-The matcher finds the nearest ancestor containing `.arcadia.root` from the buffer
-path. In a module's own `ya.make`, `${CURDIR}` is the containing directory.
-For shared include files, set the buffer filetype to `yamake`.
+A callback receives `bufnr`, `winid`, and `count`. Return true when handled.
+Registration works before or after setup. To restrict automatic activation,
+pass `filetypes = { "yamake", "companybuild" }` to setup. Explicit selections
+apply only to the selected buffer. See `:help neogf-matchers` for precedence
+and mapping ownership.
 
-To supply extra context, pass `{ context = function(filename) ... end }` to
-the matcher factory. Return a table of absolute directory paths for that buffer:
+## Migrating an existing setup
 
-| Field | Use |
-|---|---|
-| `source_root` | Override checkout discovery for `${ARCADIA_ROOT}`. |
-| `module_dir` | Identify the owning module, including in shared files. Its path relative to the source root gives `${MODDIR}`. |
-| `build_root` | Supply `${ARCADIA_BUILD_ROOT}`. Appending the relative module path gives `${BINDIR}`. |
-| `relative_base` | Supply the base for a reference beginning with the relative value `${MODDIR}`. |
-
-Omit unknown fields. Missing context passes control to the next matcher.
-A resolved missing file reports E447 and keeps the cursor in place.
+An explicit `opts.matchers` list keeps the original global mapping, callback
+order and zero-argument contract. Use `setup({ matchers = {} })` for the
+previous empty default. To adopt automatic activation, omit `matchers` and
+register custom providers by name. See `:help neogf-ya-make` for context fields.
