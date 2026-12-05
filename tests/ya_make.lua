@@ -62,7 +62,7 @@ end
 select(a, 3)
 vim.b.gf = nil
 local function declines()
-	return vim.deep_equal(require("gf.matchers.ya_make.init")(require("gf.context")()), {})
+	return vim.deep_equal(require("gf").matchers().ya_make.match(require("gf.context")()), {})
 end
 assert(declines())
 select(a, 7)

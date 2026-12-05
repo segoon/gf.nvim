@@ -7,7 +7,7 @@ original count. For example, 2gf selects the second match in 'path'.
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-schema|      Jump to local JSON or YAML reference targets
     |gf.nvim-make|        Follow Make invocation paths
-    |gf.nvim-typescript|  Resolve TypeScript import aliases
+    |gf.nvim-typescript|  TypeScript import navigation
     |gf.nvim-health|      Inspect configuration
     |gf.nvim-setup|       Enable the mapping
     |gf.nvim-discovery| Publish a runtime matcher
@@ -36,17 +36,14 @@ Place lua/gf/matchers/company.paths.lua in a plugin or your configuration: >lua
     return {
       desc = "Follow company build paths",
       filetypes = { "companybuild" },
-      match = "company.paths",
+      match = function(ctx) return { path = ctx.line_content } end,
     }
 <
-For a buffer containing one absolute filename per line, put the following
-in lua/company/paths.lua under the same runtime root: >lua
-
-    return function(ctx) return { path = ctx.line_content } end
-<
-The declaration filename supplies the name company.paths. Omit filetypes for
-wildcard activation; use {} for explicit-only activation. Use a module name
-for match. Dispatch loads the implementation only when it reaches the matcher.
+This example follows one absolute filename per line. The declaration filename
+supplies the name company.paths. Omit filetypes for wildcard activation or
+use {} for explicit-only activation. For a deferred provider, set match to
+"company.paths" and return a callback from lua/company/paths.lua. Dispatch
+loads the module when it reaches that matcher.
 
 To migrate an extension, move gf/matchers/company.paths.lua to
 lua/gf/matchers/company.paths.lua. Its match module can stay in place.
@@ -209,7 +206,7 @@ HEALTH                                                        *gf.nvim-health*
 
 Run `:checkhealth gf` for a read-only inventory. Example: >
     Registered matchers:
-      • ya_make  filetype: yamake  module: gf.matchers.ya_make.init (deferred)
+      • ya_make  filetype: yamake  Lua callback
 
     Filetypes:
       • *
@@ -238,6 +235,8 @@ Active for json and yaml. Place the cursor inside a $ref string such as
 resource root. Relative $id values establish nested resource bases. Percent
 escapes, ~1 (slash), and ~0 (tilde) are supported. Loaded buffers supply the
 current text. Remote URLs and named anchors decline.
+An optional JSON or YAML Tree-sitter parser identifies unrelated values before
+the adapter runs. Reference navigation also works without a parser.
 Requires Node.js and yaml v2 for position-aware parsing of both formats.
 Install the npm package yaml@2 where Node can resolve it from the plugin's
 schema adapter directory, or set NODE_PATH to the containing node_modules directory.
@@ -253,11 +252,6 @@ Then gf on $(CURDIR)/mk/rules.mk opens /src/app/mk/rules.mk.
 
 TYPESCRIPT IMPORT ALIASES                                *gf.nvim-typescript*
 
-Active for typescript and typescriptreact. For import X from "@app/x", gf
-uses the importing project's TypeScript compiler and paths configuration.
-Install Node.js and typescript in the project. The nearest tsconfig.json is
-used by default. To select a config relative to the importing file: >lua
+Use LSP go-to-definition for import aliases or register a custom matcher.
 
-    vim.b.gf = { typescript_config = "tsconfig.app.json" }
-<
 vim:tw=78:ts=8:noet:ft=help:norl:

@@ -30,7 +30,7 @@ local function missing(needle)
 	assert(buf == vim.api.nvim_get_current_buf() and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
 end
 local function declined(name)
-	assert(vim.deep_equal(require("gf.matchers." .. name .. ".init")(require("gf.context")()), {}))
+	assert(vim.deep_equal(n.matchers()[name].match(require("gf.context")()), {}))
 end
 file("cm/helper file")
 origin("cm/module.cmake", "cmake", { 'include("${UNKNOWN}/a" "${CMAKE_CURRENT_LIST_DIR}/helper file")' }, 1, "helper")
@@ -87,31 +87,44 @@ for _, line in ipairs({ '{"other":"models.yaml"}', '{"$ref":"https://example.org
 	origin("api.json", "json", { line }, 1, "models")
 	declined("schema_ref")
 end
-local resolved = vim.system(
-	{ "node", "-p", "require('path').dirname(require.resolve('typescript/package.json'))" },
-	{ text = true }
-):wait()
-local ts = assert(
-	vim.env.GF_TEST_TYPESCRIPT or (resolved.code == 0 and vim.trim(resolved.stdout)),
-	"Set GF_TEST_TYPESCRIPT to an installed typescript package directory"
-)
-for _, project in ipairs({ "alpha", "beta" }) do
-	local target = project .. "/src/x.tsx"
-	file(target)
-	file(project .. "/base.json", { '{"compilerOptions":{"jsx":"preserve","paths":{"@app/*":["missing/*","src/*"]}}}' })
-	file(project .. "/tsconfig.json", { '{"extends":"./base.json"}' })
-	vim.fn.mkdir(root .. "/" .. project .. "/node_modules", "p")
-	assert(vim.uv.fs_symlink(ts, root .. "/" .. project .. "/node_modules/typescript"))
-	origin(project .. "/view.tsx", "typescriptreact", { 'import X from "@app/x";' }, 1, "@app")
-	jump(target)
+-- Exercise real cursor nodes whenever the corresponding grammar is installed.
+for _, fixture in ipairs({
+	{ "json", '{"nested":{"other":"models.yaml","$ref":"models.yaml#/items/0"}}' },
+	{ "yaml", [[nested: {'other': "models.yaml", '$ref': "models.yaml#/items/0"}]] },
+}) do
+	local ft, line = unpack(fixture)
+	origin("syntax." .. ft, ft, { line }, 1, "models")
+	local ctx = require("gf.context")()
+	if ctx:parse_treesitter() then
+		local nav = require("gf.navigation")
+		local adapter = nav.adapter
+		nav.adapter = function()
+			error("unrelated syntax started the schema adapter")
+		end
+		declined("schema_ref")
+		nav.adapter = adapter
+		origin("syntax." .. ft, ft, { line }, 1, "items")
+		jump("models.yaml", { 2, 4 })
+	end
+	origin("syntax." .. ft, ft, { line }, 1, "items")
+	ctx = require("gf.context")()
+	ctx.parse_treesitter = function()
+		return nil
+	end
+	local result = n.matchers().schema_ref.match(ctx)
+	assert(result.path == root .. "/models.yaml" and result.line == 2)
 end
-origin("alpha/view.tsx", "typescriptreact", { 'import X from "@app/nope";' }, 1, "@app")
-missing("nope")
-origin("alpha/view.ts", "typescript", { 'import X from "elsewhere";' }, 1, "elsewhere")
-declined("typescript")
-origin("empty/view.ts", "typescript", { 'import X from "@app/x";' }, 1, "@app")
-declined("typescript")
-
+origin("view.ts", "typescript", { "models.yaml" }, 1, "models")
+assert(not n.matchers().typescript and vim.fn.maparg("gf", "n") == "")
+n.register_matcher({
+	name = "extension.ts",
+	desc = "Follow fixture path",
+	filetypes = { "typescript" },
+	match = function(ctx)
+		return { path = root .. "/" .. ctx.line_content }
+	end,
+})
+jump("models.yaml")
 origin("custom.txt", "custom", { "$(CURDIR)/mk/rules.mk" }, 1, "rules", { make_curdir = root .. "/one" })
 n.enable_matcher({ name = "makefile", buffer = 0 })
 jump("one/mk/rules.mk")
@@ -123,8 +136,6 @@ origin(
 	"target"
 )
 declined("cmake")
-origin("alpha/view.ts", "typescript", { 'import X from "@app/x";' }, 1, "@app", { typescript_config = "absent.json" })
-declined("typescript")
 vim.o.hidden = true
 origin("models.yaml", "yaml", { "items: []" }, 1, "items")
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { "items:", "  - unsaved" })

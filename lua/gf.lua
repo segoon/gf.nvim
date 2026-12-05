@@ -292,7 +292,7 @@ function M.register_matcher(spec)
 	if not validate.text(spec.name) then
 		validate.fail(op, "name", spec.name, "Supply a stable matcher name.")
 	end
-	local registration = validate.provider(op, spec, true)
+	local registration = validate.provider(op, spec)
 	refresh()
 	if not explicit_providers[spec.name] then
 		table.insert(explicit_order, spec.name)

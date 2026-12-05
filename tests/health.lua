@@ -20,12 +20,12 @@ gf.register_matcher({
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
 equal(matchers[1].name, "cmake")
-equal(matchers[6], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
-equal(matchers[7], { name = "company.paths", filetypes = { "companybuild", "other" } })
-matchers[7].filetypes[1] = "changed"
-equal(snapshot().matchers[7].filetypes[1], "companybuild")
+equal(matchers[5], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
+equal(matchers[6], { name = "company.paths", filetypes = { "companybuild", "other" } })
+matchers[6].filetypes[1] = "changed"
+equal(snapshot().matchers[6].filetypes[1], "companybuild")
 package.loaded["test.deferred"] = unexpected
-assert(snapshot().matchers[6].loaded)
+assert(snapshot().matchers[5].loaded)
 package.loaded["test.deferred"] = nil
 gf.setup({ filetypes = {} })
 equal(snapshot().filetypes, {})
@@ -50,10 +50,7 @@ local function report()
 	return table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
 end
 local output = report()
-for _, name in ipairs({ "cmake", "schema_ref", "makefile", "typescript" }) do
-	assert(output:find("module: gf.matchers." .. name .. ".init (deferred)", 1, true), output)
-	assert(not package.loaded["gf.matchers." .. name .. ".init"])
-end
+assert(output:find("ya_make  filetype: yamake  Lua callback", 1, true), output)
 for _, text in ipairs({
 	"Registered matchers",
 	"Filetypes",

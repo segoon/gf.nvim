@@ -121,17 +121,16 @@ assert(vim.wait(1000, function()
 	return vim.fn.maparg("gf", "n") ~= ""
 end))
 
-local bundled = { "cmake", "makefile", "schema_ref", "typescript", "ya_make" }
+local bundled = { "cmake", "makefile", "schema_ref", "ya_make" }
 local function check_bundled(visible)
 	local all = gf.matchers()
 	for _, name in ipairs(bundled) do
-		local module = "gf.matchers." .. name .. ".init"
 		if visible then
-			assert(all[name].match == module)
+			assert(type(all[name].match) == "function")
 		else
 			assert(all[name] == nil)
 		end
-		assert(not package.loaded[module])
+		assert(not package.loaded["gf.matchers.support.build_reference"])
 	end
 end
 check_bundled(false)

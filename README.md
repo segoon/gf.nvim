@@ -19,27 +19,21 @@ Supply extra context per buffer, e.g. `vim.b.gf = { build_root = "/tmp/build" }`
 
 ## Publish a matcher
 
-Place a declaration and its implementation under any visible runtime root,
-such as your Neovim config directory or an extension plugin:
-
-```text
-lua/gf/matchers/company.paths.lua    declaration
-lua/company/paths.lua            implementation
-```
+Place a declaration under any visible runtime root. This matcher follows one
+absolute path per line:
 
 ```lua
 -- lua/gf/matchers/company.paths.lua
 return {
   desc = "Follow company build paths",
   filetypes = { "companybuild" },
-  match = "company.paths",
+  match = function(ctx) return { path = ctx.line_content } end,
 }
 ```
 
-For a filetype whose lines each contain one absolute path, the implementation
-can return `function(ctx) return { path = ctx.line_content } end`. The filename
-of the declaration supplies the matcher name, including any dots. The module
-loads when dispatch reaches it.
+The filename supplies the matcher name, including any dots. Extensions may
+also set `match = "company.paths"` and return a callback from
+`lua/company/paths.lua`. Dispatch loads that module when it reaches the matcher.
 
 To migrate an extension, move gf/matchers/company.paths.lua to
 lua/gf/matchers/company.paths.lua. Its match module can stay in place.
@@ -94,7 +88,7 @@ and loaded buffers with active matchers. A typical report looks like this:
 
 ```text
 Registered matchers:
-  • ya_make  filetype: yamake  module: gf.matchers.ya_make.init (deferred)
+  • ya_make  filetype: yamake  Lua callback
 
 Filetypes:
   • *
@@ -117,11 +111,13 @@ settings are absolute paths and apply to the current buffer.
 | `cmake` | `${CMAKE_CURRENT_SOURCE_DIR}/input`, `${CMAKE_CURRENT_BINARY_DIR}/generated.h` | Set `vim.b.gf = { cmake_source_dir = "/src/app", cmake_binary_dir = "/build/app" }`. |
 | `make` | `$(CURDIR)/mk/rules.mk` | For `make -C /src/app`, set `vim.b.gf = { make_curdir = "/src/app" }` in the makefile or include buffer. |
 | `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. Requires Node.js and the `yaml` v2 package visible to the plugin's Node process (for example via `NODE_PATH`). |
-| `typescript`, `typescriptreact` | `import X from "@app/x"` | Requires Node.js and the importing project's `typescript` package. The nearest ancestor `tsconfig.json` supplies `compilerOptions.paths`, including inherited mappings. Set `vim.b.gf = { typescript_config = "tsconfig.app.json" }` to select another config relative to the importing file. |
 
-For the headless tests, install Node.js, yaml v2, TypeScript and lazy.nvim.
-If TypeScript is installed outside Node's package search path, set
-`GF_TEST_TYPESCRIPT` to its package directory before running `make test`.
+With an optional JSON or YAML Tree-sitter parser, the schema matcher skips
+unrelated values before starting Node.js. Local references also work without a parser.
+
+For TypeScript import aliases, use LSP go-to-definition or register a custom matcher.
+The headless tests require Node.js, yaml v2 and lazy.nvim. Install JSON and YAML
+Tree-sitter parsers to exercise both syntax-aware navigation paths.
 
 ## Inspect registered matchers
 

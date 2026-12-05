@@ -6,7 +6,7 @@ local M = {}
 local function read(path)
 	local spec = dofile(path)
 	validate.options("discovery", spec, { desc = true, filetypes = true, basenames = true, match = true })
-	return validate.provider("discovery", spec, false)
+	return validate.provider("discovery", spec)
 end
 
 ---Read each runtime root in search order and its declarations in lexical order.

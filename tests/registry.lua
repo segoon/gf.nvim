@@ -13,8 +13,8 @@ for _, name in ipairs({ "new", "private" }) do
 end
 local all = gf.matchers()
 assert(not all.new and all.private.match == callback and all.private.desc == registration.desc)
-for _, name in ipairs({ "cmake", "schema_ref", "typescript", "makefile", "ya_make" }) do
-	assert(all[name].desc:find("%S") and not package.loaded[all[name].match])
+for _, name in ipairs({ "cmake", "schema_ref", "makefile", "ya_make" }) do
+	assert(all[name].desc:find("%S") and type(all[name].match) == "function")
 end
 all.schema_ref.filetypes[1] = "changed"
 all.private.desc = ""

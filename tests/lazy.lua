@@ -36,7 +36,7 @@ require("lazy").setup({
 assert(not package.loaded.gf)
 vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
 assert(package.loaded.gf)
-assert(package.loaded["gf.matchers.cmake.init"])
+assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
 assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))
 

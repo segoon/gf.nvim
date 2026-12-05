@@ -48,19 +48,13 @@ end
 
 ---@param op string
 ---@param spec table
----@param allow_callback boolean
 ---@return gf.Matcher
-function V.provider(op, spec, allow_callback)
+function V.provider(op, spec)
 	if not V.text(spec.desc) then
 		V.fail(op, "desc", spec.desc, "Describe what this matcher follows using a nonblank string.")
 	end
-	if not V.text(spec.match) and not (allow_callback and type(spec.match) == "function") then
-		V.fail(
-			op,
-			"match",
-			spec.match,
-			allow_callback and "Pass a callback or Lua module name." or "Pass a Lua module name."
-		)
+	if not V.text(spec.match) and type(spec.match) ~= "function" then
+		V.fail(op, "match", spec.match, "Pass a callback or Lua module name.")
 	end
 	local filetypes = V.filetypes(op, spec.filetypes)
 	local aliases = spec.basenames
