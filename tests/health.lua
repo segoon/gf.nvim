@@ -19,7 +19,7 @@ gf.register_matcher({
 })
 equal(snapshot().filetypes, { "setup pending" })
 local matchers = snapshot().matchers
-equal(matchers[1].name, "ya_make")
+equal(matchers[1].name, "cmake")
 equal(matchers[6], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
 equal(matchers[7], { name = "company.paths", filetypes = { "companybuild", "other" } })
 matchers[7].filetypes[1] = "changed"

@@ -46,4 +46,23 @@ function V.filetypes(op, value)
 	return vim.list_slice(value)
 end
 
+---@param op string
+---@param spec table
+---@param allow_callback boolean
+---@return gf.Matcher
+function V.provider(op, spec, allow_callback)
+	if not V.text(spec.desc) then
+		V.fail(op, "desc", spec.desc, "Describe what this matcher follows using a nonblank string.")
+	end
+	if not V.text(spec.match) and not (allow_callback and type(spec.match) == "function") then
+		V.fail(
+			op,
+			"match",
+			spec.match,
+			allow_callback and "Pass a callback or Lua module name." or "Pass a Lua module name."
+		)
+	end
+	return { desc = spec.desc, filetypes = V.filetypes(op, spec.filetypes), match = spec.match }
+end
+
 return V

@@ -13,7 +13,16 @@ vim.bo.filetype = "cmake"
 vim.opt.path = { root .. "/one", root .. "/two" }
 vim.opt.runtimepath:prepend(path)
 vim.o.loadplugins = true
+local extension = root .. "/company"
+vim.fn.mkdir(extension .. "/gf/matchers", "p")
+vim.fn.mkdir(extension .. "/lua/company", "p")
+vim.fn.writefile(
+	{ 'return {desc="Follow company build paths",filetypes={"companybuild"},match="company.paths"}' },
+	extension .. "/gf/matchers/company.paths.lua"
+)
+vim.fn.writefile({ "return function(ctx) return {path=ctx.line_content} end" }, extension .. "/lua/company/paths.lua")
 require("lazy").setup({
+	{ dir = extension, lazy = true, name = "company" },
 	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf" }, opts = {} },
 }, {
 	root = root .. "/plugins",
@@ -29,3 +38,18 @@ vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
 assert(package.loaded.gf)
 local expected = root .. (counted and "/two/target" or "/one/target")
 assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))
+
+if arg[1] == "extension" then
+	vim.cmd.enew()
+	vim.bo.filetype = "companybuild"
+	vim.bo.bufhidden = "hide"
+	vim.api.nvim_buf_set_lines(0, 0, -1, false, { root .. "/two/target" })
+	assert(vim.fn.maparg("gf", "n", false, true).buffer ~= 1)
+	require("lazy").load({ plugins = { "company" } })
+	assert(vim.wait(1000, function()
+		return vim.fn.maparg("gf", "n", false, true).buffer == 1
+	end))
+	assert(not package.loaded["company.paths"])
+	vim.api.nvim_feedkeys("gf", "mx", false)
+	assert(vim.api.nvim_buf_get_name(0) == root .. "/two/target")
+end

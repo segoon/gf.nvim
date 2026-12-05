@@ -32,26 +32,10 @@ local validate = require("gf.validate")
 ---@field match string|fun(ctx:gf.Context):gf.Result
 
 ---@type table<string,gf.Matcher>
-local providers = {
-	ya_make = { desc = "Follow ya.make directory variables", filetypes = { "yamake" }, match = "gf.ya_make" },
-	cmake = { desc = "Follow CMake directory variables", filetypes = { "cmake" }, match = "gf.cmake" },
-	schema_ref = {
-		desc = "Follow local JSON and YAML schema references",
-		filetypes = { "json", "yaml" },
-		match = "gf.schema_ref",
-	},
-	makefile = {
-		desc = "Follow paths relative to the Make invocation directory",
-		filetypes = { "make" },
-		match = "gf.makefile",
-	},
-	typescript = {
-		desc = "Resolve TypeScript import aliases",
-		filetypes = { "typescript", "typescriptreact" },
-		match = "gf.typescript",
-	},
-}
-local order = { "ya_make", "cmake", "schema_ref", "makefile", "typescript" }
+local providers = {}
+local order = {}
+local explicit_providers, explicit_order = {}, {}
+local refresh
 local selectors = {}
 local enabled_types
 local active = {}
@@ -83,7 +67,7 @@ local function resolve(buf, labels)
 	local use_wild = false
 	local explicit_groups = labels and {}
 	for _, s in ipairs(selected) do
-		if s.name then
+		if s.name and providers[s.name] then
 			add(s.name)
 		end
 	end
@@ -105,6 +89,7 @@ local function resolve(buf, labels)
 	if
 		module_file
 		and (allow or vim.tbl_contains(enabled_types, "yamake"))
+		and providers.ya_make
 		and vim.tbl_contains(providers.ya_make.filetypes, "yamake")
 	then
 		add("ya_make")
@@ -128,7 +113,7 @@ local function resolve(buf, labels)
 	end
 	if labels then
 		for _, s in ipairs(selected) do
-			if s.name then
+			if s.name and providers[s.name] then
 				table.insert(labels, "name=" .. s.name)
 			end
 		end
@@ -151,6 +136,7 @@ end
 ---@private
 ---@return gf.HealthSnapshot
 function M._health_snapshot()
+	refresh()
 	local filetypes
 	if not enabled_types then
 		filetypes = { "setup pending" }
@@ -185,6 +171,7 @@ end
 
 ---Follow the reference at the cursor with the effective matcher sequence.
 function M.gf()
+	refresh()
 	local ctx = require("gf.context")()
 	for _, name in ipairs(active[ctx.bufnr] or {}) do
 		local callback = providers[name].match
@@ -257,6 +244,46 @@ local function reconcile_all()
 	end
 end
 
+local last_rtp, last_packpath
+local scheduled = false
+
+local function schedule_refresh()
+	if scheduled then
+		return
+	end
+	scheduled = true
+	vim.schedule(function()
+		scheduled = false
+		refresh()
+	end)
+end
+
+refresh = function()
+	local rtp, packpath = vim.o.runtimepath, vim.o.packpath
+	if rtp == last_rtp and packpath == last_packpath then
+		return
+	end
+	if not last_rtp then
+		local observer = api.nvim_create_augroup("gf_discovery", {})
+		api.nvim_create_autocmd("OptionSet", {
+			group = observer,
+			pattern = { "runtimepath", "packpath" },
+			callback = schedule_refresh,
+		})
+		api.nvim_create_autocmd("VimEnter", { group = observer, once = true, callback = schedule_refresh })
+	end
+	last_rtp, last_packpath = rtp, packpath
+	local discovered, names = require("gf.discovery").scan()
+	for _, name in ipairs(explicit_order) do
+		if not discovered[name] then
+			names[#names + 1] = name
+		end
+		discovered[name] = explicit_providers[name]
+	end
+	providers, order = discovered, names
+	reconcile_all()
+end
+
 ---@param spec gf.Registration
 function M.register_matcher(spec)
 	local op = "register_matcher"
@@ -264,13 +291,12 @@ function M.register_matcher(spec)
 	if not validate.text(spec.name) then
 		validate.fail(op, "name", spec.name, "Supply a stable matcher name.")
 	end
-	if not validate.text(spec.desc) then
-		validate.fail(op, "desc", spec.desc, "Describe what this matcher follows using a nonblank string.")
+	local registration = validate.provider(op, spec, true)
+	refresh()
+	if not explicit_providers[spec.name] then
+		table.insert(explicit_order, spec.name)
 	end
-	if type(spec.match) ~= "function" and not validate.text(spec.match) then
-		validate.fail(op, "match", spec.match, "Pass a callback or Lua module name.")
-	end
-	local registration = { desc = spec.desc, filetypes = validate.filetypes(op, spec.filetypes), match = spec.match }
+	explicit_providers[spec.name] = registration
 	if not providers[spec.name] then
 		order[#order + 1] = spec.name
 	end
@@ -305,6 +331,7 @@ end
 ---@param opts? gf.MatcherQuery
 ---@return table<string,gf.Matcher>
 function M.matchers(opts)
+	refresh()
 	if opts == nil then
 		opts = {}
 	end
@@ -338,18 +365,24 @@ end
 ---@param opts gf.Selector
 ---@param enable boolean
 local function select_matcher(op, opts, enable)
+	refresh()
 	validate.options(op, opts, { buffer = true, name = true, filetype = true })
 	local buf = buffer_number(op, opts.buffer)
 	if (opts.name == nil) == (opts.filetype == nil) then
 		validate.fail(op, "selector", opts, "Pass exactly one of name or filetype.")
 	end
-	if opts.name ~= nil and (not validate.text(opts.name) or not providers[opts.name]) then
-		validate.fail(op, "name", opts.name, "Register this matcher first.")
+	local selected = selectors[buf] or {}
+	if opts.name ~= nil and not (validate.text(opts.name) and providers[opts.name]) then
+		local dormant = not enable and vim.iter(selected):any(function(s)
+			return s.name == opts.name
+		end)
+		if not dormant then
+			validate.fail(op, "name", opts.name, "Register this matcher first.")
+		end
 	end
 	if opts.filetype ~= nil and not validate.text(opts.filetype) then
 		validate.fail(op, "filetype", opts.filetype, "Supply a nonempty filetype name.")
 	end
-	local selected = selectors[buf] or {}
 	for i, s in ipairs(selected) do
 		if s.name == opts.name and s.filetype == opts.filetype then
 			if not enable then
@@ -382,7 +415,9 @@ function M.setup(opts)
 		opts = {}
 	end
 	validate.options("setup", opts, { filetypes = true })
-	enabled_types = validate.filetypes("setup", opts.filetypes)
+	local types = validate.filetypes("setup", opts.filetypes)
+	refresh()
+	enabled_types = types
 	if not group then
 		group = api.nvim_create_augroup("gf_activation", {})
 		api.nvim_create_autocmd({ "BufNew", "BufEnter", "BufReadPost", "BufNewFile", "BufFilePost", "FileType" }, {

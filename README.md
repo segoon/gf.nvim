@@ -17,6 +17,36 @@ Try `gf` anywhere on `${ARCADIA_ROOT}/${MODDIR}/config.yaml`. The plugin finds
 the checkout from the buffer's nearest ancestor containing `.arcadia.root`.
 Supply extra context per buffer, e.g. `vim.b.gf = { build_root = "/tmp/build" }`.
 
+## Publish a matcher
+
+Place a declaration and its implementation under any visible runtime root,
+such as your Neovim config directory or an extension plugin:
+
+```text
+gf/matchers/company.paths.lua    declaration
+lua/company/paths.lua            implementation
+```
+
+```lua
+-- gf/matchers/company.paths.lua
+return {
+  desc = "Follow company build paths",
+  filetypes = { "companybuild" },
+  match = "company.paths",
+}
+```
+
+For a filetype whose lines each contain one absolute path, the implementation
+can return `function(ctx) return { path = ctx.line_content } end`. The filename
+of the declaration supplies the matcher name, including any dots. The module
+loads when dispatch reaches it.
+
+Adding, removing or reordering runtime roots updates the registry and
+reconciles open buffers automatically. Roots are searched in runtime order,
+then filenames alphabetically. The first valid declaration wins; an explicit
+`register_matcher()` takes precedence. Invalid declarations report the file
+and cause. See `:help gf.nvim-discovery` for refresh timing.
+
 ## Register and activate matchers
 
 ```lua

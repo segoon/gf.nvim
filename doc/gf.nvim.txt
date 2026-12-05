@@ -10,6 +10,7 @@ original count. For example, 2gf selects the second match in 'path'.
     |gf.nvim-typescript|  Resolve TypeScript import aliases
     |gf.nvim-health|      Inspect configuration
     |gf.nvim-setup|       Enable the mapping
+    |gf.nvim-discovery| Publish a runtime matcher
     |gf.nvim-registry|  Inspect registered matchers
     |gf.nvim-matcher-api| Write a matcher
     |gf.nvim-matchers|    Configure matcher callbacks
@@ -27,6 +28,38 @@ For lazy.nvim, load on the first gf with this plugin spec: >lua
     { "segoon/gf.nvim", keys = { "gf" }, opts = {} },
 <
 Call `require("gf").gf()` to dispatch directly.
+
+RUNTIME MATCHER DISCOVERY                                 *gf.nvim-discovery*
+
+Place gf/matchers/company.paths.lua in a plugin or your configuration: >lua
+
+    return {
+      desc = "Follow company build paths",
+      filetypes = { "companybuild" },
+      match = "company.paths",
+    }
+<
+For a buffer containing one absolute filename per line, put the following
+in lua/company/paths.lua under the same runtime root: >lua
+
+    return function(ctx) return { path = ctx.line_content } end
+<
+The declaration filename supplies the name company.paths. Omit filetypes for
+wildcard activation; use {} for explicit-only activation. Use a module name
+for match. Dispatch loads the implementation only when it reaches the matcher.
+
+Registry queries and :checkhealth gf discover visible declarations even
+before setup. Root order and then lexical filename order determine discovery
+order. The first valid declaration for a name wins. An explicit registration
+overrides that name across refreshes. Invalid files report their path and
+cause; other valid declarations still participate.
+
+Adding, removing or reordering runtime paths schedules a refresh. Registry
+queries and dispatch pick up pending changes immediately. After setup the
+refresh also reconciles loaded buffers, including those open before an
+extension loads. A named selection can become dormant and resume when its
+provider returns. Edits to files within unchanged runtime roots require a
+fresh session to guarantee rediscovery.
 
 MATCHER REGISTRATION AND ACTIVATION                          *gf.nvim-matchers*
 
