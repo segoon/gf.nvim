@@ -1,6 +1,7 @@
 .PHONY: test format lint
 NVIM ?= nvim
 test:
+	$(NVIM) --headless -u NONE -i NONE -l tests/health.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua
 	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua handled

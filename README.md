@@ -45,3 +45,22 @@ An explicit `opts.matchers` list keeps the original global mapping, callback
 order and zero-argument contract. Use `setup({ matchers = {} })` for the
 previous empty default. To adopt automatic activation, omit `matchers` and
 register custom providers by name. See `:help neogf-ya-make` for context fields.
+
+## Inspect configuration
+
+Run `:checkhealth neogf` to see registered providers, the session filetype scope,
+and loaded buffers with active matchers. A typical report looks like this:
+
+```text
+Registered matchers:
+  • ya_make  filetype: yamake  module: neogf.ya_make (deferred)
+
+Filetypes:
+  • *
+
+Buffers:
+  • 7: yamake
+```
+
+A row such as `9: companybuild, name=company.paths` includes a matcher explicitly
+enabled by name. Inspecting the report leaves deferred modules unloaded.

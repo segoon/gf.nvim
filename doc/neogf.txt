@@ -4,6 +4,7 @@ Press |gf| in Normal mode to follow the reference under the cursor. Setup enable
 for applicable buffers. If all matchers decline, Neovim runs its built-in gf with the
 original count. For example, 2gf selects the second match in 'path'.
 
+    |neogf-health|      Inspect configuration
     |neogf-setup|       Enable the mapping
     |neogf-matchers|    Configure matcher callbacks
     |neogf-ya-make|     Follow ya.make directory variables
@@ -87,5 +88,21 @@ accepts a context(filename) function returning these fields.
 If a reference needs an unknown directory or variable, the matcher declines.
 If the resolved file is missing, it reports |E447| with the resolved path,
 ends dispatch and leaves the cursor in place.
+
+HEALTH                                                        *neogf-health*
+
+Run `:checkhealth neogf` for a read-only inventory. Example: >
+    Registered matchers:
+      • ya_make  filetype: yamake  module: neogf.ya_make (deferred)
+
+    Filetypes:
+      • *
+
+    Buffers:
+      • 7: yamake
+<
+Filetypes shows the session scope. A single * means all filetypes. Buffers
+lists loaded buffers with active registered matchers, in buffer-number order.
+A name= entry identifies a matcher explicitly enabled by name.
 
 vim:tw=78:ts=8:noet:ft=help:norl:
