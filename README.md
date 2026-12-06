@@ -30,16 +30,18 @@ return {
 }
 ```
 
-Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
-`:TSInstallSync` from a configured nvim-treesitter `master` installation.
-An installation failure produces a warning and leaves normal fallback available.
+Automatic installation covers `cmake`, `json`, `make`, and `yaml`. gf.nvim uses
+the nvim-treesitter Lua installer when available and waits up to five minutes
+per grammar. Otherwise it uses the legacy `:TSInstallSync` command.
+After installation it checks that the grammar loads. A timeout or failure
+produces a warning and leaves normal fallback available.
 Already installed grammars work independently of the installer.
 
 ### Manual setup
 
 1. Install `segoon/gf.nvim` on your runtime path.
 2. Add `require("gf").setup()` to your `init.lua`.
-3. Run `:TSInstallSync cmake make json yaml yamake` once (optional)
+3. Optionally install `cmake`, `make`, `json`, `yaml`, and `yamake` with your parser manager.
 4. Profit!
 
 ## Built-in matchers
