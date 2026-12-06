@@ -7,7 +7,22 @@ vim.fn.mkdir(root .. "/one", "p")
 vim.fn.mkdir(root .. "/two", "p")
 vim.fn.writefile({}, root .. "/one/target")
 vim.fn.writefile({}, root .. "/two/target")
-local counted = arg[1] == "counted"
+local mode = arg[1]
+local counted = mode:find("counted", 1, true) ~= nil
+local policy = mode:match("^(lazy_install)") or mode:match("^(install)")
+local installs = {}
+if policy then
+	local add = vim.treesitter.language.add
+	vim.treesitter.language.add = function(lang, ...)
+		if vim.tbl_contains({ "cmake", "json", "make", "yaml" }, lang) and not vim.tbl_contains(installs, lang) then
+			return nil, "missing"
+		end
+		return add(lang, ...)
+	end
+	vim.api.nvim_create_user_command("TSInstallSync", function(opts)
+		table.insert(installs, opts.args)
+	end, { nargs = 1 })
+end
 local yamake = arg[1] == "yamake"
 local source = root .. (yamake and "/ya.make" or "/CMakeLists.txt")
 local line = "include(${CMAKE_CURRENT_LIST_DIR}/one/target)"
@@ -35,7 +50,7 @@ vim.fn.writefile(
 vim.fn.writefile({ "return function(ctx) return {path=ctx.line_content} end" }, extension .. "/lua/company/paths.lua")
 require("lazy").setup({
 	{ dir = extension, lazy = true, name = "company" },
-	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf" }, opts = {} },
+	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf" }, opts = { missing_parsers = policy } },
 }, {
 	root = root .. "/plugins",
 	lockfile = root .. "/lock.json",
@@ -45,9 +60,13 @@ require("lazy").setup({
 	performance = { rtp = { reset = false } },
 	readme = { enabled = false },
 })
-assert(not package.loaded.gf)
+assert(not package.loaded.gf and #installs == 0)
 vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
 assert(package.loaded.gf)
+if policy then
+	local expected_installs = policy == "install" and { "cmake", "json", "make", "yaml" } or { "cmake" }
+	assert(vim.deep_equal(installs, expected_installs), vim.inspect(installs))
+end
 assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
 assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))

@@ -9,10 +9,7 @@ gf.nvim saves you the search. In a GitHub Actions workflow, place the cursor on
 
 ## Setup
 
-Use Neovim 0.11+ and install the Tree-sitter parsers for the files you navigate:
-`yaml` for workflows, `make` for Makefiles, `cmake` for CMake, and `yamake` for
-ya.make. For schema references, install the parser for both the source and the
-destination format (`json` or `yaml`).
+Requires Neovim 0.11+.
 
 With lazy.nvim, this spec loads the plugin and follows the reference on the
 first keypress:
@@ -20,6 +17,21 @@ first keypress:
 ```lua
 { "segoon/gf.nvim", keys = { "gf" }, opts = {} }
 ```
+
+Set `opts.missing_parsers` to choose what happens when a Tree-sitter grammar is missing.
+
+| Value | Behavior |
+| --- | --- |
+| `"ignore"` (default) | Silently use the existing fallback. |
+| `"hint"` | Show an installation hint once per missing grammar per session, then use fallback. |
+| `"lazy_install"` | Install the grammar when navigation needs it and continue the same keypress. |
+| `"install"` | Install missing managed grammars during setup, which the example above triggers on the first `gf`. |
+
+Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
+`:TSInstallSync` from a configured nvim-treesitter `master` installation.
+An installation failure produces a warning and leaves normal fallback available.
+Already installed grammars work independently of the installer. Install the optional
+`yamake` grammar separately for ya.make navigation.
 
 With another installation method, call `require("gf").setup()`. When no matcher
 handles the reference, Neovim runs its built-in `gf` with the original count,

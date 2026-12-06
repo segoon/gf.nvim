@@ -176,7 +176,7 @@ end
 ---@param lang string
 ---@return TSNode?
 function M.root(buf, lang)
-	local parser = vim.treesitter.get_parser(buf, lang, { error = false })
+	local parser = require("gf.parsers").get(buf, lang)
 	local parsed = parser and parser:parse()[1]
 	local root = parsed and parsed:root()
 	if root and not root:has_error() then

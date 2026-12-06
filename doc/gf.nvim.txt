@@ -33,6 +33,19 @@ For lazy.nvim, load on the first gf with this plugin spec: >lua
 
     { "segoon/gf.nvim", keys = { "gf" }, opts = {} },
 <
+The missing_parsers setup option controls missing Tree-sitter grammars.
+
+    ignore        Silently use normal fallback (default).
+    hint          Explain how to install the grammar once per grammar per session.
+    lazy_install  Install a missing grammar when navigation requests it.
+    install       Install missing managed grammars during setup.
+
+Both install modes wait for :TSInstallSync from a configured nvim-treesitter
+master installation. With key-triggered setup, the first gf waits and then
+continues the same navigation. Automatic installation covers cmake, json,
+make and yaml. Install yamake separately if needed. If installation fails,
+gf reports the grammar and cause and keeps its usual fallback behavior.
+
 Call `require("gf").gf()` to dispatch directly.
 
 RUNTIME MATCHER DISCOVERY                                 *gf.nvim-discovery*

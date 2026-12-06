@@ -28,6 +28,7 @@ local validate = require("gf.validate")
 ---@field filetype? string
 
 ---@class gf.Options
+---@field missing_parsers? gf.MissingParsers
 ---@field filetypes? string[]
 
 ---@class gf.Matcher
@@ -175,6 +176,7 @@ end
 
 ---Follow the reference at the cursor with the effective matcher sequence.
 function M.gf()
+	require("gf.parsers").begin()
 	refresh()
 	local ctx = require("gf.context")()
 	for _, name in ipairs(active[ctx.bufnr] or {}) do
@@ -422,8 +424,9 @@ function M.setup(opts)
 	if opts == nil then
 		opts = {}
 	end
-	validate.options("setup", opts, { filetypes = true })
+	validate.options("setup", opts, { filetypes = true, missing_parsers = true })
 	local types = validate.filetypes("setup", opts.filetypes)
+	require("gf.parsers").setup(opts.missing_parsers)
 	refresh()
 	enabled_types = types
 	if not group then
