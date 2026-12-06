@@ -107,6 +107,9 @@ Automatic activation uses a buffer-local mapping and respects an existing
 local gf. An explicit selection can take precedence. Disabling it restores the
 displaced mapping when gf still owns gf and explicit precedence ends.
 
+When upgrading from setup({ matchers = ... }), move each callback into a
+named registration with its description and applicable filetypes.
+
 Register custom callbacks with register_matcher(). To use explicit activation
 only, pass { filetypes = {} } to setup().
 
