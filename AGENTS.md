@@ -33,7 +33,7 @@ Extend Normal-mode `gf` so users can follow project-specific file references und
 - DRY, KISS, SOLID
 - When fixing a bug, search for similar bugs in the nearby code
 - When found a bug, elaborate whether it is possible to redesign the system to make such bugs impossible
-- max *.lua file size = 600 lines
+- max `*.lua` file size = 600 lines
 
 ## User interaction
 
