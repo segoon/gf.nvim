@@ -29,7 +29,15 @@ return {
       lazy = false,
       build = ":TSUpdate",
       main = "nvim-treesitter.configs",
-      opts = { ensure_installed = { "cmake", "json", "make", "yaml" } },
+      opts_extend = { "ensure_installed" },
+      opts = {
+        ensure_installed = {
+          "cmake",
+          "json",
+          "make",
+          "yaml",
+        },
+      },
     },
   },
 }
