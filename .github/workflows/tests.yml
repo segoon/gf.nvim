@@ -40,4 +40,8 @@ jobs:
           ref: 306a05526ada86a7b30af95c5cc81ffba93fef97
           path: .deps/lazy.nvim
       - run: nvim -u NONE -i NONE -l scripts/ci-parsers.lua
-      - run: nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -c "luafile tests/run.lua"
+      - name: Run full suite
+        env:
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}
+        run: nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -c "luafile tests/run.lua"
