@@ -41,7 +41,14 @@ describe("Runtime discovery", function()
 		vim.opt.rtp:prepend(a)
 		local registry = gf.matchers()
 		assert(not registry.obsolete)
-		assert(registry["company.paths"].desc == "Alternate")
+		assert(
+			registry["company.paths"] and registry["company.paths"].desc == "Alternate",
+			vim.inspect({
+				rtp = vim.o.rtp,
+				files = api.nvim_get_runtime_file("lua/gf/matchers/*.lua", true),
+				messages = messages,
+			})
+		)
 		assert(registry.after.match == "company.paths" and registry.override.desc == "Explicit")
 		assert(not registry.no_desc and not registry.bad_match)
 		local errors = table.concat(messages, "\n"):gsub("\\", "/")

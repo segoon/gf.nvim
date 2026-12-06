@@ -4,7 +4,7 @@ describe("Bundled navigation", function()
 	before_each(function()
 		n = require("gf")
 		n.setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		function file(path, lines)
 			path = root .. "/" .. path
 			vim.fn.mkdir(vim.fs.dirname(path), "p")

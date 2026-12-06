@@ -24,7 +24,9 @@ end
 ---@param path string
 ---@return boolean
 function M.at(path)
-	return vim.fn.fnamemodify(path, ":p") == vim.api.nvim_buf_get_name(0)
+	local actual = vim.api.nvim_buf_get_name(0)
+	return vim.fs.normalize(path) == vim.fs.normalize(actual)
+		or (vim.uv.fs_realpath(path) ~= nil and vim.uv.fs_realpath(path) == vim.uv.fs_realpath(actual))
 end
 
 ---@param path string
