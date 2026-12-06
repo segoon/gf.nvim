@@ -54,7 +54,13 @@ under `lazy/plenary.nvim` and `lazy/lazy.nvim`. Set `PLENARY_NVIM_PATH` or
 json and yaml Tree-sitter parsers on the headless Neovim runtime path. The
 syntax tests also use Lua, Markdown and Markdown's Lua injection query.
 Install the optional yamake parser to run parser-dependent ya.make cases.
-Install the bash parser to exercise injected Make recipes.
+Install the bash parser to exercise injected Make recipes. The CMake fixture
+builds a small executable using `cc` on POSIX or `gcc` on Windows.
+
+CI provisions missing grammars from `scripts/ci-parsers.tsv` with
+`nvim -u NONE -i NONE -l scripts/ci-parsers.lua`. To run the same suite
+without Make, use
+`nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -c "luafile tests/run.lua"`.
 
 Run one spec by passing its path to Plenary:
 
