@@ -79,12 +79,12 @@ return {
 				return {}
 			end
 			seen[real] = true
-			buf = vim.fn.bufnr(dest)
-			if buf == -1 or not vim.api.nvim_buf_is_loaded(buf) then
+			buf = require("gf.navigation").find_buffer(dest)
+			if not buf or not vim.api.nvim_buf_is_loaded(buf) then
 				if vim.fn.filereadable(dest) == 0 then
 					return { path = dest }
 				end
-				buf = vim.fn.bufadd(dest)
+				buf = buf or vim.fn.bufadd(dest)
 				vim.fn.bufload(buf)
 			end
 			path, task, root = dest, rest, t.root(buf, "yaml")

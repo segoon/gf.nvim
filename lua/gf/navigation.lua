@@ -32,6 +32,16 @@ local function coordinates(op, result)
 	return result.line and { result.line, (result.col or 1) - 1 }
 end
 
+---@param absolute string Absolute filename to compare literally.
+---@return integer?
+function M.find_buffer(absolute)
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.api.nvim_buf_get_name(buf) == absolute then
+			return buf
+		end
+	end
+end
+
 ---@param name string
 ---@param result gf.Result
 ---@return boolean handled
@@ -67,13 +77,7 @@ function M.follow(name, result)
 	end
 	local position = coordinates(op, result)
 	local absolute = vim.fn.fnamemodify(result.path, ":p")
-	local buf
-	for _, candidate in ipairs(vim.api.nvim_list_bufs()) do
-		if vim.api.nvim_buf_get_name(candidate) == absolute then
-			buf = candidate
-			break
-		end
-	end
+	local buf = M.find_buffer(absolute)
 	if not (buf and vim.api.nvim_buf_is_loaded(buf)) and vim.fn.filereadable(absolute) == 0 then
 		return M.missing(result.path)
 	end
