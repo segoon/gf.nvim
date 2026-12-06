@@ -1,18 +1,21 @@
-# gf.nvim
-
 [![Lint](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml)
 [![Tests](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml)
 
-Build files and workflows often refer to a target by name or through a variable.
-gf.nvim saves you the search. In a GitHub Actions workflow, place the cursor on
-`lint` in `needs: [lint, build]` and press `gf` to jump to the `lint` job.
+# Extend neovim's `gf`
+
+The plugin extends neovim's `gf` (go to file) with custom matchers.
+E.g. it follows JSON pointer references (`$ref: "../file.yaml#components/schemas/Type"`)
+in OpenAPI files or job references (`needs: [lint]`) in GitHub Actions workflows.
+You are free to define your custom matchers and register it for a filetype or
+even specific buffer.
 
 ## Setup
 
 Requires Neovim 0.11+.
 
-With lazy.nvim, this spec loads the plugin and follows the reference on the
-first keypress:
+### lazy.nvim
+
+Plugin spec for Neovim 0.11:
 
 ```lua
 return {
@@ -33,11 +36,21 @@ An installation failure produces a warning and leaves normal fallback available.
 Already installed grammars work independently of the installer. Install the optional
 `yamake` grammar separately for ya.make navigation.
 
-With another installation method, call `require("gf").setup()`. When no matcher
-handles the reference, Neovim runs its built-in `gf` with the original count,
-so `2gf` still selects the second match in your search path.
+### Manual setup
+
+1) Install `segoon/gf.nvim` plugin
+2) Call `require("gf").setup()`
+3) Install Tree-sitter parsers for the files (optional):
+  - `cmake`
+  - `make`
+  - `json`
+  - `yaml`
+  - `yamake`
+4) Profit!
 
 ## Built-in matchers
+
+If no matcher handles a reference, native `gf` keeps the count.
 
 <!-- BEGIN BUILT-IN MATCHERS -->
 
