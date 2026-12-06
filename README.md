@@ -15,17 +15,17 @@ With lazy.nvim, this spec loads the plugin and follows the reference on the
 first keypress:
 
 ```lua
-{ "segoon/gf.nvim", keys = { "gf" }, opts = {} }
+return {
+  "segoon/gf.nvim",
+  keys = { "gf" },
+  opts = {
+    -- missing_parsers = 'ignore',       -- Fall back silently (default).
+    -- missing_parsers = 'hint',         -- Show a hint once per missing grammar per session.
+    -- missing_parsers = 'lazy_install', -- Install the needed grammar, then continue the same gf.
+    -- missing_parsers = 'install',      -- Install all managed grammars during setup (first gf here).
+  },
+}
 ```
-
-Set `opts.missing_parsers` to choose what happens when a Tree-sitter grammar is missing.
-
-| Value | Behavior |
-| --- | --- |
-| `"ignore"` (default) | Silently use the existing fallback. |
-| `"hint"` | Show an installation hint once per missing grammar per session, then use fallback. |
-| `"lazy_install"` | Install the grammar when navigation needs it and continue the same keypress. |
-| `"install"` | Install missing managed grammars during setup, which the example above triggers on the first `gf`. |
 
 Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
 `:TSInstallSync` from a configured nvim-treesitter `master` installation.
