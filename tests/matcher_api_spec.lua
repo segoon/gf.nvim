@@ -20,6 +20,43 @@ describe("Matcher callbacks", function()
 		source = api.nvim_get_current_buf()
 		url = "https://example.test/a?b=c#d"
 	end)
+	it("retraces positioned same-file jumps with Ctrl-O", function()
+		api.nvim_buf_set_name(0, path)
+		api.nvim_buf_set_lines(0, 1, -1, false, { "definition" })
+		local origin = api.nvim_win_get_cursor(0)
+		for _, result in ipairs({
+			{ path = path, line = 2, col = 2 },
+			{
+				path = path,
+				locate = function()
+					return { line = 2, col = 2 }
+				end,
+			},
+		}) do
+			register(function()
+				return result
+			end)
+			vim.cmd.clearjumps()
+			vim.cmd.normal("gf")
+			assert(vim.deep_equal({ 2, 1 }, api.nvim_win_get_cursor(0)))
+			assert(#vim.fn.getjumplist()[1] == 1)
+			vim.cmd.normal({ vim.keycode("<C-O>"), bang = true })
+			assert(vim.deep_equal(origin, api.nvim_win_get_cursor(0)))
+		end
+	end)
+	it("preserves jump history for stationary and missing destinations", function()
+		api.nvim_buf_set_name(0, path)
+		local origin = api.nvim_win_get_cursor(0)
+		local history = vim.fn.getjumplist()
+		for _, result in ipairs({ { path = path, line = 1, col = col }, { path = path .. ".missing" } }) do
+			register(function()
+				return result
+			end)
+			vim.cmd.normal("gf")
+			assert(vim.deep_equal(origin, api.nvim_win_get_cursor(0)))
+			assert(vim.deep_equal(history, vim.fn.getjumplist()))
+		end
+	end)
 	it("opens URLs and reports launch errors", function()
 		local opened = {}
 		vim.ui.open = function(value)

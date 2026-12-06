@@ -102,6 +102,8 @@ function M.follow(name, result)
 	end
 	if vim.api.nvim_buf_get_name(0) ~= absolute then
 		vim.api.nvim_cmd({ cmd = "edit", args = { result.path }, magic = { file = false } }, {})
+	elseif position and not vim.deep_equal(position, vim.api.nvim_win_get_cursor(0)) then
+		vim.cmd.normal({ "m'", bang = true })
 	end
 	if position then
 		vim.api.nvim_win_set_cursor(0, position)
