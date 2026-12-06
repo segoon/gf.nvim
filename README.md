@@ -37,14 +37,17 @@ Already installed grammars work independently of the installer.
 
 ### Manual setup
 
-1) Install `segoon/gf.nvim` plugin
-2) Add to `init.lua`: `require("gf").setup()`
-3) Run `:TSInstallSync - cmake make json yaml yamake` once (optional)
-4) Profit!
+1. Install `segoon/gf.nvim` on your runtime path.
+2. Add `require("gf").setup()` to your `init.lua`.
+3. Install the Tree-sitter grammars for the files you navigate. For example,
+   run `:TSInstallSync cmake make json yaml` for CMake, Makefiles, JSON, and YAML.
+   Schema references need grammars for both the source and destination formats.
+   Install the optional `yamake` grammar separately for ya.make navigation.
 
 ## Built-in matchers
 
-If no matcher handles a reference, native `gf` keeps the count.
+If no matcher handles a reference, native `gf` keeps the count. For example,
+`2gf` opens the second match in your search path.
 
 <!-- BEGIN BUILT-IN MATCHERS -->
 
