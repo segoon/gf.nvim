@@ -22,11 +22,19 @@ function M.select(path, row, needle)
 end
 
 ---@param path string
+---@return boolean
+function M.at(path)
+	local actual = vim.api.nvim_buf_get_name(0)
+	return vim.fs.normalize(path) == vim.fs.normalize(actual)
+		or (vim.uv.fs_realpath(path) ~= nil and vim.uv.fs_realpath(path) == vim.uv.fs_realpath(actual))
+end
+
+---@param path string
 ---@param row integer?
 ---@param col integer? Zero-based byte offset.
 function M.jump(path, row, col)
 	vim.cmd.normal("gf")
-	assert(path == vim.api.nvim_buf_get_name(0))
+	assert(M.at(path), vim.api.nvim_buf_get_name(0))
 	if row then
 		assert(vim.deep_equal({ row, col }, vim.api.nvim_win_get_cursor(0)))
 	end

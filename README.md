@@ -4,7 +4,7 @@
 # Extend neovim's `gf`
 
 The plugin extends neovim's `gf` (go to file) with custom matchers.
-E.g. it follows JSON pointer references (`$ref: "../file.yaml#components/schemas/Type"`)
+E.g. it follows JSON pointer references (`$ref: "../file.yaml#/components/schemas/Type"`)
 in OpenAPI files or job references (`needs: [lint]`) in GitHub Actions workflows.
 You are free to define your custom matchers and register it for a filetype or
 even specific buffer.
@@ -30,16 +30,18 @@ return {
 }
 ```
 
-Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
-`:TSInstallSync` from a configured nvim-treesitter `master` installation.
-An installation failure produces a warning and leaves normal fallback available.
+Automatic installation covers `cmake`, `json`, `make`, and `yaml`. gf.nvim uses
+the nvim-treesitter Lua installer when available and waits up to five minutes
+per grammar. Otherwise it uses the legacy `:TSInstallSync` command.
+After installation it checks that the grammar loads. A timeout or failure
+produces a warning and leaves normal fallback available.
 Already installed grammars work independently of the installer.
 
 ### Manual setup
 
 1. Install `segoon/gf.nvim` on your runtime path.
 2. Add `require("gf").setup()` to your `init.lua`.
-3. Run `:TSInstallSync cmake make json yaml yamake` once (optional)
+3. Optionally install `cmake`, `make`, `json`, `yaml`, and `yamake` with your parser manager.
 4. Profit!
 
 ## Built-in matchers
@@ -52,7 +54,7 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | --- | --- | --- |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
-| `github_workflow` | yaml | Follow GitHub workflow dependencies and reusable workflows |
+| `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
 | `gitlab_ci` | yaml | Follow GitLab CI job inheritance and tagged references |
 | `jsonschema_ref` | json, yaml | Follow local JSON and YAML schema references |
 | `makefile` | make | Follow CURDIR paths beside the containing Makefile |

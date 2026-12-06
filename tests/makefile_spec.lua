@@ -4,7 +4,7 @@ describe("Make navigation", function()
 	before_each(function()
 		local gf = require("gf")
 		gf.setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		vim.fn.mkdir(root .. "/module", "p")
 		vim.o.hidden = true
 
@@ -72,7 +72,7 @@ describe("Make navigation", function()
 		end
 		select_ref({ "include target" }, 1, "target")
 		vim.cmd.normal("2gf")
-		assert(vim.api.nvim_buf_get_name(0) == root .. "/module/target")
+		assert(require("tests.reference").at(root .. "/module/target"))
 		vim.treesitter.get_parser = get_parser
 		vim.cmd.enew()
 		vim.bo.filetype = "make"

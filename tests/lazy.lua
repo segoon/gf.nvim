@@ -19,9 +19,23 @@ if policy then
 		end
 		return add(lang, ...)
 	end
-	vim.api.nvim_create_user_command("TSInstallSync", function(opts)
-		table.insert(installs, opts.args)
-	end, { nargs = 1 })
+	if mode:find("_lua", 1, true) then
+		package.loaded["nvim-treesitter"] = {
+			install = function(langs)
+				return {
+					wait = function()
+						table.insert(installs, langs[1])
+						return true
+					end,
+				}
+			end,
+		}
+	else
+		package.loaded["nvim-treesitter"] = {}
+		vim.api.nvim_create_user_command("TSInstallSync", function(opts)
+			table.insert(installs, opts.args)
+		end, { nargs = 1 })
+	end
 end
 local yamake = arg[1] == "yamake"
 local source = root .. (yamake and "/ya.make" or "/CMakeLists.txt")
@@ -69,7 +83,7 @@ if policy then
 end
 assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
-assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))
+assert(require("tests.reference").at(expected), vim.api.nvim_buf_get_name(0))
 
 if arg[1] == "extension" then
 	vim.cmd.enew()
@@ -83,5 +97,5 @@ if arg[1] == "extension" then
 	end))
 	assert(not package.loaded["company.paths"])
 	vim.api.nvim_feedkeys("gf", "mx", false)
-	assert(vim.api.nvim_buf_get_name(0) == root .. "/two/target")
+	assert(require("tests.reference").at(root .. "/two/target"))
 end

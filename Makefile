@@ -1,8 +1,7 @@
 .PHONY: test format lint readme-index check-readme-index
 NVIM ?= nvim
 test:
-	$(NVIM) --headless --noplugin -i NONE -u tests/minimal_init.lua \
-		-c "lua require('plenary.test_harness').test_directory('tests', { minimal_init = 'tests/minimal_init.lua' })"
+	"$(NVIM)" --headless --noplugin -i NONE -u tests/minimal_init.lua -c "luafile tests/run.lua"
 format:
 	stylua lua tests scripts
 lint: check-readme-index

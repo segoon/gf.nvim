@@ -40,8 +40,11 @@ The missing_parsers setup option controls missing Tree-sitter grammars.
     lazy_install  Install a missing grammar when navigation requests it.
     install       Install missing managed grammars during setup.
 
-Both install modes wait for :TSInstallSync from a configured nvim-treesitter
-master installation. With key-triggered setup, the first gf waits and then
+Both install modes use the nvim-treesitter Lua installer when available,
+waiting up to five minutes per grammar. Otherwise they use :TSInstallSync.
+gf checks that the installed grammar loads. A timeout follows the same
+fallback as an installation failure. With key-triggered setup, the first gf
+waits and then
 continues the same navigation. Automatic installation covers cmake, json,
 make and yaml. Install yamake separately if needed. If installation fails,
 gf reports the grammar and cause and keeps its usual fallback behavior.
@@ -306,7 +309,9 @@ GitHub Actions                                             *gf.nvim-workflows*
 
 In .github/workflows/*.yml or *.yaml, gf on build in needs: [lint, build]
 jumps to jobs.build. A job-level uses: ./.github/workflows/test.yml opens
-the reusable workflow relative to the repository root.
+the reusable workflow relative to the repository root. A step-level
+uses: ./tools/lint opens tools/lint/action.yml in that repository, falling
+back to action.yaml if action.yml is absent.
 
 Docker Compose                                               *gf.nvim-compose*
 

@@ -8,18 +8,12 @@ local t = require("gf.formats.json_yaml")
 local function include(root, ns, buf, filename)
 	local node = t.lookup(t.lookup(root, "includes", buf), ns, buf)
 	local path = t.scalar(node, buf) or t.scalar(t.lookup(node, "taskfile", buf), buf)
-	if
-		not path
-		or path == ""
-		or path:sub(1, 2) == "//"
-		or path:sub(-1) == "/"
-		or path:find("[{}$*?]")
-		or path:match("^%a[%w+.-]*:")
-	then
+	if not path or path == "" or path:sub(1, 2) == "//" or path:sub(-1) == "/" or path:find("[{}$*?]") then
 		return
 	end
-	if path:sub(1, 1) ~= "/" then
-		path = vim.fs.joinpath(vim.fs.dirname(filename), path)
+	path = require("gf.local_path")(path, vim.fs.dirname(filename))
+	if not path then
+		return
 	end
 	path = vim.fs.normalize(path, { expand_env = false })
 	if vim.fn.isdirectory(path) == 0 then
@@ -79,12 +73,12 @@ return {
 				return {}
 			end
 			seen[real] = true
-			buf = vim.fn.bufnr(dest)
-			if buf == -1 or not vim.api.nvim_buf_is_loaded(buf) then
+			buf = require("gf.navigation").find_buffer(dest)
+			if not buf or not vim.api.nvim_buf_is_loaded(buf) then
 				if vim.fn.filereadable(dest) == 0 then
 					return { path = dest }
 				end
-				buf = vim.fn.bufadd(dest)
+				buf = buf or vim.fn.bufadd(dest)
 				vim.fn.bufload(buf)
 			end
 			path, task, root = dest, rest, t.root(buf, "yaml")
