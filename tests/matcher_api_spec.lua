@@ -136,7 +136,7 @@ describe("Matcher callbacks", function()
 			return { path = path, line = 2, col = 3 }
 		end)
 		gf.gf()
-		assert(api.nvim_buf_get_name(0) == path and vim.deep_equal(api.nvim_win_get_cursor(0), { 2, 2 }))
+		assert(require("tests.reference").at(path) and vim.deep_equal(api.nvim_win_get_cursor(0), { 2, 2 }))
 		vim.bo.filetype = "x"
 		register(function()
 			return { path = path, line = 1 }
@@ -172,7 +172,7 @@ describe("Matcher callbacks", function()
 		vim.fn.mkdir(vim.fs.dirname(target), "p")
 		vim.fn.writefile({}, target)
 		gf.gf()
-		assert(api.nvim_buf_get_name(0) == target)
+		assert(require("tests.reference").at(target))
 		api.nvim_set_current_buf(source)
 		vars.ARCH = nil
 		assert(not pcall(gf.gf)) -- native gf receives the unresolved reference

@@ -4,7 +4,7 @@ describe("GitHub workflows", function()
 	local root, source
 	before_each(function()
 		require("gf").setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		source = f.write(
 			root,
 			".github/workflows/main.yml",
@@ -50,7 +50,7 @@ describe("GitHub workflows", function()
 		local pos = vim.api.nvim_win_get_cursor(0)
 		vim.cmd.normal("gf")
 		assert(vim.v.errmsg:find("E447") and vim.v.errmsg:find(root .. "/tools/lint/action.yml", 1, true))
-		assert(vim.api.nvim_buf_get_name(0) == source and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
+		assert(require("tests.reference").at(source) and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
 	end)
 	it("declines step workflow calls, external references, expressions and unrelated files", function()
 		for _, row in ipairs({ 14, 15 }) do

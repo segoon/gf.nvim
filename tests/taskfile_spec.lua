@@ -90,7 +90,7 @@ tasks:
 			local cursor = vim.api.nvim_win_get_cursor(0)
 			vim.cmd.normal("gf")
 			assert(vim.v.errmsg:find("E447", 1, true) and vim.v.errmsg:find(target, 1, true))
-			assert(vim.api.nvim_buf_get_name(0) == source and vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
+			assert(require("tests.reference").at(source) and vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
 		end)
 	end)
 	it("declines cyclic and templated calls", function()
