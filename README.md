@@ -11,23 +11,42 @@ even specific buffer.
 
 ## Setup
 
-Use Neovim 0.11+ and install the Tree-sitter parsers for the files you navigate:
-`yaml` for workflows, `make` for Makefiles, `cmake` for CMake, and `yamake` for
-ya.make. For schema references, install the parser for both the source and the
-destination format (`json` or `yaml`).
+Requires Neovim 0.11+.
 
-With lazy.nvim, this spec loads the plugin and follows the reference on the
-first keypress:
+### lazy.nvim
+
+Plugin spec for Neovim 0.11:
 
 ```lua
-{ "segoon/gf.nvim", keys = { "gf" }, opts = {} }
+return {
+  "segoon/gf.nvim",
+  keys = { "gf" },
+  opts = {},
+  dependencies = {
+    {
+      "nvim-treesitter/nvim-treesitter",
+      branch = "master",
+      lazy = false,
+      build = ":TSUpdate",
+      main = "nvim-treesitter.configs",
+      opts = { ensure_installed = { "cmake", "json", "make", "yaml" } },
+    },
+  },
+}
 ```
 
-With another installation method, call `require("gf").setup()`. When no matcher
-handles the reference, Neovim runs its built-in `gf` with the original count,
-so `2gf` still selects the second match in your search path.
+### Manual setup
+
+Install `segoon/gf.nvim` on your runtime path and call `require("gf").setup()`.
+Install Tree-sitter parsers for the files you navigate: `cmake` for CMake,
+`make` for Makefiles, `yaml` for YAML, and optionally `yamake` for ya.make.
+Schema references need parsers for both the source and destination formats
+(`json` or `yaml`).
 
 ## Built-in matchers
+
+If no matcher handles a reference, native `gf` keeps the count. For example,
+`2gf` opens the second match in your search path.
 
 <!-- BEGIN BUILT-IN MATCHERS -->
 
