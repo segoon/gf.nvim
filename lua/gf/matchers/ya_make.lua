@@ -1,7 +1,7 @@
 ---@param ctx gf.Context
 ---@return string?
 local function reference_at(ctx)
-	local parser = vim.treesitter.get_parser(ctx.bufnr, "yamake", { error = false })
+	local parser = require("gf.parsers").get(ctx.bufnr, "yamake")
 	if not parser then
 		return
 	end

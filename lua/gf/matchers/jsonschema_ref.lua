@@ -21,7 +21,7 @@ return {
 					return reference.position(resource, fragment, buf)
 				end
 				local lang = buf == ctx.bufnr and syntax.lang or (path:lower():match("%.json$") and "json" or "yaml")
-				local parser = vim.treesitter.get_parser(buf, lang, { error = false })
+				local parser = require("gf.parsers").get(buf, lang)
 				if not parser then
 					return {}
 				end
