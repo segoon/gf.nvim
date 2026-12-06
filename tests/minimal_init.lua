@@ -5,6 +5,7 @@ if vim.fn.filereadable(plenary .. "/lua/plenary/test_harness.lua") == 0 then
 end
 vim.opt.runtimepath:prepend(".")
 vim.opt.runtimepath:prepend(plenary)
+vim.opt.swapfile = false
 
 -- Plenary invokes workers with -c, before OptionSet starts firing.
 local busted = require("plenary.busted")
