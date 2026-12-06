@@ -15,7 +15,7 @@ return {
 		if stem ~= "compose" and stem ~= "compose.override" then
 			return {}
 		end
-		local t = require("gf.matchers.support.tree")
+		local t = require("gf.formats.json_yaml")
 		local s = t.selection(ctx)
 		if not s then
 			return {}

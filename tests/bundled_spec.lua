@@ -166,6 +166,13 @@ describe("Bundled navigation", function()
 		local block = { "value: found", "$ref: >-", "  #/value" }
 		origin("block.yaml", "yaml", block, 3, "value")
 		jump("block.yaml", { 1, 7 })
+		for _, lines in ipairs({
+			{ "two words: found", "$ref: '#/two", "  words'" },
+			{ "two words: found", "$ref: >2-", "  #/two", "  words" },
+		}) do
+			origin("multiline.yaml", "yaml", lines, #lines, "words")
+			jump("multiline.yaml", { 1, 11 })
+		end
 		local unicode = [[{"é":{"0":"mapped"},"$ref":"#/%C3%A9/0"}]]
 		origin("unicode.json", "json", { unicode }, 1, "C3")
 		jump("unicode.json", { 1, assert(unicode:find('"mapped"', 1, true)) - 1 })

@@ -1,4 +1,4 @@
-local t = require("gf.matchers.support.tree")
+local t = require("gf.formats.json_yaml")
 
 ---@param root TSNode
 ---@param ns string

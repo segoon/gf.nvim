@@ -9,7 +9,7 @@ return {
 		if not ctx.filename then
 			return {}
 		end
-		local t = require("gf.matchers.support.tree")
+		local t = require("gf.formats.json_yaml")
 		local s = t.selection(ctx)
 		if not s or s.key then
 			return {}
