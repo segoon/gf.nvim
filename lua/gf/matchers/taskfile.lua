@@ -8,18 +8,12 @@ local t = require("gf.formats.json_yaml")
 local function include(root, ns, buf, filename)
 	local node = t.lookup(t.lookup(root, "includes", buf), ns, buf)
 	local path = t.scalar(node, buf) or t.scalar(t.lookup(node, "taskfile", buf), buf)
-	if
-		not path
-		or path == ""
-		or path:sub(1, 2) == "//"
-		or path:sub(-1) == "/"
-		or path:find("[{}$*?]")
-		or path:match("^%a[%w+.-]*:")
-	then
+	if not path or path == "" or path:sub(1, 2) == "//" or path:sub(-1) == "/" or path:find("[{}$*?]") then
 		return
 	end
-	if path:sub(1, 1) ~= "/" then
-		path = vim.fs.joinpath(vim.fs.dirname(filename), path)
+	path = require("gf.local_path")(path, vim.fs.dirname(filename))
+	if not path then
+		return
 	end
 	path = vim.fs.normalize(path, { expand_env = false })
 	if vim.fn.isdirectory(path) == 0 then

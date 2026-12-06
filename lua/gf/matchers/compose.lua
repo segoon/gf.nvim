@@ -32,14 +32,12 @@ return {
 			local file = t.lookup(extends, "file", ctx.bufnr)
 			if file then
 				local path = t.scalar(file, ctx.bufnr)
-				if not path or path == "" or path:find("%$") or path:match("^%a[%w+.-]*:") then
+				if not path or path == "" or path:find("%$") then
 					return {}
 				end
-				if path:sub(1, 1) == "/" then
-					dest = path
-				elseif stem == "compose" then
-					dest = vim.fs.joinpath(vim.fs.dirname(dest), path)
-				else
+				local base = stem == "compose" and vim.fs.dirname(dest) or nil
+				dest = require("gf.local_path")(path, base)
+				if not dest then
 					return {}
 				end
 				if p[4] == "file" then

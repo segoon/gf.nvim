@@ -4,7 +4,7 @@ describe("Taskfile navigation", function()
 	local root, source, site
 	before_each(function()
 		require("gf").setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		site = f.write(
 			root,
 			"automation/site.yml",
@@ -47,6 +47,25 @@ tasks:
 			end
 		end)
 	end
+	it("follows absolute shorthand and mapping includes and their tasks", function()
+		local absolute = vim.fs.normalize(site)
+		source = f.write(
+			root,
+			"config/Taskfile.yml",
+			("includes:\n  short: '%s'\n  docs: {taskfile: '%s'}\n"):format(absolute, absolute)
+				.. "  remote: 'https://example.test/tasks.yml'\ntasks: {run: {deps: [short:build, docs:build]}}"
+		)
+		for _, row in ipairs({ 2, 3 }) do
+			f.select(source, row, "site.yml")
+			f.jump(vim.fn.fnamemodify(site, ":p"))
+		end
+		for _, name in ipairs({ "short:build", "docs:build" }) do
+			f.select(source, 5, name)
+			f.jump(vim.fn.fnamemodify(site, ":p"), 4, 2)
+		end
+		f.select(source, 4, "tasks.yml")
+		f.declines("taskfile")
+	end)
 	describe("a bracketed include filename", function()
 		local target
 		before_each(function()

@@ -4,7 +4,7 @@ describe("Compose services", function()
 	local root, source
 	before_each(function()
 		require("gf").setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		source = f.write(
 			root,
 			"compose.yaml",
@@ -38,6 +38,27 @@ describe("Compose services", function()
 		local path =
 			f.write(root, "compose.override.yml", "services: {child: {extends: {file: common.yml, service: web}}}")
 		f.select(path, 1, "web")
+		f.declines("compose")
+	end)
+	it("follows an absolute inheritance file from an override", function()
+		local dest = f.write(root, "external/common.yml", "services:\n  web: {}")
+		local override = f.write(
+			root,
+			"config/compose.override.yml",
+			("services: {child: {extends: {file: '%s', service: web}}}"):format(vim.fs.normalize(dest))
+		)
+		for _, needle in ipairs({ "common.yml", "web" }) do
+			f.select(override, 1, needle)
+			f.jump(vim.fn.fnamemodify(dest, ":p"), needle == "web" and 2 or nil, 2)
+		end
+	end)
+	it("declines remote inheritance files", function()
+		source = f.write(
+			root,
+			"compose.yaml",
+			"services: {child: {extends: {file: 'https://example.test/common.yml', service: web}}}"
+		)
+		f.select(source, 1, "common.yml")
 		f.declines("compose")
 	end)
 end)
