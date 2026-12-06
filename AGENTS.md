@@ -20,7 +20,7 @@ Extend Normal-mode `gf` so users can follow project-specific file references und
 - Support lazy.nvim for both ordinary setup and deferred loading. With key-triggered loading, the first `gf` must load the plugin and follow the reference in one keypress. Exercise handled and counted fallback cases with tests/lazy.lua. See the [README](README.md) for the documented setup.
 - Keep filetype-specific code under `lua/gf/matchers/`. Discovery reads top-level declarations there. Define the bundled callback directly in its declaration. Keep adapters in a matching subdirectory and shared provider helpers in `support/`. Use cursor syntax on demand when it helps recognize references. Keep `lua/gf/*.lua` generic.
 - Bundled providers handle ya.make directory variables, CMake directory variables, local OpenAPI/JSON Schema references, and Makefile-relative CURDIR paths. The CMake and Make matchers require their respective Tree-sitter grammars. See `:help gf.nvim` for context and runtime requirements.
-- Decline silently when a matcher lacks the context its reference needs. For example, `${BINDIR}/generated.h` needs the module's build output directory. Once a path is fully resolved, a missing file is a handled error: report `E447` with the resolved path and keep the cursor in place. See the [headless navigation checks](tests/ya_make.lua).
+- Decline silently when a matcher lacks the context its reference needs. For example, `${BINDIR}/generated.h` needs the module's build output directory. Once a path is fully resolved, a missing file is a handled error: report `E447` with the resolved path and keep the cursor in place. See the [headless navigation checks](tests/ya_make_spec.lua).
 
 ## Core documentation
 
@@ -44,3 +44,20 @@ Examples:
 - documentation
 - `setup()` and its validation
 - user commands
+
+### Running specs
+
+Run from the repository root with Neovim 0.11 or newer. The suite uses local
+plenary.nvim and lazy.nvim checkouts. It looks in the Neovim data directory
+under `lazy/plenary.nvim` and `lazy/lazy.nvim`. Set `PLENARY_NVIM_PATH` or
+`LAZY_NVIM_PATH` to use another checkout. Install the cmake, make, yamake,
+json and yaml Tree-sitter parsers on the headless Neovim runtime path. The
+syntax tests also use Lua, Markdown and Markdown's Lua injection query.
+Install the bash parser to exercise injected Make recipes.
+
+Run one spec by passing its path to Plenary:
+
+```sh
+nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -c "lua require('plenary.busted').run('tests/registry_spec.lua')"
+```
+Run the full suite with `make test`. Use `make test NVIM=/path/to/nvim` to select the executable for all workers and lazy.nvim fixtures.

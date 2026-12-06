@@ -1,0 +1,160 @@
+describe("ya.make navigation", function()
+	require("tests.editor")(before_each, after_each)
+	local gf, tmp, write, edit, compound, start, a, b, select, at
+	before_each(function()
+		gf = require("gf")
+		tmp = vim.fn.tempname()
+		function write(path, lines)
+			vim.fn.mkdir(vim.fs.dirname(path), "p")
+			assert(vim.fn.writefile(lines or {}, path) == 0)
+		end
+
+		function edit(path)
+			vim.cmd.edit(vim.fn.fnameescape(path))
+		end
+
+		compound = "${ARCADIA_ROOT}/${MODDIR}/config file"
+		local line = 'FILES("${CURDIR}/other" "' .. compound .. '")'
+		start = assert(line:find(compound, 1, true))
+		a, b = tmp .. "/a", tmp .. "/b"
+		for _, root in ipairs({ a, b }) do
+			write(root .. "/.arcadia.root")
+			write(root .. "/mod/config file")
+			write(root .. "/mod/ya.make", {
+				line,
+				"FILES(${CURDIR}/config)",
+				"FILES(${BINDIR}/generated.h)",
+				"FILES(${ARCADIA_BUILD_ROOT}/${MODDIR}/generated.h)",
+				"plain",
+				"FILES(${MODDIR}/config)",
+				"FILES(${UNKNOWN}/file)",
+				"FILES('${CURDIR}/config file') # ${CURDIR}/config",
+				"${CURDIR}/config",
+			})
+			write(root .. "/mod/config")
+			write(root .. "/mod/plain")
+		end
+		function select(root, row, col)
+			edit(root .. "/mod/ya.make")
+			vim.api.nvim_win_set_cursor(0, { row, col or 6 })
+		end
+		function at(path)
+			assert(vim.api.nvim_buf_get_name(0) == path, vim.api.nvim_buf_get_name(0))
+		end
+
+		gf.setup()
+	end)
+	it("expands source paths in the current project", function()
+		select(a, 2)
+		vim.bo.filetype = ""
+		gf.gf()
+		at(a .. "/mod/config")
+		for _, root in ipairs({ a, b }) do
+			for col = start - 1, start + #compound - 2 do
+				select(root, 1, col)
+				gf.gf()
+				at(root .. "/mod/config file")
+			end
+			select(root, 2)
+			vim.cmd.normal("gf")
+			at(root .. "/mod/config")
+		end
+	end)
+	it("resolves build and module context and declines unsupported syntax", function()
+		local build = tmp .. "/build"
+		write(build .. "/mod/generated.h")
+		local ctx = { build_root = build, relative_base = a }
+		for _, row in ipairs({ 3, 4, 6 }) do
+			select(a, row)
+			vim.b.gf = ctx
+			gf.gf()
+			at(row == 6 and a .. "/mod/config" or build .. "/mod/generated.h")
+		end
+		select(a, 3)
+		vim.b.gf = nil
+		local function declines()
+			return vim.deep_equal(require("gf").matchers().ya_make.match(require("gf.context")()), {})
+		end
+		assert(declines())
+		select(a, 7)
+		assert(declines())
+		select(a, 8, 8)
+		gf.gf()
+		at(a .. "/mod/config file")
+		for _, col in ipairs({ 6, 28, 35 }) do
+			select(a, 8, col)
+			assert(declines())
+		end
+		select(a, 9, 0)
+		assert(declines())
+		write(a .. "/common.inc", { "FILES(${CURDIR}/config)" })
+		edit(a .. "/common.inc")
+		vim.api.nvim_win_set_cursor(0, { 1, 6 })
+		assert(not gf.matchers({ buffer = 0 }).ya_make)
+		vim.bo.filetype = "yamake"
+		assert(declines())
+		ctx.module_dir = a .. "/mod"
+		vim.b.gf = ctx
+		vim.cmd.normal("gf")
+		at(a .. "/mod/config")
+	end)
+	it("handles missing destinations and preserves the native count when declining", function()
+		local function declines()
+			return vim.deep_equal(require("gf").matchers().ya_make.match(require("gf.context")()), {})
+		end
+		local later = 0
+		gf.register_matcher({
+			name = "later",
+			desc = "Observe ya.make fallback",
+			filetypes = { "yamake" },
+			match = function()
+				later = later + 1
+				return {}
+			end,
+		})
+		select(a, 1, 10)
+		vim.bo.filetype = "yamake"
+		write(b .. "/mod/other")
+		vim.opt.path = { b .. "/mod", a .. "/mod" }
+		local cursor = vim.api.nvim_win_get_cursor(0)
+		gf.gf()
+		at(a .. "/mod/ya.make")
+		assert(vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
+		assert(vim.v.errmsg == "E447: Can't find file \"" .. a .. '/mod/other" in path')
+		assert(later == 0)
+		select(a, 5, 0)
+		vim.cmd.normal("2gf")
+		at(a .. "/mod/plain")
+		assert(later == 1)
+
+		select(a, 2, 16)
+		local get_parser = vim.treesitter.get_parser
+		vim.treesitter.get_parser = function(buf, lang, ...)
+			if lang == "yamake" then
+				return nil
+			end
+			return get_parser(buf, lang, ...)
+		end
+		assert(declines())
+		vim.opt_local.isfname:remove("/")
+		write(b .. "/mod/config")
+		vim.cmd.normal("2gf")
+		at(a .. "/mod/config")
+		vim.treesitter.get_parser = get_parser
+	end)
+	it("uses explicit scratch context and respects disabled filetypes", function()
+		vim.cmd.enew()
+		vim.bo.filetype = "yamake"
+		vim.b.gf = { module_dir = a .. "/mod" }
+		vim.api.nvim_buf_set_lines(0, 0, -1, false, { "FILES(${CURDIR}/config)" })
+		vim.api.nvim_win_set_cursor(0, { 1, 8 })
+		assert(gf.matchers().ya_make.match(require("gf.context")()).path == a .. "/mod/config")
+		vim.cmd.enew({ bang = true })
+
+		gf.setup({ filetypes = {} })
+		select(a, 2)
+		local ok, err = pcall(gf.gf)
+		assert(not ok and err:find("E447", 1, true))
+		vim.fn.delete(tmp, "rf")
+	end)
+end)

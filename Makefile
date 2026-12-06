@@ -1,20 +1,8 @@
 .PHONY: test format lint
 NVIM ?= nvim
 test:
-	$(NVIM) --headless -u NONE -i NONE -l tests/health.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/registry.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/discovery.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/matcher_api.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/syntax.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/bundled.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/cmake_root.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/makefile.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/activation.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/ya_make.lua
-	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua yamake
-	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua handled
-	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua counted
-	$(NVIM) --headless -u NONE -i NONE -l tests/lazy.lua extension
+	$(NVIM) --headless --noplugin -i NONE -u tests/minimal_init.lua \
+		-c "lua require('plenary.test_harness').test_directory('tests', { minimal_init = 'tests/minimal_init.lua' })"
 format:
 	stylua lua tests
 lint:
