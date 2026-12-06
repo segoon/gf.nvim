@@ -8,6 +8,8 @@ describe("lazy.nvim first keypress", function()
 		"lazy_install",
 		"install_counted",
 		"lazy_install_counted",
+		"lazy_install_lua",
+		"lazy_install_lua_counted",
 	}) do
 		local run = (mode ~= "yamake" or vim.treesitter.language.add("yamake")) and it or pending
 		run("loads gf.nvim and follows the " .. mode .. " reference", function()

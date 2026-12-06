@@ -19,9 +19,23 @@ if policy then
 		end
 		return add(lang, ...)
 	end
-	vim.api.nvim_create_user_command("TSInstallSync", function(opts)
-		table.insert(installs, opts.args)
-	end, { nargs = 1 })
+	if mode:find("_lua", 1, true) then
+		package.loaded["nvim-treesitter"] = {
+			install = function(langs)
+				return {
+					wait = function()
+						table.insert(installs, langs[1])
+						return true
+					end,
+				}
+			end,
+		}
+	else
+		package.loaded["nvim-treesitter"] = {}
+		vim.api.nvim_create_user_command("TSInstallSync", function(opts)
+			table.insert(installs, opts.args)
+		end, { nargs = 1 })
+	end
 end
 local yamake = arg[1] == "yamake"
 local source = root .. (yamake and "/ya.make" or "/CMakeLists.txt")

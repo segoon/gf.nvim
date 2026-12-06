@@ -12,6 +12,20 @@ function M.begin()
 end
 
 ---@param lang string
+local function install(lang)
+	local ok, ts = pcall(require, "nvim-treesitter")
+	if ok and type(ts) == "table" and type(ts.install) == "function" then
+		if ts.install({ lang }):wait(300000) == false then
+			error("nvim-treesitter installer reported failure", 0)
+		end
+	elseif vim.fn.exists(":TSInstallSync") == 2 then
+		vim.cmd.TSInstallSync(lang)
+	else
+		error("configure nvim-treesitter to provide install() or :TSInstallSync", 0)
+	end
+end
+
+---@param lang string
 ---@param during_setup? boolean
 ---@return boolean
 function M.ensure(lang, during_setup)
@@ -24,21 +38,14 @@ function M.ensure(lang, during_setup)
 		vim.notify(("gf: install the %s Tree-sitter parser to enable navigation"):format(lang), vim.log.levels.INFO)
 	elseif (during_setup or policy == "lazy_install") and vim.tbl_contains(managed, lang) and not failed[lang] then
 		failed[lang] = true
-		local reason
-		if vim.fn.exists(":TSInstallSync") ~= 2 then
-			reason = "configure nvim-treesitter (master) to provide :TSInstallSync"
-		else
-			local installed, err = pcall(vim.cmd.TSInstallSync, lang)
-			if installed then
-				ok, available, reason = pcall(vim.treesitter.language.add, lang)
-				if ok and available then
-					failed[lang] = nil
-					return true
-				end
-				reason = (ok and reason or available) or "parser is still unavailable"
-			else
-				reason = err
+		local installed, reason = pcall(install, lang)
+		if installed then
+			ok, available, reason = pcall(vim.treesitter.language.add, lang)
+			if ok and available then
+				failed[lang] = nil
+				return true
 			end
+			reason = (ok and reason or available) or "parser is still unavailable"
 		end
 		vim.notify(("gf: could not install %s parser: %s"):format(lang, reason), vim.log.levels.WARN)
 	end

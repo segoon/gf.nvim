@@ -1,5 +1,5 @@
 return {
-	desc = "Follow GitHub workflow dependencies and reusable workflows",
+	desc = "Follow GitHub job dependencies, reusable workflows and local actions",
 	filetypes = { "yaml" },
 	---@param ctx gf.Context
 	---@return gf.Result
@@ -28,6 +28,18 @@ return {
 		end
 		if #p == 3 and p[3] == "uses" and v:match("^%./%.github/workflows/[^/$@{}]+%.ya?ml$") then
 			return { path = vim.fs.joinpath(repo, v:sub(3)) }
+		end
+		if #p == 5 and p[3] == "steps" and type(p[4]) == "number" and p[5] == "uses" then
+			if v:sub(1, 2) ~= "./" or v:find("${{", 1, true) or v:match("^%./%.github/workflows/[^/]+%.ya?ml$") then
+				return {}
+			end
+			local dir = vim.fs.joinpath(repo, v:sub(3))
+			local yml = vim.fs.joinpath(dir, "action.yml")
+			local yaml = vim.fs.joinpath(dir, "action.yaml")
+			if vim.fn.filereadable(yml) == 0 and vim.fn.filereadable(yaml) == 1 then
+				return { path = yaml }
+			end
+			return { path = yml }
 		end
 		return {}
 	end,
