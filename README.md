@@ -111,6 +111,13 @@ settings are absolute paths and apply to the current buffer.
 | `cmake` | `${CMAKE_ROOT}/Modules/FindZLIB.cmake` | Open the module under the resource directory of the `cmake` executable on PATH. |
 | `make` | `$(CURDIR)/mk/rules.mk` | Open the file relative to the containing Makefile or .mk file. |
 | `json`, `yaml` | `"$ref": "./models.yaml#/items/0"` | Open the first item. Local references support nested schema `$id`, percent escapes and JSON Pointer escapes. |
+| `yaml` | GitHub Actions `needs: [lint, build]` or a job-level local `uses` | Jump to a job key or open a reusable workflow from the repository root. |
+| `yaml` | Docker Compose `depends_on` and `extends` | Jump to a service in this file or an explicitly named base-relative file. |
+| `yaml` | Taskfile `deps`, `task: docs:build`, and literal includes | Open the local task or follow the declared namespace to its task file. |
+| `yaml` | GitLab CI `extends` or `!reference [.base, variables, MODE]` | Jump to the job or selected key in this document. |
+| `json`, `yaml` | OpenAPI 3.x Link Object `operationId` | Find its unique operation declaration under `paths`. |
+| `json`, `yaml` | JSON Schema `$ref: 'models.json#pet'` | Select the subschema declaring the static anchor in the addressed resource. |
+| `json`, `yaml` | AsyncAPI 2.x and 3.x local `$ref` | Open the referenced document or JSON Pointer target. |
 
 CMake navigation requires the `cmake` Tree-sitter parser. For CMake paths, `gf` uses the current file’s parent for `CMAKE_CURRENT_LIST_DIR`,
 `CMAKE_CURRENT_FUNCTION_LIST_DIR`, `CMAKE_CURRENT_SOURCE_DIR`, `CMAKE_CURRENT_BINARY_DIR`,

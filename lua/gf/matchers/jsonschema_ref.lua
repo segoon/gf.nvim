@@ -44,7 +44,7 @@ local function destination(uri)
 	end
 	local path = vim.uri_to_fname(file)
 	local fragment = vim.uri_decode(hash)
-	if fragment ~= "" and fragment:sub(1, 1) ~= "/" then
+	if fragment ~= "" and fragment:sub(1, 1) ~= "/" and not fragment:match("^[%a_][%w_.-]*$") then
 		return
 	end
 	return vim.fs.normalize(path, { expand_env = false }), fragment

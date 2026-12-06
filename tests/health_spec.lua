@@ -30,12 +30,12 @@ describe("Health diagnostics", function()
 			"jsonschema_ref"
 		))
 		equal(matchers[1].name, "cmake")
-		equal(matchers[5], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
-		equal(matchers[6], { name = "company.paths", filetypes = { "companybuild", "other" } })
-		matchers[6].filetypes[1] = "changed"
-		equal(snapshot().matchers[6].filetypes[1], "companybuild")
+		equal(matchers[#matchers - 1], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
+		equal(matchers[#matchers], { name = "company.paths", filetypes = { "companybuild", "other" } })
+		matchers[#matchers].filetypes[1] = "changed"
+		equal(snapshot().matchers[#matchers].filetypes[1], "companybuild")
 		package.loaded["test.deferred"] = unexpected
-		assert(snapshot().matchers[5].loaded)
+		assert(snapshot().matchers[#matchers - 1].loaded)
 		package.loaded["test.deferred"] = nil
 		gf.setup({ filetypes = {} })
 		equal(snapshot().filetypes, {})

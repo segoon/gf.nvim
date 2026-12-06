@@ -5,6 +5,12 @@ for applicable buffers. If all matchers decline, Neovim runs its built-in gf wit
 original count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-cmake|       Follow CMake directory variables
+    |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
+    |gf.nvim-compose|     Follow Compose service dependencies and inheritance
+    |gf.nvim-taskfile|    Navigate Taskfile calls and includes
+    |gf.nvim-gitlab|      Follow GitLab job reuse
+    |gf.nvim-openapi|     Resolve a Link Object operation ID
+    |gf.nvim-asyncapi|    Navigate AsyncAPI message and channel references
     |gf.nvim-schema|      Jump to local JSON or YAML reference targets
     |gf.nvim-make|        Follow file-relative Make paths
     |gf.nvim-typescript|  TypeScript import navigation
@@ -252,11 +258,15 @@ path. An unavailable executable or failed lookup silently declines.
 
 LOCAL SCHEMA REFERENCES                                      *gf.nvim-schema*
 
+A local static anchor such as models.json#pet selects the subschema declaring
+$anchor: pet in that resource. A fragment-only #pet uses the enclosing
+resource. Examples and child resources do not contribute anchors.
+
 Active for json and yaml. Place the cursor inside a $ref string such as
 "./models.yaml#/items/0" to jump to the first element. A bare "#" selects the
 resource root. Relative $id values establish nested resource bases. Percent
 escapes, ~1 (slash), and ~0 (tilde) are supported. Loaded buffers supply the
-current text. Remote URLs and named anchors decline.
+current text. Remote URLs decline.
 Install the optional JSON and YAML Tree-sitter parsers for the formats in use.
 A JSON reference into a YAML file needs both grammars. If a required parser
 is missing, the matcher declines silently. Update explicit matcher selections
@@ -275,5 +285,50 @@ If all matchers decline, native gf receives the original count.
 TYPESCRIPT IMPORT ALIASES                                *gf.nvim-typescript*
 
 Use LSP go-to-definition for import aliases or register a custom matcher.
+
+GitHub Actions                                             *gf.nvim-workflows*
+
+In .github/workflows/*.yml or *.yaml, gf on build in needs: [lint, build]
+jumps to jobs.build. A job-level uses: ./.github/workflows/test.yml opens
+the reusable workflow relative to the repository root.
+
+Docker Compose                                               *gf.nvim-compose*
+
+In compose.yaml or docker-compose.yml (either YAML extension), gf on db in
+depends_on: [db] or extends: db jumps to the db service key. Mapping-form
+depends_on keys work too. With extends: {file: common.yml, service: web},
+gf opens the file or selects services.web there. Relative filenames use the
+base Compose file's directory. An isolated compose.override or docker-compose
+override file cannot supply that base.
+
+Taskfiles                                                   *gf.nvim-taskfile*
+
+In a Taskfile, gf follows literal deps entries and task calls. For example,
+includes: {docs: {taskfile: ./automation/site.yml}} makes task: docs:build
+jump to tasks.build in automation/site.yml. Shorthand docs: ./site.yml also
+works. Each include resolves relative to its declaring file. Templates and
+cyclic include chains fall back to the next matcher.
+
+GitLab CI                                                     *gf.nvim-gitlab*
+
+In .gitlab-ci.yml, gf follows extends: .base and each job in an extends list.
+On MODE in !reference [.base, variables, MODE], it selects the MODE key in
+.base.variables. Lookup uses the current document. If an included file could
+supply an absent job, the matcher declines.
+
+OpenAPI links                                                *gf.nvim-openapi*
+
+In OpenAPI 3.x JSON or YAML, gf on listPets in a response link or in
+components.links.next.operationId selects the operationId value declaring
+listPets under paths. Lookup is limited to this document. Duplicate IDs
+produce an ambiguity error at the reference.
+
+AsyncAPI                                                    *gf.nvim-asyncapi*
+
+AsyncAPI 2.x message and 3.x operation channel Reference Objects support
+local file-only and JSON Pointer $ref values in JSON and YAML. For example,
+./messages.yaml#/components/messages/Order selects the message in that file.
+#/channels/orders~1new selects the local channel named orders/new. Missing
+files report E447. Remote URIs decline.
 
 vim:tw=78:ts=8:noet:ft=help:norl:
