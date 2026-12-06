@@ -3,9 +3,11 @@
 [![Lint](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml)
 [![Tests](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml)
 
-Build files and workflows often refer to a target by name or through a variable.
-gf.nvim saves you the search. In a GitHub Actions workflow, place the cursor on
-`lint` in `needs: [lint, build]` and press `gf` to jump to the `lint` job.
+The plugin extends neovim's `gf` (go to file) with custom matchers.
+E.g. it follows JSON pointer references (`$ref: "../file.yaml#components/schemas/Type"`)
+in OpenAPI files or job references (`needs: [lint]`) in GitHub Actions workflows.
+You are free to define your custom matchers and register it for a filetype or
+even specific buffer.
 
 ## Setup
 
