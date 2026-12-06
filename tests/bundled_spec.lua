@@ -177,6 +177,26 @@ describe("Bundled navigation", function()
 		origin("unicode.json", "json", { unicode }, 1, "C3")
 		jump("unicode.json", { 1, assert(unicode:find('"mapped"', 1, true)) - 1 })
 	end)
+	it("installs source and destination grammars on one keypress", function()
+		file("models.yaml", { "items:", "  - first" })
+		origin("api.json", "json", { '{"$ref":"models.yaml#/items/0"}' }, 1, "models")
+		local add, installed = vim.treesitter.language.add, {}
+		vim.treesitter.language.add = function(lang, ...)
+			if (lang == "json" or lang == "yaml") and not vim.tbl_contains(installed, lang) then
+				return nil, "missing"
+			end
+			return add(lang, ...)
+		end
+		vim.api.nvim_create_user_command("TSInstallSync", function(opts)
+			table.insert(installed, opts.args)
+		end, { nargs = 1 })
+		n.setup({ missing_parsers = "lazy_install" })
+		local ok, err = pcall(jump, "models.yaml", { 2, 4 })
+		vim.treesitter.language.add = add
+		vim.api.nvim_del_user_command("TSInstallSync")
+		assert(ok, err)
+		assert(vim.deep_equal({ "json", "yaml" }, installed))
+	end)
 	it("declines on missing parsers and preserves the fallback count", function()
 		file("models.yaml", { "items:", "  - first" })
 		origin("api.json", "json", { '{"$ref":"models.yaml#/items/0"}' }, 1, "models")

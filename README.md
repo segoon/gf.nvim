@@ -22,26 +22,23 @@ return {
   "segoon/gf.nvim",
   keys = { "gf" },
   opts = {},
-  dependencies = {
-    {
-      "nvim-treesitter/nvim-treesitter",
-      branch = "master",
-      lazy = false,
-      build = ":TSUpdate",
-      main = "nvim-treesitter.configs",
-      opts_extend = { "ensure_installed" },
-      opts = {
-        ensure_installed = {
-          "cmake",
-          "json",
-          "make",
-          "yaml",
-        },
-      },
-    },
-  },
 }
 ```
+
+Set `opts.missing_parsers` to choose what happens when a Tree-sitter grammar is missing.
+
+| Value | Behavior |
+| --- | --- |
+| `"ignore"` (default) | Silently use the existing fallback. |
+| `"hint"` | Show an installation hint once per missing grammar per session, then use fallback. |
+| `"lazy_install"` | Install the grammar when navigation needs it and continue the same keypress. |
+| `"install"` | Install missing managed grammars during setup, which the example above triggers on the first `gf`. |
+
+Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
+`:TSInstallSync` from a configured nvim-treesitter `master` installation.
+An installation failure produces a warning and leaves normal fallback available.
+Already installed grammars work independently of the installer. Install the optional
+`yamake` grammar separately for ya.make navigation.
 
 ### Manual setup
 

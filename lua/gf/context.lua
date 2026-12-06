@@ -34,7 +34,7 @@ end
 return function()
 	local cursor = vim.api.nvim_win_get_cursor(0)
 	local filename = vim.api.nvim_buf_get_name(0)
-	local attempted, inner, range
+	local attempted, missing_host, inner, range
 	local hits = {}
 	return {
 		filename = filename ~= "" and filename or nil,
@@ -50,9 +50,19 @@ return function()
 		parse_treesitter = function(ctx, opts)
 			local names = languages(opts)
 			local syntax = require("gf.syntax")
-			if not attempted then
+			if not attempted or (missing_host and vim.tbl_contains(names, missing_host)) then
 				attempted = true
-				local parser = vim.treesitter.get_parser(ctx.bufnr, nil, { error = false })
+				local lang = vim.treesitter.language.get_lang(vim.bo[ctx.bufnr].filetype)
+				local parser
+				if lang and vim.tbl_contains(names, lang) then
+					missing_host = nil
+					parser = require("gf.parsers").get(ctx.bufnr, lang)
+				else
+					parser = vim.treesitter.get_parser(ctx.bufnr, nil, { error = false })
+					if not parser then
+						missing_host = lang
+					end
+				end
 				range = parser and syntax.range(ctx, parser)
 				inner = range and parser:language_for_range(range)
 			end
