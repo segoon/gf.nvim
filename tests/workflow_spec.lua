@@ -17,7 +17,12 @@ describe("GitHub workflows", function()
   release:
     needs: [lint, build]
     steps: [{uses: ./.github/workflows/test.yml}]
-  remote: {uses: owner/repo/test.yml@main}]]
+  remote: {uses: owner/repo/test.yml@main}
+  local_action:
+    steps:
+      - uses: ./tools/lint
+      - uses: ./tools/${{ inputs.action }}
+      - uses: owner/action@main]]
 		)
 	end)
 	for _, row in ipairs({ 5, 8 }) do
@@ -31,7 +36,27 @@ describe("GitHub workflows", function()
 		f.select(source, 6, "test.yml")
 		f.jump(dest)
 	end)
-	it("declines step, external and unrelated workflow references", function()
+	it("resolves step action metadata from the workflow repository", function()
+		assert(not vim.fs.relpath(root, vim.fn.getcwd()))
+		local yaml = f.write(root, "tools/lint/action.yaml", "name: lint")
+		f.select(source, 13, "lint")
+		f.jump(yaml)
+		local yml = f.write(root, "tools/lint/action.yml", "name: lint")
+		f.select(source, 13, "lint")
+		f.jump(yml)
+	end)
+	it("reports missing step metadata at the invoking position", function()
+		f.select(source, 13, "lint")
+		local pos = vim.api.nvim_win_get_cursor(0)
+		vim.cmd.normal("gf")
+		assert(vim.v.errmsg:find("E447") and vim.v.errmsg:find(root .. "/tools/lint/action.yml", 1, true))
+		assert(vim.api.nvim_buf_get_name(0) == source and vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
+	end)
+	it("declines step workflow calls, external references, expressions and unrelated files", function()
+		for _, row in ipairs({ 14, 15 }) do
+			f.select(source, row, "action")
+			f.declines("github_workflow")
+		end
 		for _, row in ipairs({ 9, 10 }) do
 			f.select(source, row, "test.yml")
 			f.declines("github_workflow")

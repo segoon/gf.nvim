@@ -306,7 +306,9 @@ GitHub Actions                                             *gf.nvim-workflows*
 
 In .github/workflows/*.yml or *.yaml, gf on build in needs: [lint, build]
 jumps to jobs.build. A job-level uses: ./.github/workflows/test.yml opens
-the reusable workflow relative to the repository root.
+the reusable workflow relative to the repository root. A step-level
+uses: ./tools/lint opens tools/lint/action.yml in that repository, falling
+back to action.yaml if action.yml is absent.
 
 Docker Compose                                               *gf.nvim-compose*
 

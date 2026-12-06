@@ -52,7 +52,7 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | --- | --- | --- |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
-| `github_workflow` | yaml | Follow GitHub workflow dependencies and reusable workflows |
+| `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
 | `gitlab_ci` | yaml | Follow GitLab CI job inheritance and tagged references |
 | `jsonschema_ref` | json, yaml | Follow local JSON and YAML schema references |
 | `makefile` | make | Follow CURDIR paths beside the containing Makefile |
