@@ -33,19 +33,13 @@ return {
 Automatic installation covers `cmake`, `json`, `make`, and `yaml`. It waits for
 `:TSInstallSync` from a configured nvim-treesitter `master` installation.
 An installation failure produces a warning and leaves normal fallback available.
-Already installed grammars work independently of the installer. Install the optional
-`yamake` grammar separately for ya.make navigation.
+Already installed grammars work independently of the installer.
 
 ### Manual setup
 
 1) Install `segoon/gf.nvim` plugin
-2) Call `require("gf").setup()`
-3) Install Tree-sitter parsers for the files (optional):
-  - `cmake`
-  - `make`
-  - `json`
-  - `yaml`
-  - `yamake`
+2) Add to `init.lua`: `require("gf").setup()`
+3) Run `:TSInstallSync - cmake make json yaml yamake` once (optional)
 4) Profit!
 
 ## Built-in matchers
