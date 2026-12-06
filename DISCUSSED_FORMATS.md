@@ -148,7 +148,7 @@ The remaining entries are leads for format-specific investigation. A glob, gener
 
 ## Implications for matcher design
 
-The [existing schema matcher](lua/gf/matchers/jsonschema_ref.lua) resolves a local document and locates a value inside it. The [navigation spec](openspec/specs/schema-reference-navigation/spec.md) covers same-document and cross-document JSON Pointers, array indices, escaped keys, and nested resource bases. OpenAPI operation IDs and JSON Schema anchors are separate extensions to investigate.
+The [existing schema matcher](lua/gf/matchers/jsonschema_ref.lua) resolves a local document and locates a value inside it. The [navigation spec](openspec/specs/matchers/schema-reference-navigation/spec.md) covers same-document and cross-document JSON Pointers, array indices, escaped keys, and nested resource bases. OpenAPI operation IDs and JSON Schema anchors are separate extensions to investigate.
 
 Scope lookup to the field under the cursor and the format's declaration namespace. A workflow job name belongs to one workflow. A CMake inherited preset belongs to one preset kind and a visible include graph. A Kubernetes object name may need a namespace and a manifest set outside the buffer. Preserve native fallback when required context is missing. Once a local file destination is fully resolved, a missing file is a handled error under the plugin's existing rules.
 
