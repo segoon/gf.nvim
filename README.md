@@ -4,7 +4,7 @@
 # Extend neovim's `gf`
 
 The plugin extends neovim's `gf` (go to file) with custom matchers.
-E.g. it follows JSON pointer references (`$ref: "../file.yaml#components/schemas/Type"`)
+E.g. it follows JSON pointer references (`$ref: "../file.yaml#/components/schemas/Type"`)
 in OpenAPI files or job references (`needs: [lint]`) in GitHub Actions workflows.
 You are free to define your custom matchers and register it for a filetype or
 even specific buffer.
