@@ -30,7 +30,7 @@ describe("CMake installation root", function()
 		local gf = require("gf")
 		gf.setup()
 		assert(gf.matchers().cmake)
-		vim.cmd("checkhealth gf")
+		require("tests.health_report")()
 		vim.cmd.enew()
 		vim.api.nvim_buf_set_name(0, root .. "/module.cmake")
 		vim.bo.filetype = "cmake"

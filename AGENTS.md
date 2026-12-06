@@ -50,9 +50,10 @@ Examples:
 Run from the repository root with Neovim 0.11 or newer. The suite uses local
 plenary.nvim and lazy.nvim checkouts. It looks in the Neovim data directory
 under `lazy/plenary.nvim` and `lazy/lazy.nvim`. Set `PLENARY_NVIM_PATH` or
-`LAZY_NVIM_PATH` to use another checkout. Install the cmake, make, yamake,
+`LAZY_NVIM_PATH` to use another checkout. Install the cmake, make,
 json and yaml Tree-sitter parsers on the headless Neovim runtime path. The
 syntax tests also use Lua, Markdown and Markdown's Lua injection query.
+Install the optional yamake parser to run parser-dependent ya.make cases.
 Install the bash parser to exercise injected Make recipes.
 
 Run one spec by passing its path to Plenary:

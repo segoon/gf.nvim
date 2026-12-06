@@ -59,8 +59,7 @@ describe("Runtime discovery", function()
 				and rows[3].name == "override"
 				and rows[4].name == "z"
 		)
-		vim.cmd("checkhealth gf")
-		local report = table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+		local report = require("tests.health_report")()
 		assert(select(2, report:gsub("company%.paths  filetype:", "")) == 1 and not package.loaded["company.paths"])
 		vim.cmd.enew()
 		gf.register_matcher({ name = "after", desc = "Manual", match = "custom.after", filetypes = {} })
@@ -110,7 +109,10 @@ describe("Runtime discovery", function()
 		gf.disable_matcher({ name = "company.paths", buffer = buf })
 		vim.opt.rtp:prepend(b)
 		assert(not gf.matchers({ buffer = buf })["company.paths"])
-		vim.opt.rtp:remove(".")
+		-- Plenary can add the project root more than once.
+		vim.opt.rtp = vim.tbl_filter(function(path)
+			return path ~= "." and path ~= vim.fn.getcwd()
+		end, vim.opt.rtp:get())
 		api.nvim_buf_set_name(buf, root .. "/ya.make")
 		assert(not gf.matchers({ buffer = buf }).ya_make)
 

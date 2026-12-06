@@ -1,0 +1,39 @@
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Neovim ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [v0.11.5, stable, nightly]
+    env:
+      PLENARY_NVIM_PATH: ${{ github.workspace }}/.deps/plenary.nvim
+      LAZY_NVIM_PATH: ${{ github.workspace }}/.deps/lazy.nvim
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1.6.1
+        with:
+          version: ${{ matrix.version }}
+          neovim: true
+      - run: nvim --version
+      - uses: actions/checkout@v4
+        with:
+          repository: nvim-lua/plenary.nvim
+          ref: 74b06c6c75e4eeb3108ec01852001636d85a932b
+          path: .deps/plenary.nvim
+      - uses: actions/checkout@v4
+        with:
+          repository: folke/lazy.nvim
+          ref: 306a05526ada86a7b30af95c5cc81ffba93fef97
+          path: .deps/lazy.nvim
+      - run: bash scripts/ci-parsers.sh
+      - run: make test

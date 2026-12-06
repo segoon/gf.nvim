@@ -1,5 +1,6 @@
 describe("ya.make navigation", function()
 	require("tests.editor")(before_each, after_each)
+	local with_parser = vim.treesitter.language.add("yamake") and it or pending
 	local gf, tmp, write, edit, compound, start, a, b, select, at
 	before_each(function()
 		gf = require("gf")
@@ -44,7 +45,7 @@ describe("ya.make navigation", function()
 
 		gf.setup()
 	end)
-	it("expands source paths in the current project", function()
+	with_parser("expands source paths in the current project", function()
 		select(a, 2)
 		vim.bo.filetype = ""
 		gf.gf()
@@ -60,7 +61,7 @@ describe("ya.make navigation", function()
 			at(root .. "/mod/config")
 		end
 	end)
-	it("resolves build and module context and declines unsupported syntax", function()
+	with_parser("resolves build and module context and declines unsupported syntax", function()
 		local build = tmp .. "/build"
 		write(build .. "/mod/generated.h")
 		local ctx = { build_root = build, relative_base = a }
@@ -98,10 +99,7 @@ describe("ya.make navigation", function()
 		vim.cmd.normal("gf")
 		at(a .. "/mod/config")
 	end)
-	it("handles missing destinations and preserves the native count when declining", function()
-		local function declines()
-			return vim.deep_equal(require("gf").matchers().ya_make.match(require("gf.context")()), {})
-		end
+	with_parser("handles missing destinations and preserves the native count when declining", function()
 		local later = 0
 		gf.register_matcher({
 			name = "later",
@@ -126,6 +124,12 @@ describe("ya.make navigation", function()
 		vim.cmd.normal("2gf")
 		at(a .. "/mod/plain")
 		assert(later == 1)
+	end)
+	it("preserves the native count when the yamake parser is missing", function()
+		local function declines()
+			return vim.deep_equal(require("gf").matchers().ya_make.match(require("gf.context")()), {})
+		end
+		vim.opt.path = { b .. "/mod", a .. "/mod" }
 
 		select(a, 2, 16)
 		local get_parser = vim.treesitter.get_parser
@@ -142,7 +146,7 @@ describe("ya.make navigation", function()
 		at(a .. "/mod/config")
 		vim.treesitter.get_parser = get_parser
 	end)
-	it("uses explicit scratch context and respects disabled filetypes", function()
+	with_parser("uses explicit scratch context and respects disabled filetypes", function()
 		vim.cmd.enew()
 		vim.bo.filetype = "yamake"
 		vim.b.gf = { module_dir = a .. "/mod" }

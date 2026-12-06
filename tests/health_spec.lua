@@ -55,10 +55,7 @@ describe("Health diagnostics", function()
 		})
 		gf.setup({ filetypes = { "yamake", "companybuild" } })
 		equal(snapshot().filetypes, { "yamake", "companybuild" })
-		local function report()
-			vim.cmd("checkhealth gf")
-			return table.concat(api.nvim_buf_get_lines(0, 0, -1, false), "\n")
-		end
+		local report = require("tests.health_report")
 		local output = report()
 		assert(output:find("ya_make  filetype: yamake  Lua callback", 1, true), output)
 		for _, text in ipairs({

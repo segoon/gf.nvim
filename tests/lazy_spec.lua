@@ -1,6 +1,7 @@
 describe("lazy.nvim first keypress", function()
 	for _, mode in ipairs({ "yamake", "handled", "counted", "extension" }) do
-		it("loads gf.nvim and follows the " .. mode .. " reference", function()
+		local run = (mode ~= "yamake" or vim.treesitter.language.add("yamake")) and it or pending
+		run("loads gf.nvim and follows the " .. mode .. " reference", function()
 			local result = vim.system({
 				vim.v.progpath,
 				"--headless",

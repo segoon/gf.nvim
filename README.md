@@ -1,5 +1,8 @@
 # gf.nvim
 
+[![Lint](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml)
+[![Tests](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml)
+
 Build files and workflows often refer to a target by name or through a variable.
 gf.nvim saves you the search. In a GitHub Actions workflow, place the cursor on
 `lint` in `needs: [lint, build]` and press `gf` to jump to the `lint` job.
