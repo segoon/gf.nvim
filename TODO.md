@@ -1,6 +1,2 @@
-- widespread configs
 - a.yaml references to tasklets, abc, ci, ci.includes.*, extends
 - cleanup README.md
-- parse_treesitter('lang')
-- treesitter queries
-- ya.make treesitter?
