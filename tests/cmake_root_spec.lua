@@ -1,8 +1,18 @@
 describe("CMake installation root", function()
 	require("tests.editor")(before_each, after_each)
+	local fixture
+	before_each(function()
+		local windows = vim.fn.has("win32") == 1
+		fixture = vim.fn.tempname() .. (windows and ".exe" or "")
+		local result = vim.system({ windows and "gcc" or "cc", "tests/cmake_fixture.c", "-o", fixture }):wait()
+		assert(result.code == 0, result.stderr)
+	end)
+	after_each(function()
+		vim.fn.delete(fixture)
+	end)
 	local root, log, target, success, executable, select_ref, line
 	before_each(function()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		log = root .. "/calls"
 		local bin = root .. "/bin"
 		target = root .. "/Modules/unit.cmake"
@@ -15,16 +25,11 @@ describe("CMake installation root", function()
 		---@param command string
 		function executable(directory, command)
 			vim.fn.mkdir(directory, "p")
-			local path = directory .. "/cmake"
-			vim.fn.writefile({
-				"#!/bin/sh",
-				'echo call >> "$GF_TEST_CMAKE_ROOT/calls"',
-				'[ "$1" = "-P" ] && [ -f "$2" ] || exit 1',
-				command,
-			}, path)
-			assert(vim.fn.setfperm(path, "rwx------") == 1)
+			local path = vim.fs.joinpath(directory, vim.fn.has("win32") == 1 and "cmake.exe" or "cmake")
+			assert(vim.uv.fs_copyfile(fixture, path))
+			vim.env.GF_TEST_CMAKE_MODE = command
 		end
-		success = [[echo "gf.nvim CMAKE_ROOT=$GF_TEST_CMAKE_ROOT" >&2]]
+		success = "success"
 		executable(bin, success)
 		vim.env.PATH = bin
 		local gf = require("gf")
@@ -57,7 +62,7 @@ describe("CMake installation root", function()
 		vim.opt_local.path = { root .. "/one", root .. "/two" }
 		select_ref("include(target)", "target")
 		vim.cmd.normal("2gf")
-		assert(vim.api.nvim_buf_get_name(0) == root .. "/two/target")
+		assert(require("tests.reference").at(root .. "/two/target"))
 		vim.api.nvim_set_current_buf(source)
 		vim.treesitter.get_parser = get_parser
 	end)
@@ -87,9 +92,9 @@ describe("CMake installation root", function()
 		vim.fn.mkdir(other, "p")
 		vim.env.PATH = other
 		assert(vim.tbl_isempty(select_ref(line, "unit")))
-		executable(other, "exit 1")
+		executable(other, "fail")
 		assert(vim.tbl_isempty(select_ref(line, "unit")))
-		executable(other, [[echo 'gf.nvim CMAKE_ROOT=relative' >&2]])
+		executable(other, "relative")
 		assert(vim.tbl_isempty(select_ref(line, "unit")))
 		executable(other, success)
 		assert(select_ref(line, "unit").path == target)

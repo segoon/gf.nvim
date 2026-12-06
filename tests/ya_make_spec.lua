@@ -40,7 +40,7 @@ describe("ya.make navigation", function()
 			vim.api.nvim_win_set_cursor(0, { row, col or 6 })
 		end
 		function at(path)
-			assert(vim.api.nvim_buf_get_name(0) == path, vim.api.nvim_buf_get_name(0))
+			assert(require("tests.reference").at(path), vim.api.nvim_buf_get_name(0))
 		end
 
 		gf.setup()

@@ -19,7 +19,7 @@ describe("Bundled navigation", function()
 		end
 		function jump(path, pos)
 			vim.cmd.normal("gf")
-			assert(vim.api.nvim_buf_get_name(0) == root .. "/" .. path, vim.api.nvim_buf_get_name(0))
+			assert(require("tests.reference").at(root .. "/" .. path), vim.api.nvim_buf_get_name(0))
 			if pos then
 				assert(vim.deep_equal(vim.api.nvim_win_get_cursor(0), pos), vim.inspect(vim.api.nvim_win_get_cursor(0)))
 			end
@@ -209,7 +209,7 @@ describe("Bundled navigation", function()
 		end
 		local located = n.matchers().jsonschema_ref.match(require("gf.context")())
 		assert(not require("gf.navigation").follow("jsonschema_ref", located))
-		assert(vim.api.nvim_buf_get_name(0) == root .. "/api.json")
+		assert(require("tests.reference").at(root .. "/api.json"))
 		vim.treesitter.get_parser = get_parser
 		-- A missing source parser lets the next matcher see the original count.
 		file("first/token")
@@ -231,7 +231,7 @@ describe("Bundled navigation", function()
 		end
 		vim.cmd.normal("2gf")
 		vim.treesitter.get_parser = get_parser
-		assert(observed == 2 and vim.api.nvim_buf_get_name(0) == root .. "/second/token")
+		assert(observed == 2 and require("tests.reference").at(root .. "/second/token"))
 	end)
 	it("supports explicit and extension matchers", function()
 		file("models.yaml")

@@ -9,12 +9,16 @@ permissions:
 
 jobs:
   test:
-    name: Neovim ${{ matrix.version }}
-    runs-on: ubuntu-latest
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        version: [v0.11.5, stable, nightly]
+        include:
+          - { os: ubuntu-latest, version: v0.11.5, name: Neovim v0.11.5 }
+          - { os: ubuntu-latest, version: stable, name: Neovim stable }
+          - { os: ubuntu-latest, version: nightly, name: Neovim nightly }
+          - { os: windows-latest, version: v0.11.5, name: Windows Neovim v0.11.5 }
     env:
       PLENARY_NVIM_PATH: ${{ github.workspace }}/.deps/plenary.nvim
       LAZY_NVIM_PATH: ${{ github.workspace }}/.deps/lazy.nvim
@@ -35,5 +39,5 @@ jobs:
           repository: folke/lazy.nvim
           ref: 306a05526ada86a7b30af95c5cc81ffba93fef97
           path: .deps/lazy.nvim
-      - run: bash scripts/ci-parsers.sh
-      - run: make test
+      - run: nvim -u NONE -i NONE -l scripts/ci-parsers.lua
+      - run: nvim --headless --noplugin -i NONE -u tests/minimal_init.lua -c "luafile tests/run.lua"

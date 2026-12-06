@@ -69,7 +69,7 @@ if policy then
 end
 assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
-assert(vim.api.nvim_buf_get_name(0) == expected, vim.api.nvim_buf_get_name(0))
+assert(require("tests.reference").at(expected), vim.api.nvim_buf_get_name(0))
 
 if arg[1] == "extension" then
 	vim.cmd.enew()
@@ -83,5 +83,5 @@ if arg[1] == "extension" then
 	end))
 	assert(not package.loaded["company.paths"])
 	vim.api.nvim_feedkeys("gf", "mx", false)
-	assert(vim.api.nvim_buf_get_name(0) == root .. "/two/target")
+	assert(require("tests.reference").at(root .. "/two/target"))
 end

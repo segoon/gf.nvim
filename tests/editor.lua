@@ -5,10 +5,12 @@ local function snapshot()
 	local open, notify = vim.ui.open, vim.notify
 	local get_parser, runtime_files = vim.treesitter.get_parser, vim.api.nvim_get_runtime_file
 	local path, hidden, isfname = vim.o.path, vim.o.hidden, vim.o.isfname
+	local cmake_mode = vim.env.GF_TEST_CMAKE_MODE
 	local env_path, cmake_root = vim.env.PATH, vim.env.GF_TEST_CMAKE_ROOT
 	return function()
 		vim.ui.open, vim.notify = open, notify
 		vim.treesitter.get_parser, vim.api.nvim_get_runtime_file = get_parser, runtime_files
+		vim.env.GF_TEST_CMAKE_MODE = cmake_mode
 		vim.env.PATH, vim.env.GF_TEST_CMAKE_ROOT = env_path, cmake_root
 		for _, group in ipairs({ "gf_discovery", "gf_activation" }) do
 			pcall(vim.api.nvim_del_augroup_by_name, group)

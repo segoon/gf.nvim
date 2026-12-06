@@ -4,7 +4,7 @@ describe("Runtime discovery", function()
 	it("reconciles declarations, diagnostics and mappings as runtime paths change", function()
 		local gf = require("gf")
 		local api = vim.api
-		local root = vim.fn.tempname()
+		local root = vim.fs.normalize(vim.fn.tempname())
 		local a, b = root .. "/a", root .. "/b"
 		local function write(file, code)
 			vim.fn.mkdir(vim.fs.dirname(file), "p")
@@ -44,7 +44,7 @@ describe("Runtime discovery", function()
 		assert(registry["company.paths"].desc == "Alternate")
 		assert(registry.after.match == "company.paths" and registry.override.desc == "Explicit")
 		assert(not registry.no_desc and not registry.bad_match)
-		local errors = table.concat(messages, "\n")
+		local errors = table.concat(messages, "\n"):gsub("\\", "/")
 		for _, pair in ipairs({ { "after", "broken declaration" }, { "no_desc", "desc" }, { "bad_match", "match" } }) do
 			assert(
 				errors:find(a .. "/lua/gf/matchers/" .. pair[1] .. ".lua", 1, true) and errors:find(pair[2], 1, true),
@@ -93,7 +93,7 @@ describe("Runtime discovery", function()
 		gf._health_snapshot()
 		vim.cmd.normal("gf")
 		assert(scans == stable)
-		assert(api.nvim_buf_get_name(0) == target)
+		assert(require("tests.reference").at(target))
 		api.nvim_set_current_buf(buf)
 		vim.bo.filetype = "scratch"
 		local prior = function() end

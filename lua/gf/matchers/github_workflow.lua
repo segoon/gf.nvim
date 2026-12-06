@@ -4,7 +4,8 @@ return {
 	---@param ctx gf.Context
 	---@return gf.Result
 	match = function(ctx)
-		local repo = ctx.filename and ctx.filename:match("^(.*)/%.github/workflows/[^/]+%.ya?ml$")
+		local repo = ctx.filename
+			and vim.fs.normalize(ctx.filename, { expand_env = false }):match("^(.*)/%.github/workflows/[^/]+%.ya?ml$")
 		if not repo then
 			return {}
 		end

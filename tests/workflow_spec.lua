@@ -4,7 +4,7 @@ describe("GitHub workflows", function()
 	local root, source
 	before_each(function()
 		require("gf").setup()
-		root = vim.fn.tempname()
+		root = vim.fs.normalize(vim.fn.tempname())
 		source = f.write(
 			root,
 			".github/workflows/main.yml",
