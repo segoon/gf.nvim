@@ -108,7 +108,9 @@ MATCHER CALLBACKS                                         *gf.nvim-matcher-api*
 
 ctx.bufnr, ctx.winid and ctx.count identify the invocation. ctx.line is the
 one-based line number, ctx.col the one-based byte column and ctx.line_content
-the line text without its newline. Replace old boolean/nil returns with:
+the line text without its newline. ctx.filename holds the buffer name at dispatch
+start, or nil for an unnamed buffer. Use ctx.filename and vim.fs.dirname(ctx.filename)
+to obtain its directory. Replace old boolean/nil returns with:
 
     {}                               Try the next matcher.
     { path = path }                  Open the literal filename.
@@ -130,7 +132,7 @@ x_dirs table mapping names to directories: >lua
     local matcher = require("gf.matcher")
 
     return function(ctx)
-      local token = matcher.capture_at(ctx.line_content, ctx.col, '"([^"]+)"')
+      local token = ctx:capture('"([^"]+)"')
       if not token then return {} end
 
       local dirs = vim.b[ctx.bufnr].x_dirs or {}
@@ -141,19 +143,23 @@ x_dirs table mapping names to directories: >lua
       return { path = path }
     end
 <
-capture_at selects the string capture when the cursor is anywhere in the
+ctx:capture(pattern) calls gf.matcher.capture_at with the invoking line and byte
+column. capture_at selects the string capture when the cursor is anywhere in the
 full Lua-pattern match (including delimiters). expand substitutes each name
 once and returns nil for no matches or any unknown name. Replacement strings
 are literal. The matcher supplies its own patterns and lookup function.
 
-ctx:parse_treesitter() returns { node = TSNode, text = string, lang = string }
+Pass a grammar when migrating a zero-argument call. Omitting lang raises an
+argument error. Use { lang = { "json", "yaml" } } to accept several grammars.
+List order does not affect selection. A mismatch returns nil.
+ctx:parse_treesitter({ lang = "lua" }) returns { node = TSNode, text = string, lang = string }
 or nil. The node is the smallest named node covering the captured byte in the
-innermost applicable grammar, including injected languages. Its text is exact
+innermost requested grammar, including injected languages. Its text is exact
 source text. A hit or miss is cached for this dispatch only. A matcher can
 decline if a parser is missing. For example, inside a callback: >lua
 
-    local hit = ctx:parse_treesitter()
-    if hit and hit.lang == "lua" and hit.node:type() == "string_content"
+    local hit = ctx:parse_treesitter({ lang = "lua" })
+    if hit and hit.node:type() == "string_content"
         and hit.text:match("^https?://") then
       return { url = hit.text }
     end

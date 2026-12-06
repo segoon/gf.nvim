@@ -1,14 +1,17 @@
 ---@param ctx gf.Context
 ---@return string?
 local function reference_at(ctx)
-	local ok, parser = pcall(vim.treesitter.get_parser, ctx.bufnr, "yamake")
-	if not ok or not parser then
+	local parser = vim.treesitter.get_parser(ctx.bufnr, "yamake", { error = false })
+	if not parser then
 		return
 	end
-	local row, col = ctx.line - 1, ctx.col - 1
-	local range = { row, col, row, col + 1 }
-	parser:parse(range)
-	local node = parser:named_node_for_range(range, { ignore_injections = true })
+	local syntax = require("gf.syntax")
+	local range = syntax.range(ctx, parser)
+	if not range then
+		return
+	end
+	local row, col = range[1], range[2]
+	local node = syntax.node(parser, range)
 	while node and node:type() ~= "parameters" do
 		if node:type() == "ERROR" then
 			return
@@ -33,9 +36,9 @@ local function reference_at(ctx)
 end
 
 local function resolve(reference, filename, ctx)
-	local root = ctx.source_root or vim.fs.root(filename, ".arcadia.root")
+	local root = ctx.source_root or (filename and vim.fs.root(filename, ".arcadia.root"))
 	local module = ctx.module_dir
-	if not module and vim.fs.basename(filename) == "ya.make" then
+	if not module and filename and vim.fs.basename(filename) == "ya.make" then
 		module = vim.fs.dirname(filename)
 	end
 	local moddir = root and module and vim.fs.relpath(root, module)
@@ -68,12 +71,11 @@ end
 ---Follow a ya.make reference in an eligible buffer.
 ---@param ctx gf.Context
 local function match(ctx)
-	local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
 	local reference = reference_at(ctx)
 	if not reference then
 		return {}
 	end
-	local path = resolve(reference, filename, vim.b[ctx.bufnr].gf or {})
+	local path = resolve(reference, ctx.filename, vim.b[ctx.bufnr].gf or {})
 	if not path then
 		return {}
 	end

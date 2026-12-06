@@ -2,19 +2,11 @@
 ---@param ctx gf.Context
 ---@return TSNode?
 local function context_node(ctx)
-	local syntax = ctx:parse_treesitter()
+	local syntax = ctx:parse_treesitter({ lang = "make" })
 	if not syntax then
 		return
 	end
 	local node = syntax.node
-	if syntax.lang ~= "make" then
-		local parser = vim.treesitter.get_parser(ctx.bufnr)
-		if not parser or parser:lang() ~= "make" then
-			return
-		end
-		local row, col = ctx.line - 1, ctx.col - 1
-		node = parser:named_node_for_range({ row, col, row, col + 1 }, { ignore_injections = true })
-	end
 	while node do
 		local kind = node:type()
 		if kind == "comment" or kind == "ERROR" then
@@ -103,8 +95,8 @@ return {
 	---@param ctx gf.Context
 	---@return gf.Result
 	match = function(ctx)
-		local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
-		if filename == "" then
+		local filename = ctx.filename
+		if not filename then
 			return {}
 		end
 		local node = context_node(ctx)

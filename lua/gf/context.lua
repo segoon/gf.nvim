@@ -10,49 +10,68 @@
 ---@field line integer One-based line number.
 ---@field col integer One-based byte column.
 ---@field line_content string
----@field parse_treesitter fun(self:gf.Context):gf.Syntax?
+---@field filename string? Name of the invoking buffer.
+---@field capture fun(self:gf.Context, pattern:string):string?
+---@field parse_treesitter fun(self:gf.Context, opts:{lang:string|string[]}):gf.Syntax?
 
----@param ctx gf.Context
----@return gf.Syntax?
-local function syntax(ctx)
-	if ctx.col > #ctx.line_content then
-		return nil
+---@param opts {lang:string|string[]}
+---@return string[]
+local function languages(opts)
+	local lang = type(opts) == "table" and opts.lang
+	local names = type(lang) == "string" and { lang } or lang
+	if type(names) == "table" and vim.islist(names) and #names > 0 then
+		for _, name in ipairs(names) do
+			if type(name) ~= "string" or not name:find("%S") then
+				error("lang requires nonblank grammar names")
+			end
+		end
+		return names
 	end
-	local parser = vim.treesitter.get_parser(ctx.bufnr)
-	if not parser then
-		return nil
-	end
-	local row, col = ctx.line - 1, ctx.col - 1
-	local range = { row, col, row, col + 1 }
-	parser:parse(range)
-	local lang = parser:language_for_range(range)
-	local node = lang:named_node_for_range(range)
-	if node then
-		return { node = node, text = vim.treesitter.get_node_text(node, ctx.bufnr), lang = lang:lang() }
-	end
-	return nil
+	error("lang requires a grammar name or a nonempty list of names")
 end
 
 ---@return gf.Context
 return function()
 	local cursor = vim.api.nvim_win_get_cursor(0)
-	local attempted, hit = false, nil
+	local filename = vim.api.nvim_buf_get_name(0)
+	local attempted, inner, range
+	local hits = {}
 	return {
+		filename = filename ~= "" and filename or nil,
 		bufnr = vim.api.nvim_get_current_buf(),
 		winid = vim.api.nvim_get_current_win(),
 		count = vim.v.count,
 		line = cursor[1],
 		col = cursor[2] + 1,
 		line_content = vim.api.nvim_get_current_line(),
-		parse_treesitter = function(ctx)
+		capture = function(ctx, pattern)
+			return require("gf.matcher").capture_at(ctx.line_content, ctx.col, pattern)
+		end,
+		parse_treesitter = function(ctx, opts)
+			local names = languages(opts)
+			local syntax = require("gf.syntax")
 			if not attempted then
 				attempted = true
-				local ok, result = pcall(syntax, ctx)
-				if ok then
-					hit = result
-				end
+				local parser = vim.treesitter.get_parser(ctx.bufnr, nil, { error = false })
+				range = parser and syntax.range(ctx, parser)
+				inner = range and parser:language_for_range(range)
 			end
-			return hit
+			local tree = inner
+			while tree do
+				if vim.tbl_contains(names, tree:lang()) then
+					if hits[tree] == nil then
+						local node = syntax.node(tree, range)
+						if node then
+							local text = vim.treesitter.get_node_text(node, ctx.bufnr)
+							hits[tree] = { node = node, text = text, lang = tree:lang() }
+						else
+							hits[tree] = false
+						end
+					end
+					return hits[tree] or nil
+				end
+				tree = tree:parent()
+			end
 		end,
 	}
 end

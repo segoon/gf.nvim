@@ -35,17 +35,17 @@ for _, line in ipairs({
 	assert(vim.tbl_isempty(select_ref({ line }, 1, "CURDIR")))
 end
 local function recipe()
-	local lines = { "app:", '\tcat $(CURDIR)/first "$(CURDIR)/second file" # $(CURDIR)/comment' }
-	for _, needle in ipairs({ "$(CURDIR)/second", "second file" }) do
-		assert(select_ref(lines, 2, needle).path == root .. "/module/second file")
+	local lines = { "app:", '\tcat é $(CURDIR)/first "$(CURDIR)/sécond file" # $(CURDIR)/comment' }
+	for _, needle in ipairs({ "$(CURDIR)/sécond", "écond file" }) do
+		assert(select_ref(lines, 2, needle).path == root .. "/module/sécond file")
 	end
 	assert(vim.tbl_isempty(select_ref(lines, 2, "comment")))
-	return require("gf.context")():parse_treesitter().lang
+	return require("gf.context")():parse_treesitter({ lang = { "make", "bash" } }).lang
 end
 vim.treesitter.query.set("make", "injections", "")
 fixture("plain")
 assert(recipe() == "make")
-if pcall(vim.treesitter.language.add, "bash") then
+if vim.treesitter.get_parser(0, "bash", { error = false }) then
 	vim.treesitter.query.set(
 		"make",
 		"injections",

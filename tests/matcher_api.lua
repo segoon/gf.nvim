@@ -96,6 +96,9 @@ local pattern = '"([^"]+)"'
 assert(m.capture_at(line, col, pattern) == "${GEN}/${ARCH}/two.h")
 assert(m.capture_at(line, #line, pattern) == "${GEN}/${ARCH}/two.h")
 assert(m.capture_at(line, col - 4, pattern) == nil)
+api.nvim_win_set_cursor(0, { 1, col - 5 })
+assert(require("gf.context")():capture(pattern) == nil)
+api.nvim_win_set_cursor(0, { 1, col - 1 })
 local vars = { GEN = "/a%1", ARCH = "${GEN}" }
 local function expand(token)
 	return m.expand(token, "%${([%w_]+)}", function(key)
@@ -105,7 +108,7 @@ end
 assert(expand("${GEN}/${GEN}/${ARCH}") == "/a%1//a%1/${GEN}")
 assert(expand("${SRC}/${GEN}") == nil and expand("plain") == nil)
 register(function(ctx)
-	local token = m.capture_at(ctx.line_content, ctx.col, pattern)
+	local token = ctx:capture(pattern)
 	local resolved = token and expand(token)
 	return resolved and { path = resolved } or {}
 end)

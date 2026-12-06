@@ -161,6 +161,10 @@ opener. File results can specify a line and optional byte column, also
 one-based. To migrate a callback, replace boolean or nil returns with
 these tables and let the dispatcher perform the jump.
 
+The context also includes `ctx.filename`, the buffer name at dispatch start, or
+`nil` for an unnamed buffer. Use `ctx.filename and vim.fs.dirname(ctx.filename)`
+when resolving a path beside the source file.
+
 For deferred positioning, return `{ path = path, locate = callback }`.
 Core loads or reuses the destination buffer and calls `callback(bufnr)` while
 the source window is still active. Return `{ line = line, col = col }` with
@@ -177,7 +181,7 @@ opens `/build/debug/two.h`.
 local matcher = require("gf.matcher")
 
 return function(ctx)
-  local token = matcher.capture_at(ctx.line_content, ctx.col, '"([^"]+)"')
+  local token = ctx:capture('"([^"]+)"')
   if not token then return {} end
 
   local dirs = vim.b[ctx.bufnr].x_dirs or {}
@@ -192,14 +196,17 @@ end
 A syntax-aware callback can open a URL inside a Lua string:
 
 ```lua
-local hit = ctx:parse_treesitter()
-if hit and hit.lang == "lua" and hit.node:type() == "string_content"
+local hit = ctx:parse_treesitter({ lang = "lua" })
+if hit and hit.node:type() == "string_content"
     and hit.text:match("^https?://") then
   return { url = hit.text }
 end
 return {}
 ```
 
-`parse_treesitter()` resolves the native node, its source text and grammar
-on first use. Calls in one dispatch share the result, including a missing
-parser or node (`nil`). Text-only matchers incur no parser lookup.
+To migrate a zero-argument call, pass the grammar your matcher handles.
+For several grammars, use `ctx:parse_treesitter({ lang = { "json", "yaml" } })`.
+The innermost matching grammar wins regardless of list order. A host grammar
+can match inside an injection. The method returns nil for a missing parser,
+grammar or node. Omitting `lang` raises an argument error. Results are shared
+within a dispatch, and text-only matchers incur no parser lookup.

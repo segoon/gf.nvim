@@ -43,8 +43,8 @@ end
 ---@return string? variable
 ---@return string? suffix
 local function reference(ctx)
-	local syntax = ctx:parse_treesitter()
-	if not syntax or syntax.lang ~= "cmake" then
+	local syntax = ctx:parse_treesitter({ lang = "cmake" })
+	if not syntax then
 		return
 	end
 	local node = syntax.node
@@ -81,10 +81,7 @@ return {
 		if var == "CMAKE_ROOT" then
 			dir = installation_root()
 		elseif file_relative[var] then
-			local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
-			if filename ~= "" then
-				dir = vim.fs.dirname(filename)
-			end
+			dir = ctx.filename and vim.fs.dirname(ctx.filename)
 		end
 		if dir then
 			return { path = vim.fs.joinpath(dir, suffix) }

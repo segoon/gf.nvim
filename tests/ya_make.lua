@@ -41,6 +41,10 @@ local function at(path)
 end
 
 gf.setup()
+select(a, 2)
+vim.bo.filetype = ""
+gf.gf()
+at(a .. "/mod/config")
 for _, root in ipairs({ a, b }) do
 	for col = start - 1, start + #compound - 2 do
 		select(root, 1, col)
@@ -128,6 +132,14 @@ write(b .. "/mod/config")
 vim.cmd.normal("2gf")
 at(a .. "/mod/config")
 vim.treesitter.get_parser = get_parser
+
+vim.cmd.enew()
+vim.bo.filetype = "yamake"
+vim.b.gf = { module_dir = a .. "/mod" }
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { "FILES(${CURDIR}/config)" })
+vim.api.nvim_win_set_cursor(0, { 1, 8 })
+assert(gf.matchers().ya_make.match(require("gf.context")()).path == a .. "/mod/config")
+vim.cmd.enew({ bang = true })
 
 gf.setup({ filetypes = {} })
 select(a, 2)

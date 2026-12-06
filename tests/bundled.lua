@@ -115,6 +115,10 @@ for _, line in ipairs({ '{"other":"models.yaml"}', '{"$ref":"https://example.org
 	origin("api.json", "json", { line }, 1, "models")
 	declined("jsonschema_ref")
 end
+for _, ref in ipairs({ "bad%zz.yaml", "bad%00.yaml", "bad%2fpath.yaml" }) do
+	origin("api.json", "json", { '{"$ref":"' .. ref .. '"}' }, 1, "bad")
+	declined("jsonschema_ref")
+end
 -- Exercise real cursor nodes whenever the corresponding grammar is installed.
 for _, fixture in ipairs({
 	{ "json", '{"nested":{"other":"models.yaml","$ref":"models.yaml#/items/0"}}' },
@@ -123,7 +127,7 @@ for _, fixture in ipairs({
 	local ft, line = unpack(fixture)
 	origin("syntax." .. ft, ft, { line }, 1, "models")
 	local ctx = require("gf.context")()
-	if ctx:parse_treesitter() then
+	if ctx:parse_treesitter({ lang = ft }) then
 		declined("jsonschema_ref")
 		origin("syntax." .. ft, ft, { line }, 1, "items")
 		jump("models.yaml", { 2, 4 })

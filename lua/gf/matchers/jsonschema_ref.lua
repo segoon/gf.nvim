@@ -42,10 +42,7 @@ local function destination(uri)
 	then
 		return
 	end
-	local ok, path = pcall(vim.uri_to_fname, file)
-	if not ok then
-		return
-	end
+	local path = vim.uri_to_fname(file)
 	local fragment = vim.uri_decode(hash)
 	if fragment ~= "" and fragment:sub(1, 1) ~= "/" then
 		return
@@ -59,9 +56,9 @@ return {
 	---@param ctx gf.Context
 	---@return gf.Result
 	match = function(ctx)
-		local syntax = ctx:parse_treesitter()
-		local filename = vim.api.nvim_buf_get_name(ctx.bufnr)
-		if filename == "" or not syntax or (syntax.lang ~= "json" and syntax.lang ~= "yaml") then
+		local syntax = ctx:parse_treesitter({ lang = { "json", "yaml" } })
+		local filename = ctx.filename
+		if not filename or not syntax then
 			return {}
 		end
 		local tree = require("gf.matchers.jsonschema_ref.tree")
@@ -90,8 +87,8 @@ return {
 					return tree.position(resource, fragment, buf)
 				end
 				local lang = buf == ctx.bufnr and syntax.lang or (path:lower():match("%.json$") and "json" or "yaml")
-				local ok, parser = pcall(vim.treesitter.get_parser, buf, lang)
-				if not ok or not parser then
+				local parser = vim.treesitter.get_parser(buf, lang, { error = false })
+				if not parser then
 					return {}
 				end
 				local parsed = parser:parse()[1]
