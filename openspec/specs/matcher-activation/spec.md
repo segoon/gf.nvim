@@ -259,3 +259,17 @@ Adding, removing or reordering visible runtime paths SHALL automatically update 
 
 - **WHEN** a runtime directory providing the winning declaration is removed
 - **THEN** the next visible valid declaration takes its place, or the name disappears if no source remains, and affected buffers follow the existing mapping ownership rules.
+
+### Requirement: Retrace a same-file jump
+
+When a matcher moves the cursor to a different position in the current file, gf SHALL record the invoking position in the current window's jumplist.
+
+#### Scenario: Return to the reference
+
+- **WHEN** a positioned destination or a successful locator moves the cursor to a definition in the same file
+- **THEN** pressing Ctrl-O once returns to the original line and byte column
+
+#### Scenario: No movement
+
+- **WHEN** the destination equals the current position or navigation ends with a missing-target error
+- **THEN** the cursor and jumplist retain their prior state

@@ -6,7 +6,7 @@ local fixture = [=[arcanum:
         roles: developer
       - name: old
     rules:
-      - reviewers: {name: developers }
+      - reviewers: {name: developers}
         subpaths: developers
       - reviewers: [{name: unknown}, {name: 'new team'}]]=]
 
