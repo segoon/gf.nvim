@@ -69,16 +69,7 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 
 <!-- END BUILT-IN MATCHERS -->
 
-In an `a.yaml` Arcanum review rule, `gf` on `developers` in
-`reviewers: {name: developers}` jumps to the matching `name` value under
-`arcanum.review.groups`. The same jump works for a reviewer in a list.
-
-In Arcadia CI, `task: common/build` opens `ci/registry/common/build.yaml`.
-An `extends` fragment starts at `ci.definitions` in `a.yaml` or at the
-template root in `*.a.yaml`. Flow and job references jump within their CI
-scope. In a release, a PCI DSS service ID jumps to its declaration in the
-local or named configuration. Its `packages` entries open manifests relative
-to the Arcadia source root. See `:help gf.nvim-ayaml` for version, diff-action and stage jumps.
+<!-- no extra description for any matchers -->
 
 ## Developing a matcher
 
