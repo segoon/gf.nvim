@@ -117,7 +117,7 @@ any:
       jobs:
         build: {}
         check: {needs: build}
-        test: {needs: [build], stage: stable}]]
+        test: {needs: [build], stage: stable }]]
 		)
 		for _, case in ipairs({
 			{ 2, "main", 14, 4 },
