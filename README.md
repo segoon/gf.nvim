@@ -55,6 +55,7 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
 | `ayaml_pci_dss` | yaml | Follow Arcadia PCI DSS services, configurations and package manifests |
 | `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
+| `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
 | `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
@@ -67,6 +68,10 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | `ya_make` | yamake | Follow ya.make directory variables |
 
 <!-- END BUILT-IN MATCHERS -->
+
+In an `a.yaml` Arcanum review rule, `gf` on `developers` in
+`reviewers: {name: developers}` jumps to the matching `name` value under
+`arcanum.review.groups`. The same jump works for a reviewer in a list.
 
 In Arcadia CI, `task: common/build` opens `ci/registry/common/build.yaml`.
 An `extends` fragment starts at `ci.definitions` in `a.yaml` or at the
