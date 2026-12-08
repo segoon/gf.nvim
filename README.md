@@ -52,6 +52,9 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 
 | Matcher | Filetypes | Description |
 | --- | --- | --- |
+| `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
+| `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
+| `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
 | `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
@@ -63,6 +66,11 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | `ya_make` | yamake | Follow ya.make directory variables |
 
 <!-- END BUILT-IN MATCHERS -->
+
+In Arcadia CI, `task: common/build` opens `ci/registry/common/build.yaml`.
+An `extends` fragment starts at `ci.definitions` in `a.yaml` or at the
+template root in `*.a.yaml`. Flow and job references jump within their CI
+scope. See `:help gf.nvim-ayaml` for version, diff-action and stage jumps.
 
 ## Developing a matcher
 

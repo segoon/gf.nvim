@@ -7,6 +7,7 @@ original count. For example, 2gf selects the second match in 'path'.
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
     |gf.nvim-compose|     Follow Compose service dependencies and inheritance
+    |gf.nvim-ayaml|       Navigate Arcadia CI declarations
     |gf.nvim-taskfile|    Navigate Taskfile calls and includes
     |gf.nvim-gitlab|      Follow GitLab job reuse
     |gf.nvim-openapi|     Resolve a Link Object operation ID
@@ -321,6 +322,23 @@ depends_on keys work too. With extends: {file: common.yml, service: web},
 gf opens the file or selects services.web there. Relative filenames use the
 base Compose file's directory. An isolated compose.override or docker-compose
 override file cannot supply that base.
+
+Arcadia CI                                                     *gf.nvim-ayaml*
+
+In a.yaml and *.a.yaml templates, gf opens task: common/build at
+ci/registry/common/build.yaml under the Arcadia source root. On a version,
+gf jumps to its explicit versions key. A runtime-only label falls through.
+The source root comes from vim.b.gf.source_root or the nearest .arcadia.root marker.
+
+An include value opens its root-relative template. In extends, docs#/jobs/run
+selects jobs.run in the template bound to docs. An unqualified #/jobs/run
+starts at ci.definitions in a.yaml and at the document root in a template.
+In a list, the cursor selects one fragment.
+
+Action and release flow choices jump to ci.flows. A needs entry selects a
+job in the enclosing flow. Diff-action source-job IDs follow the source
+action and its flow. A stage ID jumps when exactly one matching declaration
+belongs to a release using the flow.
 
 Taskfiles                                                   *gf.nvim-taskfile*
 

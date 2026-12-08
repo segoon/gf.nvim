@@ -29,7 +29,10 @@ describe("Health diagnostics", function()
 			end, matchers),
 			"jsonschema_ref"
 		))
-		equal(matchers[1].name, "cmake")
+		local bundled = vim.tbl_map(function(m)
+			return m.name
+		end, vim.list_slice(matchers, 1, #matchers - 2))
+		equal(bundled, vim.fn.sort(vim.deepcopy(bundled)))
 		equal(matchers[#matchers - 1], { name = "deferred", filetypes = {}, module = "test.deferred", loaded = false })
 		equal(matchers[#matchers], { name = "company.paths", filetypes = { "companybuild", "other" } })
 		matchers[#matchers].filetypes[1] = "changed"
