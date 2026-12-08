@@ -346,6 +346,11 @@ ci.pci-dss.services.api. Inside pci-dss.services, an entry such as
 to its api declaration on the ID. A service's packages values open package
 manifests. Config and manifest paths resolve from the Arcadia source root.
 
+In an a.yaml Arcanum review rule, gf on developers in
+reviewers: {name: developers} jumps to the matching name value under
+arcanum.review.groups. In a reviewer list, place the cursor on the desired
+name. Missing or duplicate group names fall through to the next matcher.
+
 Taskfiles                                                   *gf.nvim-taskfile*
 
 In a Taskfile, gf follows literal deps entries and task calls. For example,
