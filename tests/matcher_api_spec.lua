@@ -20,6 +20,22 @@ describe("Matcher callbacks", function()
 		source = api.nvim_get_current_buf()
 		url = "https://example.test/a?b=c#d"
 	end)
+	it("hands a literal directory path to the editor", function()
+		local dir = vim.fn.tempname() .. " source tree"
+		vim.fn.mkdir(dir)
+		local opened
+		api.nvim_create_autocmd("BufEnter", {
+			once = true,
+			callback = function(event)
+				opened = vim.api.nvim_buf_get_name(event.buf)
+			end,
+		})
+		register(function()
+			return { path = dir }
+		end)
+		vim.cmd.normal("gf")
+		assert(opened and vim.fs.normalize(dir) == vim.fs.normalize(opened))
+	end)
 	it("retraces positioned same-file jumps with Ctrl-O", function()
 		api.nvim_buf_set_name(0, path)
 		api.nvim_buf_set_lines(0, 1, -1, false, { "definition" })

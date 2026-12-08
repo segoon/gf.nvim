@@ -79,7 +79,9 @@ function M.follow(name, result)
 	local absolute = vim.fn.fnamemodify(result.path, ":p")
 	local buf = M.find_buffer(absolute)
 	if not (buf and vim.api.nvim_buf_is_loaded(buf)) and vim.fn.filereadable(absolute) == 0 then
-		return M.missing(result.path)
+		if position or locate or vim.fn.isdirectory(absolute) == 0 then
+			return M.missing(result.path)
+		end
 	end
 	if locate then
 		buf = buf or vim.fn.bufadd(absolute)
