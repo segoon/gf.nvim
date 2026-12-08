@@ -340,6 +340,12 @@ job in the enclosing flow. Diff-action source-job IDs follow the source
 action and its flow. A stage ID jumps when exactly one matching declaration
 belongs to a release using the flow.
 
+In an a.yaml release, gf on api in pci-dss: [api] jumps to the key
+ci.pci-dss.services.api. Inside pci-dss.services, an entry such as
+{config: team/a.yaml, ids: [api]} opens the named file on config and jumps
+to its api declaration on the ID. A service's packages values open package
+manifests. Config and manifest paths resolve from the Arcadia source root.
+
 Taskfiles                                                   *gf.nvim-taskfile*
 
 In a Taskfile, gf follows literal deps entries and task calls. For example,
