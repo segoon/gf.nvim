@@ -64,6 +64,7 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | `jsonschema_ref` | json, yaml | Follow local JSON and YAML schema references |
 | `makefile` | make | Follow CURDIR paths beside the containing Makefile |
 | `openapi_link` | json, yaml | Follow OpenAPI links to local operation IDs |
+| `registry_sources` | yaml | Follow Arcadia CI project registry sources to the source tree |
 | `taskfile` | yaml | Follow Taskfile tasks and local includes |
 | `ya_make` | yamake | Follow ya.make directory variables |
 

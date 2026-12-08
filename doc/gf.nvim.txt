@@ -139,7 +139,7 @@ start, or nil for an unnamed buffer. Use ctx.filename and vim.fs.dirname(ctx.fil
 to obtain its directory. Replace old boolean/nil returns with:
 
     {}                               Try the next matcher.
-    { path = path }                  Open the literal filename.
+    { path = path }                  Open the literal file or directory with :edit.
     { path = path, line = 8, col = 2 } Open at a one-based byte position.
     { url = url }                    Pass the complete URL to vim.ui.open().
 
@@ -329,6 +329,9 @@ In a.yaml and *.a.yaml templates, gf opens task: common/build at
 ci/registry/common/build.yaml under the Arcadia source root. On a version,
 gf jumps to its explicit versions key. A runtime-only label falls through.
 The source root comes from vim.b.gf.source_root or the nearest .arcadia.root marker.
+In YAML entries under ci/registry/projects/, gf on sources: tools/build or
+sources: /tools/build opens tools/build from that root. A directory opens
+with Neovim's configured directory handler.
 
 An include value opens its root-relative template. In extends, docs#/jobs/run
 selects jobs.run in the template bound to docs. An unqualified #/jobs/run
