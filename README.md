@@ -52,6 +52,11 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 
 | Matcher | Filetypes | Description |
 | --- | --- | --- |
+| `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
+| `ayaml_pci_dss` | yaml | Follow Arcadia PCI DSS services, configurations and package manifests |
+| `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
+| `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
+| `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
 | `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
@@ -63,6 +68,8 @@ If no matcher handles a reference, the plugin fallbacks to native `gf`.
 | `ya_make` | yamake | Follow ya.make directory variables |
 
 <!-- END BUILT-IN MATCHERS -->
+
+<!-- no extra description for any matchers -->
 
 ## Developing a matcher
 
