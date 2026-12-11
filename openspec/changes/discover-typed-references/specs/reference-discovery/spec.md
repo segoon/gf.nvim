@@ -18,6 +18,11 @@ Bundled providers SHALL expose discover(range) returning candidates with kind (f
 - **WHEN** a quoted reviewer name follows multibyte text
 - **THEN** the tag spans the name's source bytes, excluding surrounding quotes, and the closing quote is outside its hit area.
 
+#### Scenario: Empty schema reference
+
+- **WHEN** a JSON or YAML schema reference has an empty quoted value
+- **THEN** discovery returns no candidate, neither quote receives a decoration, and pressing gf on either quote uses ordinary fallback.
+
 #### Scenario: Owned references
 
 - **WHEN** an ordinary identifier happens to have a tags-file entry and no bundled provider recognizes its context
