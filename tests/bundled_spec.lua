@@ -36,6 +36,15 @@ describe("Bundled navigation", function()
 			assert(vim.deep_equal(n.matchers()[name].match(require("gf.context")()), {}))
 		end
 	end)
+	it("declines an empty quoted schema reference on either delimiter", function()
+		for _, quote in ipairs({ '"', "'" }) do
+			origin("schema.yaml", "yaml", { "$ref: " .. quote .. quote }, 1, quote)
+			for col = 6, 7 do
+				vim.api.nvim_win_set_cursor(0, { 1, col })
+				declined("jsonschema_ref")
+			end
+		end
+	end)
 	it("resolves CMake directory variables from the current file", function()
 		file("cm/helper file")
 		origin(

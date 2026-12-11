@@ -2,6 +2,9 @@ describe("lazy.nvim first keypress", function()
 	for _, mode in ipairs({
 		"yamake",
 		"handled",
+		"tag",
+		"link",
+		"filetype",
 		"counted",
 		"extension",
 		"install",

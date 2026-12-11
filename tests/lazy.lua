@@ -62,9 +62,44 @@ vim.fn.writefile(
 	extension .. "/lua/gf/matchers/company.paths.lua"
 )
 vim.fn.writefile({ "return function(ctx) return {path=ctx.line_content} end" }, extension .. "/lua/company/paths.lua")
+local plugin =
+	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf", "<C-]>", "gx" }, opts = { missing_parsers = policy } }
+local opened
+if mode == "link" then
+	vim.ui.open = function(url)
+		opened = url
+		return {}
+	end
+	plugin.config = function(_, opts)
+		require("gf").register_matcher({
+			name = "fixture_link",
+			desc = "Follow fixture link",
+			filetypes = { "cmake" },
+			discover = function(q)
+				return { { kind = "link", range = require("gf.range").new(q.buf, 0, 0, 0, 6) } }
+			end,
+			resolve = function()
+				return { url = "https://example.test/" }
+			end,
+		})
+		require("gf").setup(opts)
+	end
+	vim.api.nvim_win_set_cursor(0, { 1, 0 })
+elseif mode == "tag" then
+	source = root .. "/Taskfile.yaml"
+	vim.fn.writefile({ "tasks:", "  build: {}", "  run: {deps: [build]}" }, source)
+	vim.cmd.edit(vim.fn.fnameescape(source))
+	vim.bo.filetype = "yaml"
+	vim.api.nvim_win_set_cursor(0, { 3, 15 })
+elseif mode == "filetype" then
+	plugin.keys = nil
+	plugin.ft = { "cmake" }
+	plugin.opts.highlight = { underdotted = true }
+	vim.bo.filetype = ""
+end
 require("lazy").setup({
 	{ dir = extension, lazy = true, name = "company" },
-	{ dir = vim.fn.getcwd(), name = "gf.nvim", keys = { "gf" }, opts = { missing_parsers = policy } },
+	plugin,
 }, {
 	root = root .. "/plugins",
 	lockfile = root .. "/lock.json",
@@ -75,7 +110,23 @@ require("lazy").setup({
 	readme = { enabled = false },
 })
 assert(not package.loaded.gf and #installs == 0)
-vim.api.nvim_feedkeys(counted and "2gf" or "gf", "mx", false)
+if mode == "filetype" then
+	vim.bo.filetype = "cmake"
+	local ns = vim.api.nvim_create_namespace("gf.references")
+	assert(vim.wait(1000, function()
+		return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {}) > 0
+	end))
+	return
+end
+local keys = ({ tag = "<C-]>", link = "gx" })[mode] or (counted and "2gf" or "gf")
+vim.api.nvim_feedkeys(vim.keycode(keys), "mx", false)
+if mode == "tag" then
+	assert(vim.deep_equal({ 2, 2 }, vim.api.nvim_win_get_cursor(0)))
+	return
+elseif mode == "link" then
+	assert(opened == "https://example.test/")
+	return
+end
 assert(package.loaded.gf)
 if policy then
 	local expected_installs = policy == "install" and { "cmake", "json", "make", "yaml" } or { "cmake" }

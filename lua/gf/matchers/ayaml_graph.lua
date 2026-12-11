@@ -81,9 +81,27 @@ end
 return {
 	desc = "Follow Arcadia CI flow, job and release stage declarations",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		if s.key then
+			return
+		end
+		local p = s.path
+		if
+			flow_choice(p)
+			or a.is(p, "ci/flows/*/jobs/*/needs")
+			or a.is(p, "ci/flows/*/jobs/*/needs/#")
+			or a.is(p, "ci/flows/*/jobs/*/stage")
+			or a.is(p, "ci/diff-actions/*/source-job/action-id")
+			or a.is(p, "ci/diff-actions/*/source-job/job-id")
+		then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == "a.yaml" or filename:match("%.a%.yaml$") ~= nil
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local s = a.selection(ctx)
 		if not s then
 			return {}

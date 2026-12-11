@@ -16,9 +16,17 @@ local settings = {
 return {
 	desc = "Follow GitLab CI job inheritance and tagged references",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		local p = s.path
+		if not s.key and not settings[p[1]] and (p[2] == "extends" or s.tag == "!reference") then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == ".gitlab-ci.yml"
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename or vim.fs.basename(ctx.filename) ~= ".gitlab-ci.yml" then
 			return {}
 		end

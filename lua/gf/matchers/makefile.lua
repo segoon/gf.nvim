@@ -35,7 +35,9 @@ end
 ---Limit selection to the syntax range on the invoking line.
 ---@param ctx gf.Context
 ---@param node TSNode
----@return string?
+---@return string? suffix
+---@return integer? first
+---@return integer? last
 local function suffix_at(ctx, node)
 	local row, col, endrow, endcol = node:range()
 	local line = ctx.line_content
@@ -83,7 +85,7 @@ local function suffix_at(ctx, node)
 				if ctx.col < start or ctx.col > stop then
 					return
 				end
-				return line:sub(start, stop):match([[^%$%(CURDIR%)/([^$*?"'\]+)$]])
+				return line:sub(start, stop):match([[^%$%(CURDIR%)/([^$*?"'\]+)$]]), start, stop
 			end
 		end
 	end
@@ -92,9 +94,36 @@ end
 return {
 	desc = "Follow CURDIR paths beside the containing Makefile",
 	filetypes = { "make" },
+	---@param query gf.Range
+	---@return gf.Reference[]
+	discover = function(query)
+		local refs = {}
+		local ranges = require("gf.range")
+		local last = query.end_row + (query.end_col > 0 and 1 or 0)
+		local lines = vim.api.nvim_buf_get_lines(query.buf, query.start_row, last, false)
+		for index, line in ipairs(lines) do
+			local row = query.start_row + index - 1
+			for col in line:gmatch("()%$%(CURDIR%)/") do
+				local ctx = require("gf.context")(query.buf, row, col - 1, line)
+				local node = context_node(ctx)
+				if node then
+					local suffix, start, stop = suffix_at(ctx, node)
+					if suffix then
+						require("gf.candidates").add(
+							refs,
+							query,
+							"file",
+							ranges.new(query.buf, row, start - 1, row, stop)
+						)
+					end
+				end
+			end
+		end
+		return refs
+	end,
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local filename = ctx.filename
 		if not filename then
 			return {}

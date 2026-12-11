@@ -28,7 +28,7 @@ describe("GitHub workflows", function()
 	for _, row in ipairs({ 5, 8 }) do
 		it("follows the selected dependency on line " .. row, function()
 			f.select(source, row, "build")
-			f.jump(source, 2, 2)
+			f.jump(source, 2, 2, "<C-]>")
 		end)
 	end
 	it("resolves reusable workflows from the repository root", function()

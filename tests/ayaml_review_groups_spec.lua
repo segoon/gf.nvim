@@ -21,10 +21,10 @@ describe("Arcanum review group navigation", function()
 
 	it("jumps to the selected group's name in the current buffer", function()
 		f.select(source, 8, "developers")
-		f.jump(source, 4, 14)
+		f.jump(source, 4, 14, "<C-]>")
 		f.select(source, 10, "new team")
 		vim.api.nvim_buf_set_lines(0, 5, 6, false, { '      - name: "new team"' })
-		f.jump(source, 6, 14)
+		f.jump(source, 6, 14, "<C-]>")
 	end)
 
 	it("declines missing names, filters, roles and unrelated filenames", function()

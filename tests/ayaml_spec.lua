@@ -28,7 +28,7 @@ describe("Arcadia CI navigation", function()
 		f.select(source, 6, "common")
 		f.jump(target)
 		f.select(source, 7, "testing")
-		f.jump(target, 2, 2)
+		f.jump(target, 2, 2, "<C-]>")
 		for _, case in ipairs({ { 8, "common" }, { 9, "dummy" } }) do
 			f.select(source, case[1], case[2])
 			f.declines("ayaml_registry")
@@ -70,9 +70,9 @@ describe("Arcadia CI navigation", function()
 		f.jump(target)
 		vim.api.nvim_buf_set_lines(0, 1, 2, false, { "  edited: {}" })
 		f.select(source, 11, "local-job")
-		f.jump(source, 5, 6)
+		f.jump(source, 5, 6, "<C-]>")
 		f.select(source, 12, "edited")
-		f.jump(target, 2, 2)
+		f.jump(target, 2, 2, "<C-]>")
 		f.select(source, 13, "unknown")
 		f.declines("ayaml_template")
 	end)
@@ -93,7 +93,7 @@ any:
 		vim.b.gf = { source_root = root .. "/checkout" }
 		f.jump(target)
 		f.select(source, 3, "variants")
-		f.jump(source, 6, 6)
+		f.jump(source, 6, 6, "<C-]>")
 	end)
 
 	it("resolves graph references within the selected flow and release", function()
@@ -131,7 +131,7 @@ any:
 			{ 18, "stable", 8, 20 },
 		}) do
 			f.select(source, case[1], case[2])
-			f.jump(source, case[3], case[4])
+			f.jump(source, case[3], case[4], "<C-]>")
 		end
 		vim.api.nvim_buf_set_lines(0, 3, 3, false, { "    extra: {flow: main, stages: [{id: stable}]}" })
 		vim.api.nvim_win_set_cursor(0, { 19, assert(vim.fn.getline(19):find("stable", 1, true)) - 1 })

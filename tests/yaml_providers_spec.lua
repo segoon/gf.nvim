@@ -12,7 +12,7 @@ describe("YAML provider coexistence", function()
 metadata: {$ref: '#/jobs/build'}]]
 		)
 		f.select(path, 3, "build")
-		f.jump(path, 2, 2)
+		f.jump(path, 2, 2, "<C-]>")
 		f.select(path, 4, "#/jobs")
 		f.jump(path, 2, 9)
 	end)

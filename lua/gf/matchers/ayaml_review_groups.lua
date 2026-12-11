@@ -4,9 +4,17 @@ local t = require("gf.formats.json_yaml")
 return {
 	desc = "Follow Arcanum reviewers to local group declarations",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		local field = "arcanum/review/rules/#/reviewers"
+		if not s.key and (a.is(s.path, field .. "/name") or a.is(s.path, field .. "/#/name")) then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == "a.yaml"
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename or vim.fs.basename(ctx.filename) ~= "a.yaml" then
 			return {}
 		end

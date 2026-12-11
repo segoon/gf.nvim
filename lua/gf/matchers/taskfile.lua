@@ -24,9 +24,32 @@ end
 return {
 	desc = "Follow Taskfile tasks and local includes",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s, filename, buf)
+		local p = s.path
+		if s.key or (p[1] ~= "includes" and p[1] ~= "tasks") then
+			return
+		end
+		local name = vim.fs.basename(filename):lower()
+		if
+			not name:match("^taskfile%.ya?ml$")
+			and not name:match("^taskfile%.dist%.ya?ml$")
+			and not (t.lookup(s.root, "version", buf) and t.lookup(s.root, "tasks", buf))
+		then
+			return
+		end
+		if p[1] == "includes" and (#p == 2 or (#p == 3 and p[3] == "taskfile")) then
+			return "file"
+		end
+		if
+			p[1] == "tasks"
+			and ((p[3] == "deps" and #p == 4) or ((p[3] == "cmds" or p[3] == "deps") and #p == 5 and p[5] == "task"))
+		then
+			return "tag"
+		end
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename then
 			return {}
 		end

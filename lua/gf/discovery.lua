@@ -5,7 +5,11 @@ local M = {}
 ---@return gf.Matcher
 local function read(path)
 	local spec = dofile(path)
-	validate.options("discovery", spec, { desc = true, filetypes = true, basenames = true, match = true })
+	validate.options(
+		"discovery",
+		spec,
+		{ desc = true, filetypes = true, basenames = true, match = true, discover = true, resolve = true }
+	)
 	return validate.provider("discovery", spec)
 end
 

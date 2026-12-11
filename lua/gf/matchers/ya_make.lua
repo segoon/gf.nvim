@@ -86,5 +86,20 @@ return {
 	desc = "Follow ya.make directory variables",
 	filetypes = { "yamake" },
 	basenames = { ["ya.make"] = "yamake" },
-	match = match,
+	discover = function(query)
+		local c = require("gf.candidates")
+		local refs = {}
+		c.nodes(
+			query,
+			{ yamake = "[(unquoted_argument) (single_quoted_element) (double_quoted_element)] @arg" },
+			function(node)
+				if vim.treesitter.get_node_text(node, query.buf):match("^%${[%u_]+}") then
+					c.add(refs, query, "file", c.span(node, query.buf, false))
+				end
+			end,
+			"yamake"
+		)
+		return refs
+	end,
+	resolve = match,
 }

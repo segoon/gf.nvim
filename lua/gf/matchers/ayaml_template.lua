@@ -4,9 +4,24 @@ local t = require("gf.formats.json_yaml")
 return {
 	desc = "Follow Arcadia CI includes and extends fragments",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		if s.key then
+			return
+		end
+		if a.is(s.path, "ci/includes/*") and s.value:match("%.a%.yaml$") then
+			return "file"
+		end
+		local p = s.path
+		local field = type(p[#p]) == "number" and p[#p - 1] or p[#p]
+		if field == "extends" and s.value:match("^[^#]*#/.+") then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == "a.yaml" or filename:match("%.a%.yaml$") ~= nil
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local s = a.selection(ctx)
 		if not s then
 			return {}

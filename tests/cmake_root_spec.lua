@@ -66,6 +66,12 @@ describe("CMake installation root", function()
 		vim.api.nvim_set_current_buf(source)
 		vim.treesitter.get_parser = get_parser
 	end)
+	it("discovers root references without invoking cmake", function()
+		vim.api.nvim_buf_set_lines(0, 0, -1, false, { line })
+		local refs =
+			require("gf").matchers().cmake.discover(require("gf.range").new(vim.api.nvim_get_current_buf(), 0, 0, 1, 0))
+		assert(#refs == 2 and vim.fn.filereadable(log) == 0)
+	end)
 	it("queries only selected root references and caches successful probes", function()
 		for _, text in ipairs({
 			"include([=[${CMAKE_ROOT}/unit]=])",

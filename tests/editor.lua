@@ -12,7 +12,7 @@ local function snapshot()
 		vim.treesitter.get_parser, vim.api.nvim_get_runtime_file = get_parser, runtime_files
 		vim.env.GF_TEST_CMAKE_MODE = cmake_mode
 		vim.env.PATH, vim.env.GF_TEST_CMAKE_ROOT = env_path, cmake_root
-		for _, group in ipairs({ "gf_discovery", "gf_activation" }) do
+		for _, group in ipairs({ "gf_discovery", "gf_activation", "gf_decorations" }) do
 			pcall(vim.api.nvim_del_augroup_by_name, group)
 		end
 		vim.o.runtimepath = rtp

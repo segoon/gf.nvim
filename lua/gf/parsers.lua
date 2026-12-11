@@ -3,6 +3,7 @@ local M = {}
 ---@alias gf.MissingParsers "ignore"|"hint"|"lazy_install"|"install"
 ---@type gf.MissingParsers
 local policy = "ignore"
+local background = false
 local managed = { "cmake", "json", "make", "yaml" }
 local hinted, failed = {}, {}
 
@@ -53,10 +54,14 @@ function M.ensure(lang, during_setup)
 end
 
 ---@param value gf.MissingParsers?
-function M.setup(value)
+function M.validate(value)
 	if value ~= nil and not vim.tbl_contains({ "ignore", "hint", "lazy_install", "install" }, value) then
 		require("gf.validate").fail("setup", "missing_parsers", value, "Use ignore, hint, lazy_install or install.")
 	end
+end
+
+---@param value gf.MissingParsers? Validated policy.
+function M.setup(value)
 	policy = value or "ignore"
 	M.begin()
 	if policy == "install" then
@@ -70,10 +75,25 @@ end
 ---@param lang string
 ---@return vim.treesitter.LanguageTree?
 function M.get(buf, lang)
-	if policy ~= "ignore" and not M.ensure(lang) then
+	if not background and policy ~= "ignore" and not M.ensure(lang) then
 		return nil
 	end
 	return vim.treesitter.get_parser(buf, lang, { error = false })
+end
+
+---Viewport updates only consult installed parsers.
+---@param callback gf.Discover
+---@param range gf.Range
+---@return gf.Reference[]
+function M.preview(callback, range)
+	local previous = background
+	background = true
+	local ok, refs = pcall(callback, range)
+	background = previous
+	if not ok then
+		error(refs, 0)
+	end
+	return refs
 end
 
 return M

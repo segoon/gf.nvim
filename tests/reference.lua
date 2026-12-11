@@ -32,8 +32,9 @@ end
 ---@param path string
 ---@param row integer?
 ---@param col integer? Zero-based byte offset.
-function M.jump(path, row, col)
-	vim.cmd.normal("gf")
+---@param key? string
+function M.jump(path, row, col, key)
+	vim.cmd.normal(vim.keycode(key or "gf"))
 	assert(M.at(path), vim.api.nvim_buf_get_name(0))
 	if row then
 		assert(vim.deep_equal({ row, col }, vim.api.nvim_win_get_cursor(0)))

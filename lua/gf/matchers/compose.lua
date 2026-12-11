@@ -1,9 +1,27 @@
 return {
 	desc = "Follow Compose service dependencies and inheritance",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		local p = s.path
+		if p[1] ~= "services" then
+			return
+		end
+		if p[3] == "extends" and not s.key then
+			if #p == 3 or p[4] == "service" then
+				return "tag"
+			end
+			if p[4] == "file" then
+				return "file"
+			end
+		elseif p[3] == "depends_on" and #p == 4 and (s.key or type(p[4]) == "number") then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename):gsub("^docker%-", ""):match("^compose%.") ~= nil
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename then
 			return {}
 		end

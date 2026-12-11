@@ -18,7 +18,7 @@ local function read_reference(node, buf)
 				return
 			end
 			ref = scalar(node, buf)
-			if not ref then
+			if not ref or ref == "" then
 				return
 			end
 		end
