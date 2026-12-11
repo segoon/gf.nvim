@@ -8,17 +8,17 @@ Navigate local GitLab CI job inheritance and tagged references to configuration 
 
 ### Requirement: Resolve local job reuse
 
-In .gitlab-ci.yml, gf SHALL resolve scalar and list-valued extends entries to top-level job keys and a !reference sequence to its selected configuration in the current document.
+In .gitlab-ci.yml, `<C-]>` SHALL resolve scalar and list-valued extends entries to top-level job keys and a !reference sequence to its selected configuration in the current document.
 
 #### Scenario: Multiple parents
 
 - **WHEN** the cursor selects .base in extends: [.docker, .base]
-- **THEN** gf lands on the .base job key
+- **THEN** `<C-]>` lands on the .base job key
 
 #### Scenario: Tagged sequence
 
 - **WHEN** a job contains !reference [.base, variables, MODE] and the cursor selects MODE
-- **THEN** gf lands on the MODE key in .base.variables
+- **THEN** `<C-]>` lands on the MODE key in .base.variables
 
 #### Scenario: External definition
 

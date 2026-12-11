@@ -31,7 +31,7 @@ Enable and disable SHALL accept a buffer and exactly one selector, name or filet
 
 ### Requirement: Reconcile mappings
 
-Setup SHALL allow automatic activation for all filetypes by default or restrict it to the supplied filetypes. After each configuration change, buffer load or filetype change, affected loaded buffers SHALL reflect current eligibility. Automatic activation SHALL preserve existing local mappings. Explicit activation MAY displace them and SHALL restore them when explicit precedence ends if gf still owns the mapping.
+Setup SHALL allow automatic activation for all filetypes by default or restrict it to the supplied filetypes. After each configuration change, buffer load or filetype change, affected loaded buffers SHALL reflect current eligibility. Ownership SHALL be reconciled independently for gf, <C-]> and gx. Automatic activation SHALL preserve existing local mappings. Explicit activation MAY displace them and SHALL restore them when explicit precedence ends if gf still owns the mapping.
 
 #### Scenario: Local override
 
@@ -45,7 +45,7 @@ Setup SHALL allow automatic activation for all filetypes by default or restrict 
 
 ### Requirement: Dispatch deterministically
 
-Dispatch SHALL try explicit names, explicitly selected filetypes, the eligible automatic filetype, then applicable wildcard providers. Each name runs at most once. Providers receive bufnr, winid, count, line, col and line_content for the invoking cursor. Line and byte column are one-based integers. An empty table declines. A path or URL destination ends dispatch. When all decline, native gf receives the original count.
+Dispatch SHALL try each provider once in order of explicit name, selected filetype, automatic filetype and wildcard. The first covering candidate selects the kind. Its key tries candidates of that kind in order. A destination or handled error ends dispatch. When the key is inapplicable or every resolver declines, dispatch SHALL delegate once to the previous applicable mapping or native behavior with the original count.
 
 #### Scenario: Lazy first keypress
 
@@ -56,6 +56,21 @@ Dispatch SHALL try explicit names, explicitly selected filetypes, the eligible a
 
 - **WHEN** a provider runs with the cursor following multibyte characters
 - **THEN** line_content contains the full source line without its newline and col identifies the cursor byte in Lua string coordinates.
+
+#### Scenario: Resolver context and decline
+
+- **WHEN** a resolver receives the invoking bufnr, winid, count, one-based line and byte col, and line_content
+- **THEN** returning an empty table declines and a path or URL destination ends dispatch.
+
+#### Scenario: Key-triggered load for each kind
+
+- **WHEN** a configured lazy.nvim trigger is the first press of gf, <C-]> or gx on its associated reference
+- **THEN** that invocation loads the plugin and follows the reference, including with decorations disabled.
+
+#### Scenario: Tag history
+
+- **WHEN** a provider-owned tag jump succeeds and the user presses <C-t>
+- **THEN** the invoking window returns to the original buffer and cursor position. A decline, failed jump or no movement adds no tag-stack entry.
 
 ### Requirement: Reject invalid configuration atomically
 
