@@ -4,9 +4,32 @@ local t = require("gf.formats.json_yaml")
 return {
 	desc = "Follow Arcadia CI tasks to registry files and declared versions",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		if s.key then
+			return
+		end
+		local p = vim.list_slice(s.path)
+		local field = table.remove(p)
+		if
+			a.is(p, "ci/flows/*/jobs/*")
+			or a.is(p, "ci/definitions/jobs/*")
+			or a.is(p, "jobs/*")
+			or a.is(p, "ci/diff-actions/*/compare-job")
+			or a.is(p, "ci/diff-actions/*/notify-job")
+		then
+			if field == "version" then
+				return "tag"
+			end
+			if field == "task" and s.value ~= "dummy" then
+				return "file"
+			end
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == "a.yaml" or filename:match("%.a%.yaml$") ~= nil
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local s = a.selection(ctx)
 		if not s then
 			return {}

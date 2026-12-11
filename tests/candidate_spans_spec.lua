@@ -1,0 +1,41 @@
+describe("Bundled candidate spans", function()
+	require("tests.editor")(before_each, after_each)
+	it("returns the full quoted multiline span for a query in a different buffer", function()
+		local api = vim.api
+		local buf = api.nvim_create_buf(false, true)
+		api.nvim_buf_set_name(buf, vim.fn.tempname() .. ".yaml")
+		vim.bo[buf].filetype = "yaml"
+		api.nvim_buf_set_lines(buf, 0, -1, false, { 'é: {$ref: "first', '  second"}', [[$ref: ""]] })
+		local range = require("gf.range")
+		local discover = require("gf.matchers.jsonschema_ref").discover
+		local refs = discover(range.new(buf, 1, 2, 1, 3))
+		assert(
+			vim.deep_equal(refs, { { kind = "file", range = range.new(buf, 0, #'é: {$ref: "', 1, 8) } }),
+			vim.inspect(refs)
+		)
+		assert(#discover(range.new(buf, 2, 0, 3, 0)) == 0)
+	end)
+	it("discovers task and include spans without loading the target", function()
+		local f = require("tests.reference")
+		local root = vim.fn.tempname()
+		local target = f.write(root, "tasks.yaml", "tasks: {compile: {}}")
+		local source =
+			f.write(root, "Taskfile.yaml", "includes: {build: tasks.yaml}\ntasks: {run: {deps: [build:compile]}}")
+		f.select(source, 1, "tasks.yaml")
+		local refs = require("gf.matchers.taskfile").discover(
+			require("gf.range").new(vim.api.nvim_get_current_buf(), 0, 0, 2, 0)
+		)
+		assert(#refs == 2 and refs[1].kind == "file" and refs[2].kind == "tag")
+		assert(vim.fn.bufloaded(target) == 0)
+	end)
+	it("uses edited text on keypress before pending decorations refresh", function()
+		local f = require("tests.reference")
+		local source = f.write(vim.fn.tempname(), "Taskfile.yaml", "tasks:\n  one: {}\n  two: {}\n  run: {deps: [one]}")
+		f.select(source, 4, "one")
+		require("gf").setup({ references = true })
+		vim.api.nvim_buf_set_lines(0, 3, 4, false, { "  run: {deps: [two]}" })
+		vim.cmd.normal(vim.keycode("<C-]>"))
+		assert(vim.deep_equal({ 3, 2 }, vim.api.nvim_win_get_cursor(0)))
+		require("gf").setup()
+	end)
+end)

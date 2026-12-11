@@ -73,9 +73,27 @@ end
 return {
 	desc = "Follow CMake directory variables",
 	filetypes = { "cmake" },
+	---@param query gf.Range
+	---@return gf.Reference[]
+	discover = function(query)
+		local c = require("gf.candidates")
+		local refs = {}
+		c.nodes(query, { cmake = "[(quoted_argument) (unquoted_argument)] @arg" }, function(node)
+			local raw = vim.treesitter.get_node_text(node, query.buf)
+			local quoted = node:type() == "quoted_argument"
+			if quoted then
+				raw = raw:sub(2, -2)
+			end
+			local var = raw:match("^%${([%w_]+)}/[^$*?\r\n]+$")
+			if (file_relative[var] or var == "CMAKE_ROOT") and (quoted or not raw:find(";", 1, true)) then
+				c.add(refs, query, "file", c.span(node, query.buf, quoted))
+			end
+		end)
+		return refs
+	end,
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local var, suffix = reference(ctx)
 		local dir
 		if var == "CMAKE_ROOT" then

@@ -3,9 +3,19 @@ local methods =
 return {
 	desc = "Follow OpenAPI links to local operation IDs",
 	filetypes = { "json", "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		local p = s.path
+		if
+			not s.key
+			and p[#p] == "operationId"
+			and (p[1] == "components" and p[2] == "links" or p[1] == "paths" and p[6] == "links")
+		then
+			return "tag"
+		end
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename then
 			return {}
 		end

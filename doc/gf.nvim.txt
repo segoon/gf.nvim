@@ -1,8 +1,8 @@
 *gf.nvim.txt*  Follow project-specific file references with gf          *gf.nvim*
 
-Press |gf| in Normal mode to follow the reference under the cursor. Setup enables matchers
-for applicable buffers. If all matchers decline, Neovim runs its built-in gf with the
-original count. For example, 2gf selects the second match in 'path'.
+Use |gf| for files, |CTRL-]| for names and |gx| for links in Normal mode.
+Setup enables matchers for applicable buffers. If they decline, the pressed
+key retains its ordinary behavior and count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
@@ -30,9 +30,9 @@ Omitting filetypes allows all filetypes. To restrict automatic activation: >lua
 
     require("gf").setup({ filetypes = { "yamake", "companybuild" } })
 <
-For lazy.nvim, load on the first gf with this plugin spec: >lua
+For lazy.nvim, load on the first navigation key with this plugin spec: >lua
 
-    { "segoon/gf.nvim", keys = { "gf" }, opts = {} },
+    { "segoon/gf.nvim", keys = { "gf", "<C-]>", "gx" }, opts = {} },
 <
 The missing_parsers setup option controls missing Tree-sitter grammars.
 
@@ -49,6 +49,22 @@ waits and then
 continues the same navigation. Automatic installation covers cmake, json,
 make and yaml. Install yamake separately if needed. If installation fails,
 gf reports the grammar and cause and keeps its usual fallback behavior.
+
+Use gf for files (including local schema pointers), CTRL-] for named
+declarations, and gx for provider-owned links. CTRL-T returns from a tag jump.
+Each unhandled key delegates to its ordinary mapping or native behavior.
+
+Set references = true to underline candidates. To combine styles: >lua
+
+    require("gf").setup({ references = {
+      underline = true,
+      virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
+      sign = "·",
+    } })
+<
+Hints follow visible ranges on scroll, jump and edit. Discovery can recognize
+a candidate before its destination is known. To show hints on opening a file,
+use ordinary setup or lazy.nvim filetype loading (e.g. ft = { "yaml" }).
 
 Call `require("gf").gf()` to dispatch directly.
 
@@ -120,9 +136,9 @@ run first, followed by selected filetypes, the automatic filetype, and finally
 applicable wildcard matchers. Selector order and then registration order break
 ties. Each provider runs at most once.
 
-Automatic activation uses a buffer-local mapping and respects an existing
-local gf. An explicit selection can take precedence. Disabling it restores the
-displaced mapping when gf still owns gf and explicit precedence ends.
+Automatic activation respects existing buffer-local mappings for each key.
+An explicit selection can take precedence. When explicit precedence ends,
+gf.nvim restores each displaced mapping that it still owns.
 
 When upgrading from setup({ matchers = ... }), move each callback into a
 named registration with its description and applicable filetypes.
@@ -314,7 +330,7 @@ Use LSP go-to-definition for import aliases or register a custom matcher.
 
 GitHub Actions                                             *gf.nvim-workflows*
 
-In .github/workflows/*.yml or *.yaml, gf on build in needs: [lint, build]
+In .github/workflows/*.yml or *.yaml, CTRL-] on build in needs: [lint, build]
 jumps to jobs.build. A job-level uses: ./.github/workflows/test.yml opens
 the reusable workflow relative to the repository root. A step-level
 uses: ./tools/lint opens tools/lint/action.yml in that repository, falling
@@ -322,10 +338,10 @@ back to action.yaml if action.yml is absent.
 
 Docker Compose                                               *gf.nvim-compose*
 
-In compose.yaml or docker-compose.yml (either YAML extension), gf on db in
+In compose.yaml or docker-compose.yml (either YAML extension), CTRL-] on db in
 depends_on: [db] or extends: db jumps to the db service key. Mapping-form
 depends_on keys work too. With extends: {file: common.yml, service: web},
-gf opens the file or selects services.web there. Relative filenames use the
+gf opens the file and CTRL-] on web selects services.web there. Relative filenames use the
 base Compose file's directory. An isolated compose.override or docker-compose
 override file cannot supply that base.
 
@@ -333,7 +349,7 @@ Arcadia CI                                                     *gf.nvim-ayaml*
 
 In a.yaml and *.a.yaml templates, gf opens task: common/build at
 ci/registry/common/build.yaml under the Arcadia source root. On a version,
-gf jumps to its explicit versions key. A runtime-only label falls through.
+CTRL-] jumps to its explicit versions key. A runtime-only label falls through.
 The source root comes from vim.b.gf.source_root or the nearest .arcadia.root marker.
 In YAML entries under ci/registry/projects/, gf on sources: tools/build or
 sources: /tools/build opens tools/build from that root. A directory opens
@@ -349,20 +365,20 @@ job in the enclosing flow. Diff-action source-job IDs follow the source
 action and its flow. A stage ID jumps when exactly one matching declaration
 belongs to a release using the flow.
 
-In an a.yaml release, gf on api in pci-dss: [api] jumps to the key
+In an a.yaml release, CTRL-] on api in pci-dss: [api] jumps to the key
 ci.pci-dss.services.api. Inside pci-dss.services, an entry such as
 {config: team/a.yaml, ids: [api]} opens the named file on config and jumps
 to its api declaration on the ID. A service's packages values open package
 manifests. Config and manifest paths resolve from the Arcadia source root.
 
-In an a.yaml Arcanum review rule, gf on developers in
+In an a.yaml Arcanum review rule, CTRL-] on developers in
 reviewers: {name: developers} jumps to the matching name value under
 arcanum.review.groups. In a reviewer list, place the cursor on the desired
 name. Missing or duplicate group names fall through to the next matcher.
 
 Taskfiles                                                   *gf.nvim-taskfile*
 
-In a Taskfile, gf follows literal deps entries and task calls. For example,
+In a Taskfile, CTRL-] follows literal deps entries and task calls. For example,
 includes: {docs: {taskfile: ./automation/site.yml}} makes task: docs:build
 jump to tasks.build in automation/site.yml. Shorthand docs: ./site.yml also
 works. Each include resolves relative to its declaring file. Templates and
@@ -370,14 +386,14 @@ cyclic include chains fall back to the next matcher.
 
 GitLab CI                                                     *gf.nvim-gitlab*
 
-In .gitlab-ci.yml, gf follows extends: .base and each job in an extends list.
+In .gitlab-ci.yml, CTRL-] follows extends: .base and each job in an extends list.
 On MODE in !reference [.base, variables, MODE], it selects the MODE key in
 .base.variables. Lookup uses the current document. If an included file could
 supply an absent job, the matcher declines.
 
 OpenAPI links                                                *gf.nvim-openapi*
 
-In OpenAPI 3.x JSON or YAML, gf on listPets in a response link or in
+In OpenAPI 3.x JSON or YAML, CTRL-] on listPets in a response link or in
 components.links.next.operationId selects the operationId value declaring
 listPets under paths. Lookup is limited to this document. Duplicate IDs
 produce an ambiguity error at the reference.

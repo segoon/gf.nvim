@@ -95,13 +95,20 @@ function M.selection(ctx)
 	if not hit then
 		return
 	end
-	local node, value, path, key, tag = hit.node, nil, {}, false, nil
+	return M.selection_at(hit.node, ctx.bufnr)
+end
+
+---@param node TSNode
+---@param buf integer
+---@return gf.ScalarSelection?
+function M.selection_at(node, buf)
+	local value, path, key, tag = nil, {}, false, nil
 	while node do
 		if node:has_error() then
 			return
 		end
 		if not value then
-			value = scalar(node, ctx.bufnr)
+			value = scalar(node, buf)
 		end
 		local parent = node:parent()
 		if not parent or node:type() == "document" then
@@ -118,7 +125,7 @@ function M.selection(ctx)
 			if field == node and #path == 0 then
 				key = true
 			end
-			table.insert(path, 1, scalar(field, ctx.bufnr) or vim.treesitter.get_node_text(field, ctx.bufnr))
+			table.insert(path, 1, scalar(field, buf) or vim.treesitter.get_node_text(field, buf))
 		elseif sequences[parent:type()] then
 			if not value then
 				return
@@ -136,7 +143,7 @@ function M.selection(ctx)
 			if #path == 1 and parent:parent() then
 				for sibling in parent:parent():iter_children() do
 					if sibling:type() == "tag" then
-						tag = vim.treesitter.get_node_text(sibling, ctx.bufnr)
+						tag = vim.treesitter.get_node_text(sibling, buf)
 					end
 				end
 			end
@@ -199,6 +206,59 @@ function M.entries(node, buf, visit)
 		if key and value then
 			visit(scalar(key, buf) or vim.treesitter.get_node_text(key, buf), value)
 		end
+	end
+end
+
+-- Active providers share a request object during one dispatch or viewport scan.
+local selections = setmetatable({}, { __mode = "k" })
+
+---@param range gf.Range
+---@return {selection:gf.ScalarSelection,range:gf.Range}[]
+local function selections_in(range)
+	local tick = vim.api.nvim_buf_get_changedtick(range.buf)
+	local prior = selections[range]
+	if prior and prior.tick == tick then
+		return prior.entries
+	end
+	local entries = {}
+	local candidates = require("gf.candidates")
+	candidates.nodes(range, {
+		json = "(string) @scalar",
+		yaml = "[(double_quote_scalar) (single_quote_scalar) (block_scalar) (string_scalar)] @scalar",
+	}, function(node)
+		local kind = node:type()
+		local quoted = kind == "string" or kind == "double_quote_scalar" or kind == "single_quote_scalar"
+		local span = candidates.span(node, range.buf, quoted)
+		if not require("gf.range").intersects(range, span) then
+			return
+		end
+		local s = M.selection_at(node, range.buf)
+		if s and s.value ~= "" then
+			entries[#entries + 1] = { selection = s, range = span }
+		end
+	end)
+	selections[range] = { tick = tick, entries = entries }
+	return entries
+end
+
+---Enumerate scalar spans using the same decoded path as cursor resolution.
+---@param classify fun(s:gf.ScalarSelection, filename:string, buf:integer):gf.Kind?
+---@param accepts? fun(filename:string):boolean?
+---@return gf.Discover
+function M.discover(classify, accepts)
+	return function(range)
+		local refs = {}
+		local filename = vim.api.nvim_buf_get_name(range.buf)
+		if filename == "" or (accepts and not accepts(filename)) then
+			return refs
+		end
+		for _, entry in ipairs(selections_in(range)) do
+			local kind = classify(entry.selection, filename, range.buf)
+			if kind then
+				refs[#refs + 1] = { kind = kind, range = entry.range }
+			end
+		end
+		return refs
 	end
 end
 

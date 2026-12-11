@@ -40,10 +40,10 @@ tasks:
 				f.jump(site)
 			elseif row <= 10 then
 				f.select(source, row, "lint")
-				f.jump(source, 6, 2)
+				f.jump(source, 6, 2, "<C-]>")
 			else
 				f.select(source, row, "build")
-				f.jump(site, 4, 2)
+				f.jump(site, 4, 2, "<C-]>")
 			end
 		end)
 	end
@@ -61,7 +61,7 @@ tasks:
 		end
 		for _, name in ipairs({ "short:build", "docs:build" }) do
 			f.select(source, 5, name)
-			f.jump(vim.fn.fnamemodify(site, ":p"), 4, 2)
+			f.jump(vim.fn.fnamemodify(site, ":p"), 4, 2, "<C-]>")
 		end
 		f.select(source, 4, "tasks.yml")
 		f.declines("taskfile")
@@ -78,17 +78,17 @@ tasks:
 		end)
 		it("opens the literal file on disk", function()
 			f.write(root, "tasks[ab].yml", "tasks:\n  build: {}")
-			f.jump(target, 2, 2)
+			f.jump(target, 2, 2, "<C-]>")
 		end)
 		it("uses an unsaved literal buffer", function()
 			local buf = vim.api.nvim_create_buf(true, false)
 			vim.api.nvim_buf_set_name(buf, target)
 			vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "tasks:", "  build: {}" })
-			f.jump(target, 2, 2)
+			f.jump(target, 2, 2, "<C-]>")
 		end)
 		it("reports the missing literal path and preserves the cursor", function()
 			local cursor = vim.api.nvim_win_get_cursor(0)
-			vim.cmd.normal("gf")
+			vim.cmd.normal(vim.keycode("<C-]>"))
 			assert(vim.v.errmsg:find("E447", 1, true) and vim.v.errmsg:find(target, 1, true))
 			assert(require("tests.reference").at(source) and vim.deep_equal(cursor, vim.api.nvim_win_get_cursor(0)))
 		end)

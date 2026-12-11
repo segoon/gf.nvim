@@ -1,9 +1,9 @@
 [![Lint](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/lint.yml)
 [![Tests](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml/badge.svg?branch=master&event=push)](https://github.com/segoon/gf.nvim/actions/workflows/tests.yml)
 
-# Extend neovim's `gf`
+# Project reference navigation for Neovim
 
-The plugin extends neovim's `gf` (go to file) with custom matchers.
+Use project-specific matchers to follow files with `gf`, named declarations with `<C-]>`, and links with `gx`.
 E.g. it follows JSON pointer references (`$ref: "../file.yaml#/components/schemas/Type"`)
 in OpenAPI files or job references (`needs: [lint]`) in GitHub Actions workflows.
 You are free to define your custom matchers and register it for a filetype or
@@ -20,7 +20,7 @@ Plugin spec for Neovim 0.11:
 ```lua
 return {
   "segoon/gf.nvim",
-  keys = { "gf" },
+  keys = { "gf", "<C-]>", "gx" },
   opts = {
     -- missing_parsers = 'ignore',       -- Fall back silently (default).
     -- missing_parsers = 'hint',         -- Show a hint once per missing grammar per session.
@@ -46,7 +46,21 @@ Already installed grammars work independently of the installer.
 
 ## Built-in matchers
 
-If no matcher handles a reference, the plugin fallbacks to native `gf`.
+Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
+
+Enable underlines with `references = true`. For inline suffixes and a gutter sign, configure the styles independently:
+
+```lua
+require("gf").setup({
+  references = {
+    underline = true,
+    virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
+    sign = "·",
+  },
+})
+```
+
+Hints cover visible text plus a small margin. For hints immediately on opening a buffer, use ordinary setup or a lazy.nvim filetype trigger such as `ft = { "yaml", "json" }`.
 
 <!-- BEGIN BUILT-IN MATCHERS -->
 

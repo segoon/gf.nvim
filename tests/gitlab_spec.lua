@@ -23,7 +23,7 @@ external: {extends: .unknown}]]
 	for _, row in ipairs({ 5, 7, 8 }) do
 		it("selects the declaration referenced on line " .. row, function()
 			f.select(source, row, row == 8 and "MODE" or ".base")
-			f.jump(source, row == 8 and 3 or 1, row == 8 and 4 or 0)
+			f.jump(source, row == 8 and 3 or 1, row == 8 and 4 or 0, "<C-]>")
 		end)
 	end
 	it("declines untagged arrays and unresolved external jobs", function()

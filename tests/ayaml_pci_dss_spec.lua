@@ -28,7 +28,7 @@ describe("Arcadia PCI DSS navigation", function()
 		local target = f.write(root, "team/a.yaml", "ci:\n  pci-dss:\n    services: {}")
 		for _, row in ipairs({ 5, 6, 7, 11 }) do
 			f.select(source, row, "api")
-			f.jump(source, 3, 15)
+			f.jump(source, 3, 15, "<C-]>")
 		end
 		f.write(root, ".arcadia.root", "")
 		f.select(source, 12, "team")
@@ -36,7 +36,7 @@ describe("Arcadia PCI DSS navigation", function()
 		vim.api.nvim_buf_set_lines(0, 2, 3, false, { "    services:", "      api: {}" })
 		for _, row in ipairs({ 12, 13 }) do
 			f.select(source, row, "api")
-			f.jump(target, 4, 6)
+			f.jump(target, 4, 6, "<C-]>")
 		end
 	end)
 

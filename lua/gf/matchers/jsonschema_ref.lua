@@ -1,9 +1,14 @@
 return {
 	desc = "Follow local JSON and YAML schema references",
 	filetypes = { "json", "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		if not s.key and s.path[#s.path] == "$ref" then
+			return "file"
+		end
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local syntax = ctx:parse_treesitter({ lang = { "json", "yaml" } })
 		local filename = ctx.filename
 		if not filename or not syntax then

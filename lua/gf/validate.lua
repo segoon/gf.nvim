@@ -83,7 +83,7 @@ function V.provider(op, spec)
 		desc = spec.desc,
 		filetypes = filetypes,
 		basenames = vim.deepcopy(aliases),
-		match = spec.match,
+		match = spec.match or spec.resolve,
 		discover = spec.discover,
 		resolve = spec.resolve,
 	}

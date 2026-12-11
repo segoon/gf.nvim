@@ -30,6 +30,7 @@ local validate = require("gf.validate")
 ---@field filetype? string
 
 ---@class gf.Options
+---@field references? boolean|gf.Decorations
 ---@field missing_parsers? gf.MissingParsers
 ---@field filetypes? string[]
 
@@ -223,15 +224,30 @@ function M.follow(kind)
 	local selected
 	for _, name in ipairs(active[ctx.bufnr] or {}) do
 		local provider = providers[name]
-		local result
+		local result, invoked, tagname
 		if provider.discover then
 			for _, ref in ipairs(provider.discover(query)) do
 				if ranges.contains(ref.range, row, col) and ref.range.buf == ctx.bufnr then
 					selected = selected or ref.kind
 					if kind ~= selected then
-						break
+						return fallback(ctx, keys[kind])
 					end
 					if ref.kind == selected then
+						invoked = true
+						if kind == "tag" then
+							local span = ref.range
+							tagname = table.concat(
+								api.nvim_buf_get_text(
+									span.buf,
+									span.start_row,
+									span.start_col,
+									span.end_row,
+									span.end_col,
+									{}
+								),
+								" "
+							)
+						end
 						result = provider.resolve(ctx, ref)
 						break
 					end
@@ -251,9 +267,10 @@ function M.follow(kind)
 				end
 				callback = loaded
 			end
+			invoked = true
 			result = callback(ctx)
 		end
-		if result and require("gf.navigation").follow(name, result) then
+		if invoked and require("gf.navigation").follow(name, result) then
 			if
 				kind == "tag"
 				and (
@@ -263,7 +280,7 @@ function M.follow(kind)
 			then
 				vim.fn.settagstack(
 					ctx.winid,
-					{ items = { { tagname = ctx.line_content, from = { ctx.bufnr, ctx.line, ctx.col, 0 } } } },
+					{ items = { { tagname = tagname, from = { ctx.bufnr, ctx.line, ctx.col, 0 } } } },
 					"t"
 				)
 			end
@@ -283,6 +300,10 @@ local function reconcile(buf)
 		return
 	end
 	local list, explicit = resolve(buf)
+	if not vim.deep_equal(list, active[buf]) then
+		require("gf.decorations").clear(buf)
+		require("gf.decorations").schedule()
+	end
 	active[buf] = list
 	local states = ownership[buf] or {}
 	ownership[buf] = states
@@ -312,8 +333,10 @@ end
 local function reconcile_all()
 	if enabled_types then
 		for _, buf in ipairs(api.nvim_list_bufs()) do
+			require("gf.decorations").clear(buf)
 			reconcile(buf)
 		end
+		require("gf.decorations").schedule()
 	end
 end
 
@@ -497,11 +520,23 @@ function M.setup(opts)
 	if opts == nil then
 		opts = {}
 	end
-	validate.options("setup", opts, { filetypes = true, missing_parsers = true })
+	validate.options("setup", opts, { filetypes = true, missing_parsers = true, references = true })
+	local decorations = require("gf.decorations")
+	local settings = decorations.options(opts.references)
 	local types = validate.filetypes("setup", opts.filetypes)
 	require("gf.parsers").setup(opts.missing_parsers)
 	refresh()
 	enabled_types = types
+	decorations.setup(settings, function(query)
+		local refs = {}
+		for _, name in ipairs(active[query.buf] or {}) do
+			local provider = providers[name]
+			if provider.discover then
+				vim.list_extend(refs, provider.discover(query))
+			end
+		end
+		return refs
+	end)
 	if not group then
 		group = api.nvim_create_augroup("gf_activation", {})
 		api.nvim_create_autocmd({ "BufNew", "BufEnter", "BufReadPost", "BufNewFile", "BufFilePost", "FileType" }, {

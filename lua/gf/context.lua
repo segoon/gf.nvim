@@ -31,19 +31,24 @@ local function languages(opts)
 end
 
 ---@return gf.Context
-return function()
-	local cursor = vim.api.nvim_win_get_cursor(0)
-	local filename = vim.api.nvim_buf_get_name(0)
+---@param buf? integer
+---@param row? integer
+---@param col? integer
+---@param line? string
+return function(buf, row, col, line)
+	buf = buf or vim.api.nvim_get_current_buf()
+	local cursor = row and { row + 1, col } or vim.api.nvim_win_get_cursor(0)
+	local filename = vim.api.nvim_buf_get_name(buf)
 	local attempted, missing_host, inner, range
 	local hits = {}
 	return {
 		filename = filename ~= "" and filename or nil,
-		bufnr = vim.api.nvim_get_current_buf(),
+		bufnr = buf,
 		winid = vim.api.nvim_get_current_win(),
 		count = vim.v.count,
 		line = cursor[1],
 		col = cursor[2] + 1,
-		line_content = vim.api.nvim_get_current_line(),
+		line_content = line or vim.api.nvim_get_current_line(),
 		capture = function(ctx, pattern)
 			return require("gf.matcher").capture_at(ctx.line_content, ctx.col, pattern)
 		end,

@@ -15,9 +15,24 @@ end
 return {
 	desc = "Follow Arcadia PCI DSS services, configurations and package manifests",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		if s.key then
+			return
+		end
+		local p = s.path
+		local entry = type(p[6]) == "number" and services .. "/#" or services
+		if scalar_or_item(p, packages) or a.is(p, entry .. "/config") then
+			return "file"
+		end
+		if scalar_or_item(p, entry .. "/ids") or scalar_or_item(p, release) or scalar_or_item(p, services) then
+			return "tag"
+		end
+	end, function(filename)
+		return vim.fs.basename(filename) == "a.yaml"
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		if not ctx.filename or vim.fs.basename(ctx.filename) ~= "a.yaml" then
 			return {}
 		end

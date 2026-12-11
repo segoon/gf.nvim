@@ -1,9 +1,23 @@
 return {
 	desc = "Follow GitHub job dependencies, reusable workflows and local actions",
 	filetypes = { "yaml" },
+	discover = require("gf.formats.json_yaml").discover(function(s)
+		local p = s.path
+		if s.key or p[1] ~= "jobs" then
+			return
+		end
+		if p[3] == "needs" and (#p == 3 or type(p[4]) == "number") then
+			return "tag"
+		end
+		if p[#p] == "uses" and s.value:match("^%./") then
+			return "file"
+		end
+	end, function(filename)
+		return vim.fs.normalize(filename):match("/%.github/workflows/[^/]+%.ya?ml$") ~= nil
+	end),
 	---@param ctx gf.Context
 	---@return gf.Result
-	match = function(ctx)
+	resolve = function(ctx)
 		local repo = ctx.filename
 			and vim.fs.normalize(ctx.filename, { expand_env = false }):match("^(.*)/%.github/workflows/[^/]+%.ya?ml$")
 		if not repo then
