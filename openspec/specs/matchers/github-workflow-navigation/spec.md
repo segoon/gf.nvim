@@ -8,12 +8,12 @@ Follow literal dependencies and reusable workflow calls in GitHub Actions workfl
 
 ### Requirement: Resolve workflow references
 
-In .github/workflows/*.yml or *.yaml, gf SHALL follow a scalar or list item in jobs.<id>.needs to its job key and a literal job-level local uses path to the workflow file relative to the repository root. For a literal local action directory in a step-level uses field, gf SHALL open the action metadata relative to the repository root.
+In .github/workflows/*.yml or *.yaml, `<C-]>` SHALL follow a scalar or list item in jobs.<id>.needs to its job key and gf SHALL follow a literal job-level local uses path to the workflow file relative to the repository root. For a literal local action directory in a step-level uses field, gf SHALL open the action metadata relative to the repository root.
 
 #### Scenario: Selected dependency
 
 - **WHEN** the cursor is on build in needs: [lint, build]
-- **THEN** gf lands on the build key under jobs
+- **THEN** `<C-]>` lands on the build key under jobs
 
 #### Scenario: Reusable workflow
 

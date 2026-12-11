@@ -8,17 +8,17 @@ Follow Taskfile task calls and dependencies across explicit local namespaces.
 
 ### Requirement: Resolve literal task references
 
-Within a recognized Taskfile, gf SHALL follow literal deps entries and task calls to task keys. For a qualified name, gf SHALL follow the declared namespace through explicit local include files relative to each declaring file.
+Within a recognized Taskfile, `<C-]>` SHALL follow literal deps entries and task calls to task keys. For a qualified name, `<C-]>` SHALL follow the declared namespace through explicit local include files relative to each declaring file.
 
 #### Scenario: Local dependency
 
 - **WHEN** deps lists lint or a task mapping names lint
-- **THEN** gf on lint lands on tasks.lint
+- **THEN** `<C-]>` on lint lands on tasks.lint
 
 #### Scenario: Qualified call
 
 - **WHEN** task: docs:build refers to includes.docs with taskfile: ./automation/site.yml
-- **THEN** gf opens automation/site.yml at tasks.build
+- **THEN** `<C-]>` opens automation/site.yml at tasks.build
 
 #### Scenario: Include path
 
@@ -37,7 +37,7 @@ A literal host-absolute local include SHALL resolve independently of the declari
 #### Scenario: Qualified task on Windows
 
 - **WHEN** on Windows a namespace includes C:/cfg/tasks.yml and a task calls that namespace
-- **THEN** gf locates the task in C:/cfg/tasks.yml and gf on the include filename opens that file
+- **THEN** `<C-]>` locates the task in C:/cfg/tasks.yml and gf on the include filename opens that file
 
 #### Scenario: Remote include
 
@@ -46,19 +46,19 @@ A literal host-absolute local include SHALL resolve independently of the declari
 
 ### Requirement: Match include buffer names literally
 
-At each namespace hop, gf SHALL use the literal resolved include path and prefer the contents of its loaded buffer.
+At each namespace hop, `<C-]>` SHALL use the literal resolved include path and prefer the contents of its loaded buffer.
 
 #### Scenario: Similar buffer already open
 
 - **WHEN** the include names tasks[ab].yml, only tasksa.yml is open, and the literal file exists on disk
-- **THEN** gf reads tasks[ab].yml and lands on the requested task in that file
+- **THEN** `<C-]>` reads tasks[ab].yml and lands on the requested task in that file
 
 #### Scenario: Unsaved include
 
 - **WHEN** the named include exists only as a loaded buffer with a new task
-- **THEN** gf resolves that task using its current buffer contents
+- **THEN** `<C-]>` resolves that task using its current buffer contents
 
 #### Scenario: Missing literal file
 
 - **WHEN** the literal include is missing and only a similarly named buffer exists
-- **THEN** gf reports E447 for the literal path and preserves the invoking position
+- **THEN** `<C-]>` reports E447 for the literal path and preserves the invoking position

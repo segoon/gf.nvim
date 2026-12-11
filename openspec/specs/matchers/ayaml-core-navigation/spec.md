@@ -8,7 +8,7 @@ Arcadia CI job identifiers and template fragments require CI-specific lookup rul
 
 ### Requirement: Registry tasks and versions
 
-In a literal CI job, gf SHALL resolve task IDs beneath `ci/registry` in the Arcadia source root and explicit versions to keys in the corresponding registry entry.
+In a literal CI job, gf SHALL resolve task IDs beneath `ci/registry` in the Arcadia source root and `<C-]>` SHALL resolve explicit versions to keys in the corresponding registry entry.
 
 #### Scenario: Tasklet registry entry
 
@@ -18,7 +18,7 @@ In a literal CI job, gf SHALL resolve task IDs beneath `ci/registry` in the Arca
 #### Scenario: Declared version
 
 - **WHEN** the cursor selects `version: testing` and the job's registry file declares `versions.testing`
-- **THEN** gf lands on that key. A runtime-only label declines silently.
+- **THEN** `<C-]>` lands on that key. A runtime-only label declines silently.
 
 ### Requirement: CI includes and template fragments
 
@@ -27,12 +27,12 @@ The matcher SHALL open literal `ci.includes` paths from the source root and foll
 #### Scenario: Imported fragment
 
 - **WHEN** `docs` names `ci/docs.a.yaml` and the selected entry is `docs#/jobs/build`
-- **THEN** gf lands on the `build` key under the template root's `jobs`.
+- **THEN** `<C-]>` lands on the `build` key under the template root's `jobs`.
 
 #### Scenario: Local fragment
 
 - **WHEN** the selected value in `a.yaml` is `#/jobs/build`
-- **THEN** gf lands on `ci.definitions.jobs.build`. In a `*.a.yaml` template the lookup starts at the document root.
+- **THEN** `<C-]>` lands on `ci.definitions.jobs.build`. In a `*.a.yaml` template the lookup starts at the document root.
 
 ### Requirement: Scoped graph references
 
@@ -41,22 +41,22 @@ The matcher SHALL resolve action and release flow references, hotfix and rollbac
 #### Scenario: Flow choice
 
 - **WHEN** an action or release selects a literal flow, including a hotfix or rollback choice in scalar, list or mapping form
-- **THEN** gf lands on the matching key in `ci.flows`.
+- **THEN** `<C-]>` lands on the matching key in `ci.flows`.
 
 #### Scenario: Repeated job name
 
 - **WHEN** two flows define `build` and the cursor selects `build` in scalar or sequence `needs`
-- **THEN** gf lands on the job in the enclosing flow.
+- **THEN** `<C-]>` lands on the job in the enclosing flow.
 
 #### Scenario: Diff source
 
 - **WHEN** a diff action names a source `action-id` and `job-id`
-- **THEN** gf on the action lands in `ci.actions` and gf on the job lands in the flow named by that action.
+- **THEN** `<C-]>` on the action lands in `ci.actions` and `<C-]>` on the job lands in the flow named by that action.
 
 #### Scenario: Release stage
 
 - **WHEN** a job names a stage declared by a release using its flow
-- **THEN** gf lands on the matching stage ID when exactly one declaration qualifies and declines silently when multiple declarations qualify.
+- **THEN** `<C-]>` lands on the matching stage ID when exactly one declaration qualifies and declines silently when multiple declarations qualify.
 
 ### Requirement: Recognition and fallback
 

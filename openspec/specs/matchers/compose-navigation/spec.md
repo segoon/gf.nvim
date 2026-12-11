@@ -8,22 +8,22 @@ Navigate Compose service dependencies and inheritance to local service definitio
 
 ### Requirement: Resolve service names
 
-In a recognized Compose document, gf SHALL follow depends_on entries and extends service references to the named key in services. Explicit extends.file resolves from the known base Compose directory.
+In a recognized Compose document, `<C-]>` SHALL follow depends_on entries and extends service references to the named key in services. Explicit extends.file resolves from the known base Compose directory.
 
 #### Scenario: Dependency forms
 
 - **WHEN** the cursor selects a service in a depends_on list or a key in its mapping form
-- **THEN** gf lands on the corresponding service key in the current document
+- **THEN** `<C-]>` lands on the corresponding service key in the current document
 
 #### Scenario: Explicit inheritance
 
 - **WHEN** extends specifies file: common.yml and service: web in a known base configuration
-- **THEN** gf on web opens common.yml at services.web and gf on common.yml opens that file
+- **THEN** `<C-]>` on web opens common.yml at services.web and gf on common.yml opens that file
 
 #### Scenario: Local inheritance
 
 - **WHEN** extends names a service in the same file
-- **THEN** gf lands on its definition
+- **THEN** `<C-]>` lands on its definition
 
 #### Scenario: Unknown base
 
@@ -37,7 +37,7 @@ For a literal host-absolute local extends.file, gf SHALL resolve the file direct
 #### Scenario: Windows drive path
 
 - **WHEN** on Windows an override names C:/cfg/common.yml and service web
-- **THEN** gf on the file opens that path and gf on web lands on services.web there
+- **THEN** gf on the file opens that path and `<C-]>` on web lands on services.web there
 
 #### Scenario: Relative override
 
