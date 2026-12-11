@@ -214,7 +214,7 @@ local selections = setmetatable({}, { __mode = "k" })
 
 ---@param range gf.Range
 ---@return {selection:gf.ScalarSelection,range:gf.Range}[]
-local function selections_in(range)
+function M.selections_in(range)
 	local tick = vim.api.nvim_buf_get_changedtick(range.buf)
 	local prior = selections[range]
 	if prior and prior.tick == tick then
@@ -252,7 +252,7 @@ function M.discover(classify, accepts)
 		if filename == "" or (accepts and not accepts(filename)) then
 			return refs
 		end
-		for _, entry in ipairs(selections_in(range)) do
+		for _, entry in ipairs(M.selections_in(range)) do
 			local kind = classify(entry.selection, filename, range.buf)
 			if kind then
 				refs[#refs + 1] = { kind = kind, range = entry.range }

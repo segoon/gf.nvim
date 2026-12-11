@@ -48,6 +48,10 @@ Already installed grammars work independently of the installer.
 
 Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
 
+In `a.yaml`, use `gx` on the root `ci` key for the service page or on a `ci.actions` entry key for its launches page.
+On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
+Use `gx` on any single-line secret value, such as `token: sec-example`, to open its YAV page.
+
 Reference hints are off by default. Enable inline symbols for files (🗎), tags (⌖)
 and links (↗) with one setting.
 
@@ -88,6 +92,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
 | `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
 | `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
+| `ayaml_web` | yaml | Open Arcanum, ABC and YAV pages from a.yaml |
 | `cmake` | cmake | Follow CMake directory variables |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
 | `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |

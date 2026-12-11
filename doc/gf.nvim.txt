@@ -368,6 +368,13 @@ override file cannot supply that base.
 
 Arcadia CI                                                     *gf.nvim-ayaml*
 
+In a.yaml, gx on the root ci key opens the service page. On an action key
+under ci.actions, gx opens its Arcanum launches page.
+On a review-group role, gx opens the ABC team section. A bare duty uses
+the root service. devtools:reviewer opens DevTools review participants.
+On a single-line secret value anywhere in a.yaml, such as token: sec-example,
+gx opens the secret in YAV.
+
 In a.yaml and *.a.yaml templates, gf opens task: common/build at
 ci/registry/common/build.yaml under the Arcadia source root. On a version,
 CTRL-] jumps to its explicit versions key. A runtime-only label falls through.
