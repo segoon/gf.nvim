@@ -53,7 +53,11 @@ function V.provider(op, spec)
 	if not V.text(spec.desc) then
 		V.fail(op, "desc", spec.desc, "Describe what this matcher follows using a nonblank string.")
 	end
-	if not V.text(spec.match) and type(spec.match) ~= "function" then
+	if spec.discover ~= nil or spec.resolve ~= nil then
+		if type(spec.discover) ~= "function" or type(spec.resolve) ~= "function" then
+			V.fail(op, "discover/resolve", spec, "Supply both discovery and resolution callbacks.")
+		end
+	elseif not V.text(spec.match) and type(spec.match) ~= "function" then
 		V.fail(op, "match", spec.match, "Pass a callback or Lua module name.")
 	end
 	local filetypes = V.filetypes(op, spec.filetypes)
@@ -75,7 +79,14 @@ function V.provider(op, spec)
 			end
 		end
 	end
-	return { desc = spec.desc, filetypes = filetypes, basenames = vim.deepcopy(aliases), match = spec.match }
+	return {
+		desc = spec.desc,
+		filetypes = filetypes,
+		basenames = vim.deepcopy(aliases),
+		match = spec.match,
+		discover = spec.discover,
+		resolve = spec.resolve,
+	}
 end
 
 return V

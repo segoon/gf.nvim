@@ -20,7 +20,9 @@ local validate = require("gf.validate")
 ---@field desc string
 ---@field name string
 ---@field filetypes? string[]
----@field match string|fun(ctx:gf.Context):gf.Result
+---@field discover? gf.Discover
+---@field resolve? gf.Resolve
+---@field match? string|fun(ctx:gf.Context):gf.Result
 
 ---@class gf.Selector
 ---@field buffer integer
@@ -35,7 +37,9 @@ local validate = require("gf.validate")
 ---@field basenames? table<string,string> Exact basenames mapped to declared filetypes.
 ---@field desc string
 ---@field filetypes string[]
----@field match string|fun(ctx:gf.Context):gf.Result
+---@field discover? gf.Discover
+---@field resolve? gf.Resolve
+---@field match? string|fun(ctx:gf.Context):gf.Result
 
 ---@type table<string,gf.Matcher>
 local providers = {}
@@ -174,25 +178,103 @@ function M._health_snapshot()
 	return { matchers = matchers, filetypes = filetypes, buffers = buffers }
 end
 
----Follow the reference at the cursor with the effective matcher sequence.
-function M.gf()
+local keys = { file = "gf", tag = "<C-]>", link = "gx" }
+
+---@param buf integer
+---@param key string
+---@param prior table?
+local function restore(buf, key, prior)
+	vim.keymap.del("n", key, { buffer = buf })
+	if prior then
+		api.nvim_buf_call(buf, function()
+			vim.fn.mapset("n", false, prior)
+		end)
+	end
+end
+
+---@param ctx gf.Context
+---@param key string
+local function fallback(ctx, key)
+	local state = (ownership[ctx.bufnr] or {})[key]
+	local count = ctx.count > 0 and tostring(ctx.count) or ""
+	local command = count .. vim.keycode(key)
+	if not state then
+		vim.cmd.normal({ command, bang = true })
+		return
+	end
+	restore(ctx.bufnr, key, state.prior)
+	local ok, err = pcall(vim.cmd.normal, { command })
+	if api.nvim_buf_is_valid(ctx.bufnr) and (ownership[ctx.bufnr] or {})[key] == state then
+		vim.keymap.set("n", key, state.callback, { buffer = ctx.bufnr, desc = "Follow project reference" })
+	end
+	if not ok then
+		error(err, 0)
+	end
+end
+
+---@param kind gf.Kind
+function M.follow(kind)
 	require("gf.parsers").begin()
 	refresh()
 	local ctx = require("gf.context")()
+	local ranges = require("gf.range")
+	local row, col = ctx.line - 1, ctx.col - 1
+	local query = ranges.new(ctx.bufnr, row, col, row, col + 1)
+	local selected
 	for _, name in ipairs(active[ctx.bufnr] or {}) do
-		local callback = providers[name].match
-		if type(callback) == "string" then
-			local ok, loaded = pcall(require, callback)
-			if not ok or type(loaded) ~= "function" then
-				validate.fail("gf", name, callback, "Use a module exporting a matcher function. " .. tostring(loaded))
+		local provider = providers[name]
+		local result
+		if provider.discover then
+			for _, ref in ipairs(provider.discover(query)) do
+				if ranges.contains(ref.range, row, col) and ref.range.buf == ctx.bufnr then
+					selected = selected or ref.kind
+					if kind ~= selected then
+						break
+					end
+					if ref.kind == selected then
+						result = provider.resolve(ctx, ref)
+						break
+					end
+				end
 			end
-			callback = loaded
+		elseif kind == "file" and not selected then
+			local callback = provider.match
+			if type(callback) == "string" then
+				local ok, loaded = pcall(require, callback)
+				if not ok or type(loaded) ~= "function" then
+					validate.fail(
+						"gf",
+						name,
+						callback,
+						"Use a module exporting a matcher function. " .. tostring(loaded)
+					)
+				end
+				callback = loaded
+			end
+			result = callback(ctx)
 		end
-		if require("gf.navigation").follow(name, callback(ctx)) then
+		if result and require("gf.navigation").follow(name, result) then
+			if
+				kind == "tag"
+				and (
+					api.nvim_win_get_buf(ctx.winid) ~= ctx.bufnr
+					or not vim.deep_equal(api.nvim_win_get_cursor(ctx.winid), { ctx.line, col })
+				)
+			then
+				vim.fn.settagstack(
+					ctx.winid,
+					{ items = { { tagname = ctx.line_content, from = { ctx.bufnr, ctx.line, ctx.col, 0 } } } },
+					"t"
+				)
+			end
 			return
 		end
 	end
-	vim.cmd("normal! " .. (ctx.count > 0 and tostring(ctx.count) or "") .. "gf")
+	fallback(ctx, keys[kind])
+end
+
+function M.gf()
+	M.follow("file")
 end
 
 ---@param buf integer
@@ -202,43 +284,28 @@ local function reconcile(buf)
 	end
 	local list, explicit = resolve(buf)
 	active[buf] = list
-	local state = ownership[buf]
-	if #list == 0 and not state then
-		return
-	end
-	local current
+	local states = ownership[buf] or {}
+	ownership[buf] = states
+	local mappings = {}
 	for _, map in ipairs(api.nvim_buf_get_keymap(buf, "n")) do
-		if map.lhs == "gf" then
-			current = map
-			break
-		end
+		mappings[vim.keycode(map.lhs)] = map
 	end
-	if state and current and current.callback == state.callback then
-		if #list > 0 and (not state.prior or explicit) then
-			return
+	for kind, key in pairs(keys) do
+		local state, current = states[key], mappings[vim.keycode(key)]
+		if state then
+			if #list == 0 or (state.prior and not explicit) then
+				if current and current.callback == state.callback then
+					restore(buf, key, state.prior)
+				end
+				states[key] = nil
+			end
+		elseif #list > 0 and (not current or explicit) then
+			local callback = function()
+				M.follow(kind)
+			end
+			vim.keymap.set("n", key, callback, { buffer = buf, desc = "Follow project reference" })
+			states[key] = { callback = callback, prior = current }
 		end
-		vim.keymap.del("n", "gf", { buffer = buf })
-		if state.prior then
-			api.nvim_buf_call(buf, function()
-				vim.fn.mapset("n", false, state.prior)
-			end)
-		end
-		ownership[buf] = nil
-		return
-	end
-	if state then
-		-- A later user mapping or unmap takes precedence for this activation.
-		if #list == 0 then
-			ownership[buf] = nil
-		end
-		return
-	end
-	if #list > 0 and (not current or explicit) then
-		local callback = function()
-			M.gf()
-		end
-		vim.keymap.set("n", "gf", callback, { buffer = buf, desc = "Follow project reference" })
-		ownership[buf] = { callback = callback, prior = current }
 	end
 end
 
@@ -293,7 +360,11 @@ end
 ---@param spec gf.Registration
 function M.register_matcher(spec)
 	local op = "register_matcher"
-	validate.options(op, spec, { name = true, desc = true, filetypes = true, basenames = true, match = true })
+	validate.options(
+		op,
+		spec,
+		{ name = true, desc = true, filetypes = true, basenames = true, discover = true, resolve = true, match = true }
+	)
 	if not validate.text(spec.name) then
 		validate.fail(op, "name", spec.name, "Supply a stable matcher name.")
 	end
@@ -365,6 +436,8 @@ function M.matchers(opts)
 				filetypes = vim.list_slice(provider.filetypes),
 				basenames = vim.deepcopy(provider.basenames),
 				match = provider.match,
+				discover = provider.discover,
+				resolve = provider.resolve,
 			}
 		end
 	end

@@ -132,6 +132,12 @@ only, pass { filetypes = {} } to setup().
 
 MATCHER CALLBACKS                                         *gf.nvim-matcher-api*
 
+Typed matchers expose discover(range) and resolve(ctx, ref). Discovery returns
+a list of {kind, range} candidates intersecting the request. Both ranges use
+buf, start_row, start_col, end_row and end_col, with zero-based lines and
+byte columns and an exclusive end. The returned span covers the complete
+reference. Resolve receives the original keypress context on activation.
+
 ctx.bufnr, ctx.winid and ctx.count identify the invocation. ctx.line is the
 one-based line number, ctx.col the one-based byte column and ctx.line_content
 the line text without its newline. ctx.filename holds the buffer name at dispatch
