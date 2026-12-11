@@ -7,32 +7,99 @@ local options, discover
 local cache = {}
 local scheduled = false
 
----@class gf.Decorations
----@field highlight? vim.api.keyset.highlight
----@field virtual_text? table<gf.Kind,string>|false
+---@class gf.VirtualTextStyle
+---@field text? string
+---@field highlight? vim.api.keyset.highlight|false
 
----Validate suffixes before applying the native style to the live group.
----@param opts gf.Options
----@return gf.Decorations?
-function M.configure(opts)
-	local suffixes = opts.virtual_text
-	if suffixes ~= nil and suffixes ~= false then
-		validate.options("setup.virtual_text", suffixes, { file = true, tag = true, link = true })
-		for kind, suffix in pairs(suffixes) do
-			if type(suffix) ~= "string" or suffix:find("[%c]") then
-				validate.fail("setup.virtual_text", kind, suffix, "Use a single-line suffix.")
-			end
-		end
-	end
-	if opts.highlight ~= nil then
-		local ok, err = pcall(api.nvim_set_hl, 0, "GfReference", opts.highlight)
-		if not ok then
-			validate.fail("setup", "highlight", opts.highlight, tostring(err))
-		end
-	elseif not suffixes or not next(suffixes) then
+---@class gf.ReferenceStyle
+---@field highlight? vim.api.keyset.highlight|false
+---@field virtual_text? gf.VirtualTextStyle|boolean
+
+---@alias gf.StyleConfig table<gf.Kind|"all", gf.ReferenceStyle>
+
+---@class gf.ResolvedStyle
+---@field span? string
+---@field suffix? string
+---@field hint? string
+
+---@alias gf.Decorations table<gf.Kind,gf.ResolvedStyle>
+
+local symbols = { file = " 🗎", tag = " ⌖", link = " ↗" }
+local validation_ns = api.nvim_create_namespace("gf.style.validation")
+
+---@param path string
+---@param value vim.api.keyset.highlight|false|nil
+local function check_highlight(path, value)
+	if value == nil or value == false then
 		return
 	end
-	return { highlight = opts.highlight, virtual_text = vim.deepcopy(suffixes) }
+	local ok, err = pcall(api.nvim_set_hl, validation_ns, "GfStyleCheck", value)
+	if not ok then
+		validate.fail(path, "highlight", value, tostring(err))
+	end
+end
+
+---@param override any
+---@param default any
+---@return any
+local function inherit(override, default)
+	if override == nil then
+		return default
+	end
+	return override
+end
+
+---@param style gf.StyleConfig?
+---@return gf.Decorations?
+function M.configure(style)
+	if style == nil then
+		return
+	end
+	validate.options("setup.style", style, { all = true, file = true, tag = true, link = true })
+	for kind, branch in pairs(style) do
+		local path = "setup.style." .. kind
+		validate.options(path, branch, { highlight = true, virtual_text = true })
+		check_highlight(path, branch.highlight)
+		local vt = branch.virtual_text
+		if vt ~= nil and type(vt) ~= "boolean" then
+			path = path .. ".virtual_text"
+			validate.options(path, vt, { text = true, highlight = true })
+			if vt.text ~= nil and (type(vt.text) ~= "string" or vt.text:find("[%c]")) then
+				validate.fail(path, "text", vt.text, "Use a single-line suffix.")
+			end
+			check_highlight(path, vt.highlight)
+		end
+	end
+
+	local all, resolved = style.all or {}, {}
+	local shared = type(all.virtual_text) == "table" and all.virtual_text or {}
+	for kind, symbol in pairs(symbols) do
+		local branch = style[kind] or {}
+		local group = "GfReference" .. kind:gsub("^%l", string.upper)
+		local span = inherit(branch.highlight, all.highlight)
+		local effective = {}
+		if span then
+			api.nvim_set_hl(0, group, span)
+			effective.span = group
+		end
+		if inherit(branch.virtual_text, all.virtual_text) then
+			local vt = type(branch.virtual_text) == "table" and branch.virtual_text or {}
+			effective.suffix = vt.text or shared.text or symbol
+			local hint = inherit(vt.highlight, shared.highlight)
+			if hint == nil then
+				effective.hint = "GfReferenceHint"
+			elseif hint then
+				effective.hint = group .. "Hint"
+				api.nvim_set_hl(0, effective.hint, hint)
+			end
+		end
+		if effective.span or (effective.suffix and effective.suffix ~= "") then
+			resolved[kind] = effective
+		end
+	end
+	if next(resolved) then
+		return resolved
+	end
 end
 
 ---@param buf integer
@@ -46,28 +113,32 @@ end
 ---@param state table
 ---@param ref gf.Reference
 local function render(state, ref)
+	local style = options[ref.kind]
+	if not style then
+		return
+	end
 	local span = ref.range
 	local id = table.concat({ span.start_row, span.start_col, span.end_row, span.end_col }, ",")
 	if state.spans[id] then
 		return
 	end
 	state.spans[id] = true
-	if options.highlight then
+	if style.span then
 		api.nvim_buf_set_extmark(span.buf, ns, span.start_row, span.start_col, {
 			end_row = span.end_row,
 			end_col = span.end_col,
-			hl_group = "GfReference",
+			hl_group = style.span,
 			priority = 100,
 		})
 	end
-	local suffix = options.virtual_text and options.virtual_text[ref.kind]
+	local suffix = style.suffix
 	if suffix and suffix ~= "" then
 		api.nvim_buf_set_extmark(
 			span.buf,
 			ns,
 			span.end_row,
 			span.end_col,
-			{ virt_text = { { suffix, "GfReferenceHint" } }, virt_text_pos = "inline" }
+			{ virt_text = { { suffix, style.hint } }, virt_text_pos = "inline" }
 		)
 	end
 end

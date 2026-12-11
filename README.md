@@ -48,16 +48,34 @@ Already installed grammars work independently of the installer.
 
 Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
 
-Set `highlight` to a Neovim highlight definition (`vim.api.keyset.highlight`). Use `virtual_text` independently to append a suffix for each reference kind. Both options are off by default.
+Reference hints are off by default. Enable inline symbols for files (🗎), tags (⌖)
+and links (↗) with one setting.
+
+```lua
+require("gf").setup({ style = { all = { virtual_text = true } } })
+```
+
+Each kind inherits its span highlight, suffix text and suffix highlight from all.
+A highlight table replaces the whole inherited definition. For example, tags
+can show only a suffix while links use the Underlined highlight group.
 
 ```lua
 require("gf").setup({
-  highlight = { underdotted = true, sp = "#7aa2f7" },
-  virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
+  style = {
+    all = {
+      highlight = { underdotted = true },
+      virtual_text = { highlight = { link = "Comment" } },
+    },
+    file = { virtual_text = { text = " 🗎" } },
+    tag = { highlight = false },
+    link = { highlight = { link = "Underlined" } },
+  },
 })
 ```
 
-To migrate from `references = true`, use `highlight = { underline = true }`. Move `references.virtual_text` to the top level and remove any gutter sign setting.
+Set virtual_text to false to hide a suffix. Custom text is single-line and
+includes any desired spacing. Set virtual_text.highlight to false for an
+unstyled suffix.
 
 Hints cover visible text plus a small margin. For hints immediately on opening a buffer, use ordinary setup or a lazy.nvim filetype trigger such as `ft = { "yaml", "json" }`.
 
