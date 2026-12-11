@@ -46,34 +46,49 @@ With decoration enabled the plugin SHALL discover visible ranges plus a small ma
 
 ### Requirement: Configure visual hints
 
-Setup SHALL accept independent top-level options for exact-span `highlight` using `vim.api.keyset.highlight` and inline `virtual_text` using per-kind UTF-8 suffixes. Both SHALL be opt-in. The plugin SHALL remove gutter sign rendering and reject the retired `references` and `sign` options. Invalid setup SHALL preserve the previous active configuration and its decorations.
+Setup SHALL accept decorations only under `style`, with shared defaults in `all` and overrides in `file`, `tag` and `link`. Span highlight, suffix text and suffix highlight SHALL inherit independently. Each explicit native highlight definition SHALL replace the inherited definition in full. Decorations SHALL be opt-in. Invalid setup SHALL preserve the previous active configuration and decorations.
 
 #### Scenario: Two candidates on a line
 
-- **WHEN** a file and a tag share a line and both highlight and per-kind suffixes are configured
-- **THEN** both spans use the chosen style, each suffix follows its own span, and the plugin adds no gutter sign.
+- **WHEN** a file and tag share a line with shared suffixes enabled, and the tag overrides its span highlight
+- **THEN** each uses its effective highlight and its own inline suffix after its exact span, without a gutter sign.
 
 #### Scenario: Disabled decorations
 
-- **WHEN** both options are omitted
-- **THEN** previous plugin marks are cleared, opening and scrolling perform no background discovery, and typed navigation still works.
+- **WHEN** setup omits style or disables every effective decoration
+- **THEN** previous plugin marks clear, opening and scrolling perform no background discovery, and typed navigation still works.
 
 #### Scenario: Native highlight attributes
 
-- **WHEN** setup specifies `highlight = { underdotted = true, sp = "#7aa2f7" }`
-- **THEN** each reference span uses that highlight definition, with no suffix unless configured.
+- **WHEN** style.all.highlight specifies a dotted underline and special color
+- **THEN** each span uses that native definition and suffixes appear only if enabled.
 
 #### Scenario: Suffixes alone
 
-- **WHEN** only `virtual_text = { link = "↗" }` is supplied
-- **THEN** link candidates get an inline suffix and no span gets a plugin highlight.
+- **WHEN** only style.link.virtual_text is true
+- **THEN** links receive the default link suffix and all spans retain their normal highlighting.
 
 #### Scenario: Reconfigure the style
 
-- **WHEN** setup changes an explicit dotted underline to `{ link = "Underlined" }`
-- **THEN** visible reference spans use the linked group according to Neovim highlight semantics.
+- **WHEN** a link overrides a shared dotted underline with a highlight definition linking to Underlined
+- **THEN** visible links use the linked group and other kinds retain the shared underline.
 
 #### Scenario: Invalid configuration
 
-- **WHEN** the user supplies a retired option, an invalid highlight field, or an invalid suffix
-- **THEN** setup reports the configuration error and previously configured hints remain effective.
+- **WHEN** setup receives an unknown key, invalid native highlight or multiline suffix
+- **THEN** it reports the invalid option and preserves the previous visible hints.
+
+#### Scenario: Built-in symbols
+
+- **WHEN** style.all.virtual_text is true
+- **THEN** file, tag and link suffixes are respectively `" 🗎"`, `" ⌖"` and `" ↗"`, each beginning with one space.
+
+#### Scenario: Override suffix text independently
+
+- **WHEN** all.virtual_text sets a suffix highlight and file.virtual_text sets only text
+- **THEN** files display the supplied text verbatim using the shared suffix highlight, and other kinds display their built-in symbols with that highlight.
+
+#### Scenario: Disable individual effects
+
+- **WHEN** shared spans and suffixes are enabled, file.highlight is false, tag.virtual_text is false, and link.virtual_text.highlight is false
+- **THEN** files show only their suffix, tags show only their span highlight, and links keep both hints with no custom suffix highlight.
