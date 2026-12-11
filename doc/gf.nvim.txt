@@ -54,14 +54,17 @@ Use gf for files (including local schema pointers), CTRL-] for named
 declarations, and gx for provider-owned links. CTRL-T returns from a tag jump.
 Each unhandled key delegates to its ordinary mapping or native behavior.
 
-Set references = true to underline candidates. To combine styles: >lua
+The highlight option accepts the style table used by |nvim_set_hl()|.
+Set virtual_text independently for inline suffixes. Both are opt-in. >lua
 
-    require("gf").setup({ references = {
-      underline = true,
+    require("gf").setup({
+      highlight = { underdotted = true, sp = "#7aa2f7" },
       virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
-      sign = "·",
-    } })
+    })
 <
+To migrate references = true, use highlight = { underline = true }.
+Move references.virtual_text to the top level and remove the sign setting.
+
 Hints follow visible ranges on scroll, jump and edit. Discovery can recognize
 a candidate before its destination is known. To show hints on opening a file,
 use ordinary setup or lazy.nvim filetype loading (e.g. ft = { "yaml" }).

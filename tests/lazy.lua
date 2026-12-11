@@ -94,7 +94,7 @@ elseif mode == "tag" then
 elseif mode == "filetype" then
 	plugin.keys = nil
 	plugin.ft = { "cmake" }
-	plugin.opts.references = true
+	plugin.opts.highlight = { underdotted = true }
 	vim.bo.filetype = ""
 end
 require("lazy").setup({

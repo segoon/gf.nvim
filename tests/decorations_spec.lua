@@ -36,26 +36,43 @@ describe("Reference decorations", function()
 			end,
 		})
 	end)
-	it("validates styles atomically and renders exact spans, suffixes and one sign", function()
+	it("validates setup before changing the active style or marks", function()
 		gf.setup()
 		vim.wait(30)
-		assert(vim.deep_equal(0, #calls))
-		gf.setup({ references = true })
+		assert(#calls == 0)
+		gf.setup({ highlight = { underdotted = true, sp = "#7aa2f7" } })
 		wait_for(function()
 			return #marks() == 2
 		end)
-		assert(not pcall(gf.setup, { references = { sign = "wide" } }))
-		assert(vim.deep_equal(2, #marks()))
-		gf.setup({ references = { virtual_text = { file = "ᵍᶠ", tag = "⌃]" }, sign = "·" } })
+		local group = { name = "GfReference" }
+		local style = api.nvim_get_hl(0, group)
+		assert(style.underdotted and style.sp == 0x7aa2f7)
+		local prior = marks()
+		for _, opts in ipairs({
+			{ references = true },
+			{ sign = "·" },
+			{ highlight = true },
+			{ highlight = { unknown = true } },
+			{ highlight = { bold = true }, virtual_text = { file = "a\nb" } },
+			{ highlight = { italic = true }, missing_parsers = "unknown" },
+		}) do
+			assert(not pcall(gf.setup, opts))
+			assert(vim.deep_equal(prior, marks()))
+			assert(vim.deep_equal(style, api.nvim_get_hl(0, group)))
+		end
+	end)
+	it("renders linked spans and independent inline suffixes", function()
+		local suffixes = { file = "ᵍᶠ", tag = "⌃]" }
+		gf.setup({ highlight = { underdotted = true } })
+		gf.setup({ highlight = { link = "Underlined" }, virtual_text = suffixes })
 		wait_for(function()
-			return #marks() == 5
+			return #marks() == 4
 		end)
-		local signs, ends, suffix = 0, {}, {}
+		assert(api.nvim_get_hl(0, { name = "GfReference" }).link == "Underlined")
+		local ends, suffix = {}, {}
 		for _, m in ipairs(marks()) do
 			local opts = m[4]
-			if opts.sign_text then
-				signs = signs + 1
-			end
+			assert(not opts.sign_text)
 			if opts.hl_group then
 				ends[m[3]] = opts.end_col
 			end
@@ -63,11 +80,17 @@ describe("Reference decorations", function()
 				suffix[m[3]] = opts.virt_text[1][1]
 			end
 		end
-		assert(vim.deep_equal(1, signs))
 		assert(vim.deep_equal({ [0] = 5, [6] = 10 }, ends))
 		assert(vim.deep_equal({ [5] = "ᵍᶠ", [10] = "⌃]" }, suffix))
-		gf.setup({ references = false })
-		assert(vim.deep_equal({}, marks()))
+		gf.setup({ virtual_text = suffixes })
+		wait_for(function()
+			return #marks() == 2
+		end)
+		for _, m in ipairs(marks()) do
+			assert(m[4].virt_text and not m[4].hl_group)
+		end
+		gf.setup()
+		assert(#marks() == 0)
 	end)
 	it("shares viewport coverage and refreshes edited splits without an idle crawl", function()
 		local lines = {}
@@ -75,7 +98,7 @@ describe("Reference decorations", function()
 			lines[i] = "first next"
 		end
 		api.nvim_buf_set_lines(buf, 0, -1, false, lines)
-		gf.setup({ references = true })
+		gf.setup({ highlight = { underline = true } })
 		wait_for(function()
 			return #calls > 0
 		end)

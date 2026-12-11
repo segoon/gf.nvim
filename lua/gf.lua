@@ -29,8 +29,7 @@ local validate = require("gf.validate")
 ---@field name? string
 ---@field filetype? string
 
----@class gf.Options
----@field references? boolean|gf.Decorations
+---@class gf.Options: gf.Decorations
 ---@field missing_parsers? gf.MissingParsers
 ---@field filetypes? string[]
 
@@ -520,11 +519,13 @@ function M.setup(opts)
 	if opts == nil then
 		opts = {}
 	end
-	validate.options("setup", opts, { filetypes = true, missing_parsers = true, references = true })
+	validate.options("setup", opts, { filetypes = true, missing_parsers = true, highlight = true, virtual_text = true })
 	local decorations = require("gf.decorations")
-	local settings = decorations.options(opts.references)
 	local types = validate.filetypes("setup", opts.filetypes)
-	require("gf.parsers").setup(opts.missing_parsers)
+	local parsers = require("gf.parsers")
+	parsers.validate(opts.missing_parsers)
+	local settings = decorations.configure(opts)
+	parsers.setup(opts.missing_parsers)
 	refresh()
 	enabled_types = types
 	decorations.setup(settings, function(query)

@@ -48,17 +48,16 @@ Already installed grammars work independently of the installer.
 
 Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
 
-Enable underlines with `references = true`. For inline suffixes and a gutter sign, configure the styles independently:
+Set `highlight` to a Neovim highlight definition (`vim.api.keyset.highlight`). Use `virtual_text` independently to append a suffix for each reference kind. Both options are off by default.
 
 ```lua
 require("gf").setup({
-  references = {
-    underline = true,
-    virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
-    sign = "·",
-  },
+  highlight = { underdotted = true, sp = "#7aa2f7" },
+  virtual_text = { file = "ᵍᶠ", tag = "⌃]", link = "↗" },
 })
 ```
+
+To migrate from `references = true`, use `highlight = { underline = true }`. Move `references.virtual_text` to the top level and remove any gutter sign setting.
 
 Hints cover visible text plus a small margin. For hints immediately on opening a buffer, use ordinary setup or a lazy.nvim filetype trigger such as `ft = { "yaml", "json" }`.
 

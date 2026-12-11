@@ -54,10 +54,14 @@ function M.ensure(lang, during_setup)
 end
 
 ---@param value gf.MissingParsers?
-function M.setup(value)
+function M.validate(value)
 	if value ~= nil and not vim.tbl_contains({ "ignore", "hint", "lazy_install", "install" }, value) then
 		require("gf.validate").fail("setup", "missing_parsers", value, "Use ignore, hint, lazy_install or install.")
 	end
+end
+
+---@param value gf.MissingParsers? Validated policy.
+function M.setup(value)
 	policy = value or "ignore"
 	M.begin()
 	if policy == "install" then
