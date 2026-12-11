@@ -70,28 +70,44 @@ describe("a.yaml web navigation", function()
 			root,
 			"a.yaml",
 			[[ci:
-  secret: sec-ci
+  secret: sec-01cm72hgfzjncwh93xyjx51m2v
 nested:
-  tokens: ['sec-one', "sec-a/b"]
+  tokens: ['sec-01cm72hgfzjncwh93xyjx51m2v', "sec-01cm72hgfzjncwh93xyjx51m2/"]
 sec-key: prefix-sec-no # sec-comment
 block: >-
   sec-multi
   line
 arcanum:
   review:
-    groups: [{roles: [sec-role]}]
-escaped: "sec-a\nb"]]
+    groups: [{roles: [sec-01cm72hgfzjncwh93xyjx51m2v]}]
+escaped: "sec-a\nb"
+short: sec-example
+long: sec-01cm72hgfzjncwh93xyjx51m2v0
+letter: sec-01cm72hgfzjncwh93xyjx51m2i
+upper: SEC-01CM72HGFZJNCWH93XYJX51M2V
+]]
 		)
-		f.select(path, 2, "sec-ci")
+		f.select(path, 2, "sec-01cm72hgfzjncwh93xyjx51m2v")
 		local base = "https://yav.yandex-team.ru/secret/"
-		check(2, "sec-ci", base .. "sec-ci")
-		check(4, "sec-one", base .. "sec-one")
-		check(4, "sec-a/b", base .. "sec-a%2Fb")
+		check(2, "sec-01cm72hgfzjncwh93xyjx51m2v", base .. "sec-01cm72hgfzjncwh93xyjx51m2v")
+		check(4, "sec-01cm72hgfzjncwh93xyjx51m2v", base .. "sec-01cm72hgfzjncwh93xyjx51m2v")
+		check(4, "sec-01cm72hgfzjncwh93xyjx51m2/")
 		check(5, "sec-key")
 		check(5, "prefix-sec-no")
 		check(5, "sec-comment")
 		check(7, "sec-multi")
-		check(11, "sec-role", base .. "sec-role")
+		check(11, "sec-01cm72hgfzjncwh93xyjx51m2v", base .. "sec-01cm72hgfzjncwh93xyjx51m2v")
 		check(12, "sec-a")
+		check(13, "sec-example")
+		check(14, "sec-01cm72hgfzjncwh93xyjx51m2v0")
+		check(15, "sec-01cm72hgfzjncwh93xyjx51m2i")
+		check(16, "SEC-01CM72HGFZJNCWH93XYJX51M2V")
+		local job = f.write(
+			root,
+			"project/a.yaml",
+			"ci:\n  flows:\n    main:\n      jobs:\n        build:\n          task: sec-example"
+		)
+		f.select(job, 6, "sec-example")
+		check(6, "sec-example")
 	end)
 end)

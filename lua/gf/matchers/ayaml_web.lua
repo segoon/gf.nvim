@@ -97,10 +97,10 @@ return {
 			if
 				not s.key
 				and span.start_row == span.end_row
-				and s.value:match("^sec%-")
-				and not s.value:find("[\r\n]")
+				and #s.value == 30 -- sec- followed by a 26-character YAV ULID
+				and s.value:match("^sec%-[0-7][0-9abcdefghjkmnpqrstvwxyz]+$")
 			then
-				url = "https://yav.yandex-team.ru/secret/" .. component(s.value)
+				url = "https://yav.yandex-team.ru/secret/" .. s.value
 			end
 			if url then
 				refs[#refs + 1] = { kind = "link", range = span, url = url }

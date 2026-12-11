@@ -43,12 +43,12 @@ In `arcanum.review.groups[].roles`, `gx` SHALL open the selected role at `https:
 
 ### Requirement: YAV secret link
 
-For any single-line YAML string value starting with `sec-`, `gx` SHALL open the decoded value as one path segment below `https://yav.yandex-team.ru/secret/`. This applies throughout the document independently of service or repository context.
+For any single-line YAML string value matching a complete YAV secret ID (`sec-` followed by a canonical 26-character lowercase ULID), `gx` SHALL open the decoded value as one path segment below `https://yav.yandex-team.ru/secret/`. This applies throughout the document independently of service or repository context.
 
 #### Scenario: Mapping value or sequence item
 
-- **WHEN** the cursor selects `sec-example` as a plain, single-quoted or double-quoted value of `ci.secret`, another mapping value, or a sequence item
-- **THEN** the browser opens `https://yav.yandex-team.ru/secret/sec-example`.
+- **WHEN** the cursor selects `sec-01cm72hgfzjncwh93xyjx51m2v` as a plain, single-quoted or double-quoted value of `ci.secret`, another mapping value, or a sequence item
+- **THEN** the browser opens `https://yav.yandex-team.ru/secret/sec-01cm72hgfzjncwh93xyjx51m2v`.
 
 ### Requirement: Recognition boundaries
 

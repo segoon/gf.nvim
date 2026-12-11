@@ -50,7 +50,7 @@ Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` o
 
 In `a.yaml`, use `gx` on the root `ci` key for the service page or on a `ci.actions` entry key for its launches page.
 On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
-Use `gx` on any single-line secret value, such as `token: sec-example`, to open its YAV page.
+Use `gx` on a single-line YAV secret ID, such as `token: sec-01cm72hgfzjncwh93xyjx51m2v`, to open its YAV page.
 
 Reference hints are off by default. Enable inline symbols for files (🗎), tags (⌖)
 and links (↗) with one setting.
