@@ -6,6 +6,7 @@ end
 vim.opt.runtimepath:prepend(".")
 vim.opt.runtimepath:prepend(plenary)
 vim.opt.swapfile = false
+vim.opt.shadafile = "NONE"
 
 -- Plenary invokes workers with -c, before OptionSet starts firing.
 local busted = require("plenary.busted")
