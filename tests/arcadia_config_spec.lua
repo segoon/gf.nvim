@@ -74,6 +74,18 @@ describe("Arcadia configuration fields", function()
 				},
 				{
 					"clownductor_service_info.yaml",
+					"service: {clownductor_project: 'white_nights'}",
+					"white_nights",
+					"https://uplatform.tplatform.yandex-team.ru/services-catalog/project/white_nights/general",
+				},
+				{
+					"clownductor_service_info.yaml",
+					"aliases: [{clownductor_project: 'white_nights'}]",
+					"white_nights",
+					"https://uplatform.tplatform.yandex-team.ru/services-catalog/project/white_nights/general",
+				},
+				{
+					"clownductor_service_info.yaml",
 					"duty: {abc_slug: my-team}",
 					"my-team",
 					"https://abc.yandex-team.ru/services/my-team",

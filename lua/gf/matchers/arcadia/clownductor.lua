@@ -8,7 +8,10 @@ return {
 		if s.key then
 			return
 		end
-		if is(s.path, "clownductor_project") and s.value:match("^[%w][%w_%-]*$") then
+		local project = is(s.path, "clownductor_project")
+			or is(s.path, "service/clownductor_project")
+			or is(s.path, "aliases/#/clownductor_project")
+		if project and s.value:match("^[%w][%w_%-]*$") then
 			return "url",
 				"https://uplatform.tplatform.yandex-team.ru/services-catalog/project/" .. s.value .. "/general"
 		end
