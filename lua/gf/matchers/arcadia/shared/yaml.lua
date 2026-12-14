@@ -5,9 +5,10 @@ local M = {}
 ---@class gf.ArcadiaReference: gf.Reference
 ---@field base string
 ---@field value string
+---@field deferred? gf.DeferredUrl
 ---@field origin? string Checkout-relative filename required by the format.
 
----@alias gf.ArcadiaField fun(s:gf.ScalarSelection,buf:integer,filename:string): string?, string?, string?
+---@alias gf.ArcadiaField fun(s:gf.ScalarSelection,buf:integer,filename:string): string?, string?, string?, gf.DeferredUrl?
 
 ---@param basename string
 ---@param field gf.ArcadiaField
@@ -21,20 +22,21 @@ function M.discover(basename, field, valid)
 			return refs
 		end
 		for _, entry in ipairs(yaml.selections_in(range)) do
-			local base, value, origin = field(entry.selection, range.buf, filename)
+			local base, value, origin, deferred = field(entry.selection, range.buf, filename)
 			if
 				base
 				and value
 				and (not origin or vim.endswith(filename, "/" .. origin))
 				and (valid or M.valid)(base, value)
 			then
-				local link = base == "url" or base == "abc"
+				local link = base == "url" or base == "abc" or deferred ~= nil
 				refs[#refs + 1] = {
 					kind = link and "link" or "file",
 					range = entry.range,
 					base = base,
 					value = value,
 					origin = origin,
+					deferred = deferred,
 				}
 			end
 		end
@@ -61,6 +63,9 @@ end
 function M.resolve(ctx, ref)
 	if not ref or not ctx.filename then
 		return {}
+	end
+	if ref.deferred then
+		return ref.deferred
 	end
 	local base, v = ref.base, ref.value
 	if base == "abc" then

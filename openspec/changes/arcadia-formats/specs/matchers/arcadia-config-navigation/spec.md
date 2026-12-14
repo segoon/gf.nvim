@@ -73,3 +73,12 @@ Each new matcher SHALL advertise precise spans for eligible references and silen
 #### Scenario: Discovery and selection agree
 - **WHEN** a recipe entry contains a quoted source key and a destination value
 - **THEN** its navigation hint covers only the source key content and gf on that span follows the same source.
+
+
+### Requirement: Resolve Clownductor database links
+
+The plugin SHALL open the logical database in IDP for uplatform_db_name and the YC cluster overview for clusters[].cluster_name.
+
+#### Scenario: Look up a cluster on activation
+- **WHEN** gx follows an MDB cluster name
+- **THEN** it queries UPlatform for that service and exact cluster name and opens the destination only for a unique matching database type and cluster.

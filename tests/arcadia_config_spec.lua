@@ -61,6 +61,71 @@ describe("Arcadia configuration fields", function()
 		f.select(src, 1, "output")
 		f.declines("recipe_config")
 	end)
+	it("resolves database links from their owning service and MDB entry", function()
+		local src = f.write(
+			root,
+			"authproxy-manager/uplatform/clownductor_service_info.yaml",
+			table.concat({
+				"service:",
+				"  mdb:",
+				"    - uplatform_db_name: authproxy_manager__pgaas",
+				"      db_type: pgaas",
+				"      clusters: [{cluster_name: stable_authproxy_manager}]",
+				"aliases:",
+				"  - name: other",
+				"    mdb: [{db_type: redis, uplatform_db_name: other_db}]",
+			}, "\n")
+		)
+		local system, open, opened, calls = vim.system, vim.ui.open, nil, 0
+		local ok, err = pcall(function()
+			vim.system = function(args, opts, callback)
+				calls = calls + 1
+				assert(args[8] == "authproxy-manager")
+				assert(args[14] == "stable_authproxy_manager")
+				assert(opts.cwd == vim.fs.dirname(src))
+				local cluster =
+					{ cluster_name = args[14], db_type = "pgaas", folder_id = "folder", mdb_cluster_id = "cluster" }
+				callback({
+					code = 0,
+					stdout = vim.json.encode({
+						dependencies = calls == 1
+								and { { provider_dependency_attributes = { mdb_cluster = cluster } } }
+							or { {}, {} },
+					}),
+				})
+			end
+			vim.ui.open = function(url)
+				opened = url
+				return {}
+			end
+			f.select(src, 3, "authproxy_manager")
+			vim.cmd.normal("gx")
+			assert(
+				opened
+					== "https://idp.yandex-team.ru/applications/techplatform-authproxy-manager/databases/db/authproxy_manager__pgaas?type=pgaas"
+			)
+			f.select(src, 8, "other_db")
+			vim.cmd.normal("gx")
+			assert(
+				opened == "https://idp.yandex-team.ru/applications/techplatform-other/databases/db/other_db?type=redis"
+			)
+			assert(calls == 0)
+			f.select(src, 5, "stable_authproxy_manager")
+			vim.cmd.normal("gx")
+			assert(vim.wait(1000, function()
+				return opened == "https://yc.yandex-team.ru/folders/folder/managed-postgresql/cluster/cluster/overview"
+			end))
+			assert(calls == 1)
+			opened = nil
+			vim.cmd.normal("gx")
+			assert(vim.wait(1000, function()
+				return vim.v.errmsg:find("unique MDB cluster", 1, true) ~= nil
+			end))
+			assert(calls == 2 and opened == nil)
+		end)
+		vim.system, vim.ui.open = system, open
+		assert(ok, err)
+	end)
 	it("opens the selected URL", function()
 		local saved = vim.ui.open
 		local ok, err = pcall(function()

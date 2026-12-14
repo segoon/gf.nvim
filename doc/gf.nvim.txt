@@ -192,6 +192,8 @@ to obtain its directory. Replace old boolean/nil returns with:
     { path = path }                  Open the literal file or directory with :edit.
     { path = path, line = 8, col = 2 } Open at a one-based byte position.
     { url = url }                    Pass the complete URL to vim.ui.open().
+    { resolve_url = function(done) }  Resolve asynchronously and call
+                                     done(url) or done(nil, error_message).
 
 A line alone selects its first column. Missing files report E447 at the
 original location. When all providers decline, native gf gets the count.
@@ -348,7 +350,11 @@ CLOWNDUCTOR SERVICE INFO                              *gf.nvim-clownductor*
 
 In clownductor_service_info.yaml, gx on clownductor_project opens the project
 in the UPlatform catalog. It also opens the design_review URL or the ABC
-service named by duty.abc_slug.
+service named by duty.abc_slug. Within mdb entries, gx on uplatform_db_name
+opens the logical database in IDP using its db_type. On clusters[].cluster_name
+it runs a read-only ya tool uplatform lookup asynchronously and opens the
+matching cluster in the YC console. This requires ya on PATH, network access
+and UPlatform credentials. Highlighting these fields runs no external command.
 
 IDP FORMS                                                     *gf.nvim-idp*
 
