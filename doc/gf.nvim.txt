@@ -5,7 +5,7 @@ Setup enables matchers for applicable buffers. If they decline, the pressed
 key retains its ordinary behavior and count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-aisuite|  Follow AI Suite presets, skills, rules and hooks
-    |gf.nvim-clownductor|  Open projects, databases, aliases and duty services
+    |gf.nvim-csi|  Open projects, databases, aliases and duty services
     |gf.nvim-codegen-module|  Follow plugin directories and build inputs
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
@@ -346,7 +346,7 @@ Selecting "${CMAKE_ROOT}/Modules/FindZLIB.cmake" queries the cmake executable
 on PATH for its resource directory. Successful lookups are cached per executable
 path. An unavailable executable or failed lookup silently declines.
 
-CLOWNDUCTOR SERVICE INFO                              *gf.nvim-clownductor*
+CLOWNDUCTOR SERVICE INFO                              *gf.nvim-csi*
 
 In clownductor_service_info.yaml, gx on clownductor_project opens the project
 in the UPlatform catalog. gx on aliases[].name opens the alias application in
