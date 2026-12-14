@@ -71,11 +71,7 @@ local function destination(result, name, db_type)
 		return nil, "Could not identify a unique MDB cluster for " .. name
 	end
 	local path = db_type == "ydb" and "ydb/databases" or routes[db_type] .. "/cluster"
-	return ("https://yc.yandex-team.ru/folders/%s/%s/%s/overview"):format(
-		cluster.folder_id,
-		path,
-		cluster.mdb_cluster_id
-	)
+	return ("https://yc.yandex-team.ru/folders/%s/%s/%s/"):format(cluster.folder_id, path, cluster.mdb_cluster_id)
 end
 
 ---@param service string
