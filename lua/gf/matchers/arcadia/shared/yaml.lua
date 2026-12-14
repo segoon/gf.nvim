@@ -10,18 +10,21 @@ local M = {}
 
 ---@alias gf.ArcadiaField fun(s:gf.ScalarSelection,buf:integer,filename:string): string?, string?, string?, gf.DeferredUrl?
 
----@param basename string
+---@param basename string|fun(filename:string,buf:integer):boolean
 ---@param field gf.ArcadiaField
 ---@param valid? fun(base:string,value:string):boolean
+---@param selections? fun(range:gf.Range,filename:string):{selection:gf.ScalarSelection,range:gf.Range}[]
 ---@return gf.Discover
-function M.discover(basename, field, valid)
+function M.discover(basename, field, valid, selections)
 	return function(range)
 		local refs = {}
 		local filename = vim.fs.normalize(vim.api.nvim_buf_get_name(range.buf), { expand_env = false })
-		if vim.fs.basename(filename) ~= basename then
+		local accepts = type(basename) == "function" and basename(filename, range.buf)
+			or vim.fs.basename(filename) == basename
+		if not accepts then
 			return refs
 		end
-		for _, entry in ipairs(yaml.selections_in(range)) do
+		for _, entry in ipairs(selections and selections(range, filename) or yaml.selections_in(range)) do
 			local base, value, origin, deferred = field(entry.selection, range.buf, filename)
 			if
 				base

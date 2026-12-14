@@ -61,28 +61,32 @@ function V.provider(op, spec)
 		V.fail(op, "match", spec.match, "Pass a callback or Lua module name.")
 	end
 	local filetypes = V.filetypes(op, spec.filetypes)
-	local aliases = spec.basenames
-	if aliases ~= nil then
-		local remedy = "Map each exact basename to one of this matcher's declared filetypes."
-		if type(aliases) ~= "table" then
-			V.fail(op, "basenames", aliases, remedy)
-		end
-		for basename, ft in pairs(aliases) do
-			if
-				not V.text(basename)
-				or basename:find("[/\\]")
-				or not V.text(ft)
-				or ft == "*"
-				or not vim.tbl_contains(filetypes, ft)
-			then
-				V.fail(op, "basenames", aliases, remedy)
+	for _, field in ipairs({ "basenames", "extensions" }) do
+		local aliases = spec[field]
+		if aliases ~= nil then
+			local remedy = "Map each entry to one of this matcher's declared filetypes."
+			if type(aliases) ~= "table" then
+				V.fail(op, field, aliases, remedy)
+			end
+			for basename, ft in pairs(aliases) do
+				if
+					not V.text(basename)
+					or basename:find("[/\\]")
+					or (field == "extensions" and basename:find(".", 1, true))
+					or not V.text(ft)
+					or ft == "*"
+					or not vim.tbl_contains(filetypes, ft)
+				then
+					V.fail(op, field, aliases, remedy)
+				end
 			end
 		end
 	end
 	return {
 		desc = spec.desc,
 		filetypes = filetypes,
-		basenames = vim.deepcopy(aliases),
+		extensions = vim.deepcopy(spec.extensions),
+		basenames = vim.deepcopy(spec.basenames),
 		match = spec.match or spec.resolve,
 		discover = spec.discover,
 		resolve = spec.resolve,

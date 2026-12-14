@@ -87,7 +87,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 
 | Matcher | Filetypes | Description |
 | --- | --- | --- |
-| `aisuite` | yaml | Follow AI Suite presets, rules, skills and native hooks |
+| `aisuite` | yaml, markdown, mdc | Follow AI Suite presets, rules, skills and native hooks |
 | `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
 | `ayaml_pci_dss` | yaml | Follow Arcadia PCI DSS services, configurations and package manifests |
 | `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
