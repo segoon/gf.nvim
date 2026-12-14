@@ -67,12 +67,6 @@ describe("Arcadia configuration fields", function()
 			for _, case in ipairs({
 				{ "t.yaml", "meta: {service: my-team}", "my-team", "https://abc.yandex-team.ru/services/my-team" },
 				{
-					".yfm",
-					"docs-viewer: {abc-slug: my-team}",
-					"my-team",
-					"https://abc.yandex-team.ru/services/my-team",
-				},
-				{
 					"clownductor_service_info.yaml",
 					"duty: {abc_slug: my-team}",
 					"my-team",
@@ -170,9 +164,9 @@ describe("Arcadia configuration fields", function()
 		f.select(src, 1, "missing/dir")
 		vim.cmd.normal("gf")
 		assert(f.at(src) and vim.v.errmsg:find(root .. "/missing/dir", 1, true))
-		f.select(f.write(root, ".yfm", "docs-viewer: {abc-slug: 'not a slug'}"), 1, "not a slug")
+		f.select(f.write(root, "t.yaml", "meta: {service: 'not a slug'}"), 1, "not a slug")
 		local query = require("gf.range").new(vim.api.nvim_get_current_buf(), 0, 0, 1, 0)
-		assert(#require("gf").matchers().yfm.discover(query) == 0)
+		assert(#require("gf").matchers().tasklet.discover(query) == 0)
 	end)
 	it("prefers registry rules even when a checkout path shares the name", function()
 		local registry = f.write(root, "ai/artifacts/rules/team/style.md", "")

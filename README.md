@@ -110,7 +110,6 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `taskfile` | yaml | Follow Taskfile tasks and local includes |
 | `tasklet` | yaml | Follow Tasklet schema paths and service, documentation and support links |
 | `ya_make` | yamake | Follow ya.make macro paths and directory variables |
-| `yfm` | yaml | Open the documentation project’s ABC service |
 
 <!-- END BUILT-IN MATCHERS -->
 

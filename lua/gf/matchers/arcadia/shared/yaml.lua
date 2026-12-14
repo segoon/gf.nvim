@@ -20,7 +20,7 @@ function M.discover(basename, field, valid)
 		if vim.fs.basename(filename) ~= basename then
 			return refs
 		end
-		for _, entry in ipairs(yaml.selections_in(range, basename == ".yfm" and "yaml" or nil)) do
+		for _, entry in ipairs(yaml.selections_in(range)) do
 			local base, value, origin = field(entry.selection, range.buf, filename)
 			if
 				base

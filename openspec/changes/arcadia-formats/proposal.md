@@ -6,7 +6,7 @@ Arcadia configurations encode paths as mapping keys, URI-like values and registr
 
 ## What Changes
 
-- Follow verified source files, directories and web destinations at the documented positions in the eleven selected formats. The design records a disposition for each format, including identifiers with no established destination.
+- Follow verified source files, directories and web destinations at the documented positions in the ten selected formats. The design records a disposition for each format, including identifiers with no established destination.
 - Follow AI Suite parent presets, rules, skills and native hook build targets.
 - Extend ya.make navigation to ordinary path arguments in selected macros. Preserve existing variable expansion, counted fallback, reference discovery and lazy loading.
 - Recognize configuration roles narrowly enough that unrelated configuration files retain their current behavior.

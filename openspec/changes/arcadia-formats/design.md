@@ -24,7 +24,6 @@ Use the following acceptance matrix. “Root” means the source checkout owning
 | clownductor_service_info.yaml | Open a literal HTTP(S) design_review URL and duty.abc_slug as an ABC service | Duty schedule names have no verified route here |
 | aisuite.yaml | Follow parent presets, rule files or directories, local skill entrypoints, plain SkillStore URLs and native hook target directories | Multiple glob matches, versioned SkillStore URLs and built-in hook names decline |
 | idp.yaml | Schema property refs of the form #/infra/idp/refs/<name> open infra/idp/refs/<name>.yaml; the mobile-bootstrap arcadia_path default opens its checkout directory when the form declares x-format arcadia-path | Ordinary JSON Pointer semantics remain with the schema provider |
-| .yfm | Resolve docs-viewer.abc-slug via the established ABC service page | Releaser identity-to-page lookup deferred |
 
 Use schema positions and basename or registry location as guards. Prefer the existing JSON/YAML cursor helpers for scalar keys and list items and the yamake grammar for macro arguments. Share checkout-root lookup, safe path construction and ABC link formatting where existing callers have identical semantics. Avoid a general YAML string scanner because it would claim similarly named fields in unrelated documents. For an IDP fragment that also looks like a JSON Pointer, give the verified IDP form deterministic ownership in that document.
 

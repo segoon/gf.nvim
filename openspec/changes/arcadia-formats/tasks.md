@@ -6,7 +6,7 @@
 
 ## 2. Implement structured configuration navigation
 
-- [x] 2.1 Implement Tasklet, Clownductor and .yfm field navigation and test quoted URLs and invalid identifiers with a stubbed web opener.
+- [x] 2.1 Implement Tasklet and Clownductor field navigation and test quoted URLs and invalid identifiers with a stubbed web opener.
 - [x] 2.2 Implement project template paths, recipe source keys and codegen module references. Exercise a missing build root, a missing resolved file and a quoted source key.
 - [x] 2.3 Implement and test scalar/list parent lookup in registry order, explicit and file:// paths, rule directories and .md/.mdc files, unique local SKILL.md targets, and plain SkillStore links. Cover single and ambiguous glob matches with counted fallback.
 - [x] 2.4 Implement IDP registry refs and typed mobile-bootstrap path defaults. Verify competing provider behavior through the normal dispatcher.

@@ -28,7 +28,6 @@ key retains its ordinary behavior and count. For example, 2gf selects the second
     |gf.nvim-matchers|    Configure matcher callbacks
     |gf.nvim-project-templates|  Follow project generators and updaters
     |gf.nvim-tasklet|  Open Tasklet schemas and links
-    |gf.nvim-yfm|  Open the documentation project’s ABC service
     |gf.nvim-ya-make|     Follow ya.make directory variables
 
 SETUP                                                          *gf.nvim-setup*
@@ -267,11 +266,6 @@ TASKLET SPECIFICATIONS                                    *gf.nvim-tasklet*
 In t.yaml, gf on spec.proto_schema.path opens the schema directory from the
 checkout root. gx opens the ABC service in meta.service and the URLs in
 meta.doc_link.url and meta.support_links[].url.
-
-YFM DOCUMENTATION PROJECTS                                    *gf.nvim-yfm*
-
-In .yfm, gx on docs-viewer.abc-slug opens the ABC service. This matcher uses
-the YAML parser even when the file has no filetype.
 
 YA.MAKE                                                      *gf.nvim-ya-make*
 
