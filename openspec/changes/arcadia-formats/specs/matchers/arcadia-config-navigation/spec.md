@@ -77,7 +77,7 @@ Each new matcher SHALL advertise precise spans for eligible references and silen
 
 ### Requirement: Resolve Clownductor database links
 
-The plugin SHALL open the logical database in IDP for uplatform_db_name and the YC cluster overview for clusters[].cluster_name.
+The plugin SHALL open the logical database in IDP for uplatform_db_name and the YC cluster root page for clusters[].cluster_name.
 
 #### Scenario: Look up a cluster on activation
 - **WHEN** gx follows an MDB cluster name

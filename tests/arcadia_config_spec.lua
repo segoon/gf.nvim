@@ -113,7 +113,7 @@ describe("Arcadia configuration fields", function()
 			f.select(src, 5, "stable_authproxy_manager")
 			vim.cmd.normal("gx")
 			assert(vim.wait(1000, function()
-				return opened == "https://yc.yandex-team.ru/folders/folder/managed-postgresql/cluster/cluster/overview"
+				return opened == "https://yc.yandex-team.ru/folders/folder/managed-postgresql/cluster/cluster/"
 			end))
 			assert(calls == 1)
 			opened = nil
