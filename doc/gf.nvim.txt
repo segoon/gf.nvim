@@ -4,15 +4,19 @@ Use |gf| for files, |CTRL-]| for names and |gx| for links in Normal mode.
 Setup enables matchers for applicable buffers. If they decline, the pressed
 key retains its ordinary behavior and count. For example, 2gf selects the second match in 'path'.
 
+    |gf.nvim-aisuite|  Follow AI Suite presets, skills, rules and hooks
+    |gf.nvim-clownductor|  Open design reviews and duty services
+    |gf.nvim-codegen-module|  Follow plugin directories and build inputs
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
+    |gf.nvim-recipe-config|  Follow source and build inputs
     |gf.nvim-compose|     Follow Compose service dependencies and inheritance
-    |gf.nvim-arcadia|     Follow Arcadia configuration paths and links
     |gf.nvim-ayaml|       Navigate Arcadia CI declarations
     |gf.nvim-taskfile|    Navigate Taskfile calls and includes
     |gf.nvim-gitlab|      Follow GitLab job reuse
     |gf.nvim-openapi|     Resolve a Link Object operation ID
     |gf.nvim-asyncapi|    Navigate AsyncAPI message and channel references
+    |gf.nvim-idp|  Follow IDP property schema references
     |gf.nvim-schema|      Jump to local JSON or YAML reference targets
     |gf.nvim-make|        Follow file-relative Make paths
     |gf.nvim-typescript|  TypeScript import navigation
@@ -22,6 +26,9 @@ key retains its ordinary behavior and count. For example, 2gf selects the second
     |gf.nvim-registry|  Inspect registered matchers
     |gf.nvim-matcher-api| Write a matcher
     |gf.nvim-matchers|    Configure matcher callbacks
+    |gf.nvim-project-templates|  Follow project generators and updaters
+    |gf.nvim-tasklet|  Open Tasklet schemas and links
+    |gf.nvim-yfm|  Open the documentation project’s ABC service
     |gf.nvim-ya-make|     Follow ya.make directory variables
 
 SETUP                                                          *gf.nvim-setup*
@@ -255,41 +262,16 @@ A buffer filter selects active registrations, including explicit activations.
 Zero denotes the current buffer. Both filters together select the intersection.
 Before setup, a buffer query returns {}.
 
-ARCADIA CONFIGURATION                                        *gf.nvim-arcadia*
+TASKLET SPECIFICATIONS                                    *gf.nvim-tasklet*
 
-The arcadia_config matcher uses the YAML parser for these files (including
-.yfm). Press gf on file references and gx on web links. The source root is
-the checkout containing .arcadia.root or b:gf.source_root. Examples:
+In t.yaml, gf on spec.proto_schema.path opens the schema directory from the
+checkout root. gx opens the ABC service in meta.service and the URLs in
+meta.doc_link.url and meta.support_links[].url.
 
-    t.yaml                     spec.proto_schema.path opens a schema directory.
-                               meta.service, doc_link.url and support_links
-                               under meta link to ABC, docs and support.
-    templates.yaml             create.path and update.path in templates[] open
-                               directories beside the project template registry
-                               in devtools/ya/handlers/project/templates.
-    recipe-config.yml          In context.<name>[], arcadia:// keys select
-                               source inputs; build:// keys use b:gf.build_root.
-    codegen-module.yaml        Slash-qualified plugin keys open directories.
-                               The ya-make plugin's external-includes entries
-                               use the source root; recurse uses the module.
-    clownductor_service_info.yaml
-                               design_review and duty.abc_slug open web pages.
-    .yfm                       docs-viewer.abc-slug opens the ABC service.
-    idp.yaml                   A schema property reference such as
-                               #/infra/idp/refs/IDPApplication opens the
-                               corresponding YAML file. In mobile-bootstrap,
-                               the typed arcadia_path default opens a directory.
-    aisuite.yaml               Follow extends to a registry preset or explicit
-                               *.aisuite.yaml file, rules[] to files or folders,
-                               and skills[] to SKILL.md. Local file:// paths
-                               may be absolute or start with ~/. A rule or
-                               skill glob must have one matching target.
-                               gx opens plain skillstore:// names. gf on
-                               hooks.aisuite[].path opens the build directory.
+YFM DOCUMENTATION PROJECTS                                    *gf.nvim-yfm*
 
-An i.yaml namespace, a built-in hook name and an unknown build root decline.
-A missing file at a resolved path reports E447. Existing a.yaml navigation is
-documented under |gf.nvim-ayaml|.
+In .yfm, gx on docs-viewer.abc-slug opens the ABC service. This matcher uses
+the YAML parser even when the file has no filetype.
 
 YA.MAKE                                                      *gf.nvim-ya-make*
 
@@ -341,6 +323,14 @@ Filetypes shows the session scope. A single * means all filetypes. Buffers
 lists loaded buffers with active registered matchers, in buffer-number order.
 A name= entry identifies a matcher explicitly enabled by name.
 
+AI SUITE PRESETS                                          *gf.nvim-aisuite*
+
+In aisuite.yaml, gf follows extends to a registry preset or an explicit
+*.aisuite.yaml file, rules[] to files or folders, and skills[] to SKILL.md.
+Local file:// paths may be absolute or start with ~/. A rule or skill glob
+must have one matching target. gx opens plain skillstore:// names. On a
+native hook, gf follows hooks.aisuite[].path to its build directory.
+
 CMAKE DIRECTORY PATHS                                         *gf.nvim-cmake*
 
 Install the cmake Tree-sitter parser to follow CMake arguments.
@@ -360,6 +350,17 @@ Selecting "${CMAKE_ROOT}/Modules/FindZLIB.cmake" queries the cmake executable
 on PATH for its resource directory. Successful lookups are cached per executable
 path. An unavailable executable or failed lookup silently declines.
 
+CLOWNDUCTOR SERVICE INFO                              *gf.nvim-clownductor*
+
+In clownductor_service_info.yaml, gx opens the design_review URL or the ABC
+service named by duty.abc_slug.
+
+IDP FORMS                                                     *gf.nvim-idp*
+
+In idp.yaml, gf on a property reference such as #/infra/idp/refs/IDPApplication
+opens the corresponding YAML file in the checkout. In mobile-bootstrap, gf
+on the typed arcadia_path default opens the project directory.
+
 LOCAL SCHEMA REFERENCES                                      *gf.nvim-schema*
 
 A local static anchor such as models.json#pet selects the subschema declaring
@@ -376,6 +377,18 @@ A JSON reference into a YAML file needs both grammars. If a required parser
 is missing, the matcher declines silently. Update explicit matcher selections
 from schema_ref to jsonschema_ref.
 
+CODE GENERATION MODULES                            *gf.nvim-codegen-module*
+
+In codegen-module.yaml, gf opens the plugin directory named by a top-level
+path key. The ya-make plugin resolves external-includes entries from the
+checkout root and recurse entries from the module.
+
+COMPOSE TEST RECIPES                                *gf.nvim-recipe-config*
+
+In recipe-config.yml, gf follows arcadia:// keys in context.<name>[] from
+the source root and build:// keys from b:gf.build_root. Without build-root
+context the matcher declines.
+
 MAKEFILE PATHS                                                 *gf.nvim-make*
 
 Install the make Tree-sitter parser to follow $(CURDIR)/path in includes,
@@ -385,6 +398,11 @@ opens /repo/mk/rules.mk. Remove the obsolete vim.b.gf.make_curdir setting.
 
 Both build matchers decline silently when the relevant parser is unavailable.
 If all matchers decline, native gf receives the original count.
+
+PROJECT TEMPLATES                               *gf.nvim-project-templates*
+
+In devtools/ya/handlers/project/templates/templates.yaml, gf on create.path
+or update.path in templates[] opens the directory beside the registry.
 
 TYPESCRIPT IMPORT ALIASES                                *gf.nvim-typescript*
 

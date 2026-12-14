@@ -83,29 +83,34 @@ unstyled suffix.
 
 Hints cover visible text plus a small margin. For hints immediately on opening a buffer, use ordinary setup or a lazy.nvim filetype trigger such as `ft = { "yaml", "json" }`.
 
-In an Arcadia checkout, use `gf` on an AI Suite parent preset, rule, local skill, or native hook path in `aisuite.yaml`. Use `gx` on a SkillStore link or a Tasklet support URL. See `:help gf.nvim-arcadia` for the supported config fields and root settings.
-
 <!-- BEGIN BUILT-IN MATCHERS -->
 
 | Matcher | Filetypes | Description |
 | --- | --- | --- |
-| `arcadia_config` | yaml | Follow verified Arcadia configuration paths and web links |
+| `aisuite` | yaml | Follow AI Suite presets, rules, skills and native hooks |
 | `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
 | `ayaml_pci_dss` | yaml | Follow Arcadia PCI DSS services, configurations and package manifests |
 | `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
 | `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
 | `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `ayaml_web` | yaml | Open Arcanum, ABC and YAV pages from a.yaml |
+| `clownductor` | yaml | Open Clownductor design reviews and duty services |
 | `cmake` | cmake | Follow CMake directory variables |
+| `codegen_module` | yaml | Follow code-generation plugins, build includes and child modules |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
 | `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
 | `gitlab_ci` | yaml | Follow GitLab CI job inheritance and tagged references |
+| `idp` | yaml | Follow IDP property schemas and typed project directory defaults |
 | `jsonschema_ref` | json, yaml | Follow local JSON and YAML schema references |
 | `makefile` | make | Follow CURDIR paths beside the containing Makefile |
 | `openapi_link` | json, yaml | Follow OpenAPI links to local operation IDs |
+| `project_templates` | yaml | Follow project template generator and updater directories |
+| `recipe_config` | yaml | Follow Compose test recipe source and build inputs |
 | `registry_sources` | yaml | Follow Arcadia CI project registry sources to the source tree |
 | `taskfile` | yaml | Follow Taskfile tasks and local includes |
+| `tasklet` | yaml | Follow Tasklet schema paths and service, documentation and support links |
 | `ya_make` | yamake | Follow ya.make macro paths and directory variables |
+| `yfm` | yaml | Open the documentation project’s ABC service |
 
 <!-- END BUILT-IN MATCHERS -->
 

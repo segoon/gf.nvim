@@ -16,6 +16,9 @@ describe("Runtime discovery", function()
 		local company = 'return {desc="Follow company build paths",filetypes={"companybuild"},match="company.paths"}'
 		write(b .. "/gf/matchers/obsolete.lua", company)
 		declare(b, "company.paths", company)
+		declare(a, "arcadia/company.paths", company:gsub("Follow company build paths", "Nested"))
+		declare(a, "arcadia/only_nested", company)
+		declare(a, "arcadia/only_nested/helper", "error('adapter scanned')")
 		declare(b, "override", company)
 		declare(b, "after", company)
 		declare(b, "z", company)
@@ -27,7 +30,7 @@ describe("Runtime discovery", function()
 		local scans = 0
 		local runtime_files = api.nvim_get_runtime_file
 		api.nvim_get_runtime_file = function(pattern, all)
-			if pattern == "lua/gf/matchers/*.lua" then
+			if pattern == "lua/gf/matchers" then
 				scans = scans + 1
 			end
 			return runtime_files(pattern, all)
@@ -40,7 +43,7 @@ describe("Runtime discovery", function()
 		vim.opt.rtp:prepend(b)
 		vim.opt.rtp:prepend(a)
 		local registry = gf.matchers()
-		assert(not registry.obsolete)
+		assert(not registry.obsolete and registry.only_nested and not registry.helper)
 		assert(
 			registry["company.paths"] and registry["company.paths"].desc == "Alternate",
 			vim.inspect({
@@ -62,9 +65,10 @@ describe("Runtime discovery", function()
 		local rows = gf._health_snapshot().matchers
 		assert(
 			rows[1].name == "company.paths"
-				and rows[2].name == "after"
-				and rows[3].name == "override"
-				and rows[4].name == "z"
+				and rows[2].name == "only_nested"
+				and rows[3].name == "after"
+				and rows[4].name == "override"
+				and rows[5].name == "z"
 		)
 		local report = require("tests.health_report")()
 		assert(select(2, report:gsub("company%.paths  filetype:", "")) == 1 and not package.loaded["company.paths"])

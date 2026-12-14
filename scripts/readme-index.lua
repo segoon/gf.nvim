@@ -27,7 +27,7 @@ local last = marker_line(lines, "<!-- END BUILT-IN MATCHERS -->")
 assert(first < last, "README index markers are reversed")
 
 local rows = { "", "| Matcher | Filetypes | Description |", "| --- | --- | --- |" }
-local paths = vim.fn.glob("lua/gf/matchers/*.lua", false, true)
+local paths = require("gf.discovery").files("lua/gf/matchers")
 local declarations = {}
 for _, path in ipairs(paths) do
 	declarations[vim.fn.fnamemodify(path, ":t:r")] = dofile(path)

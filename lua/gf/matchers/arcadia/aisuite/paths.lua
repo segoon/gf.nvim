@@ -20,7 +20,7 @@ function M.field(s, buf)
 	if is(p, "skills/#") then
 		local skill = v:match("^skillstore://([%w_%-]+)$")
 		if skill then
-			return "skillstore", skill
+			return "url", "https://skillstore.yandex-team.ru/skills/" .. skill
 		end
 		return "skills", v
 	end
