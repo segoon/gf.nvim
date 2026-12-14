@@ -52,6 +52,20 @@ describe("Arcadia configuration fields", function()
 			f.jump(root .. "/" .. target:gsub("/$", ""))
 		end)
 	end
+	for _, case in ipairs(cases) do
+		if case[1] == "aisuite.yaml" then
+			it("continues into a registry preset for " .. case[2], function()
+				local name = "ai/artifacts/presets/team/start.yaml"
+				local src = f.write(root, name, case[2])
+				local target = case[4]
+				f.write(root, target:sub(-1) == "/" and target .. "ya.make" or target, "")
+				f.select(f.write(root, "aisuite.yaml", "extends: team/start"), 1, "team/start")
+				f.jump(src)
+				f.select(src, 1, case[3])
+				f.jump(root .. "/" .. target:gsub("/$", ""))
+			end)
+		end
+	end
 	it("uses explicit build context and distinguishes recipe keys from outputs", function()
 		local src = f.write(root, "recipe-config.yml", 'context: {main: [{"build://tool/data": output}]}')
 		f.select(src, 1, "tool/data")
@@ -209,6 +223,8 @@ describe("Arcadia configuration fields", function()
 	it("leaves unowned fields to counted native gf", function()
 		for _, case in ipairs({
 			{ "i.yaml", "namespace: target" },
+			{ "copy/ai/artifacts/presets/a-team.yaml", "extends: target" },
+			{ "ai/artifacts/presets/team/a.yaml", "arcanum: {review: {rules: [ target ]}}" },
 			{ "templates.yaml", "templates: [{create: {path: target }}]" },
 			{ "aisuite.yaml", "hooks: {aisuite: [{name: target }]}" },
 		}) do
@@ -255,7 +271,8 @@ describe("Arcadia configuration fields", function()
 		)
 	end)
 	it("declines invalid identifiers and reports a missing native hook directory", function()
-		local src = f.write(root, "aisuite.yaml", "hooks: {aisuite: [{name: demo, path: missing/dir}]}")
+		local src =
+			f.write(root, "ai/artifacts/presets/start.yaml", "hooks: {aisuite: [{name: demo, path: missing/dir}]}")
 		f.select(src, 1, "missing/dir")
 		vim.cmd.normal("gf")
 		assert(f.at(src) and vim.v.errmsg:find(root .. "/missing/dir", 1, true))

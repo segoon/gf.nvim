@@ -19,6 +19,7 @@ local validate = require("gf.validate")
 ---@alias gf.Result gf.Path|gf.Url|gf.DeferredUrl|table<unknown, never>
 
 ---@class gf.Registration
+---@field extensions? table<string,string> Filename extensions mapped to declared filetypes.
 ---@field basenames? table<string,string> Exact basenames mapped to declared filetypes.
 ---@field desc string
 ---@field name string
@@ -38,6 +39,7 @@ local validate = require("gf.validate")
 ---@field filetypes? string[]
 
 ---@class gf.Matcher
+---@field extensions? table<string,string> Filename extensions mapped to declared filetypes.
 ---@field basenames? table<string,string> Exact basenames mapped to declared filetypes.
 ---@field desc string
 ---@field filetypes string[]
@@ -96,13 +98,15 @@ local function resolve(buf, labels)
 	local explicit = #result > 0
 	local ft = vim.bo[buf].filetype
 	local basename = vim.fs.basename(api.nvim_buf_get_name(buf))
+	local extension = basename:match("%.([^.]+)$")
 	local allow = vim.tbl_contains(enabled_types, "*") or vim.tbl_contains(enabled_types, ft)
 	if allow and add_type(ft) and labels then
 		table.insert(labels, ft)
 	end
 	for _, name in ipairs(order) do
 		local aliases = providers[name].basenames
-		local alias = aliases and aliases[basename]
+		local extensions = providers[name].extensions
+		local alias = (aliases and aliases[basename]) or (extensions and extensions[extension])
 		if alias and (allow or vim.tbl_contains(enabled_types, alias)) then
 			add(name)
 			if labels and not vim.tbl_contains(labels, alias) then
@@ -386,11 +390,16 @@ end
 ---@param spec gf.Registration
 function M.register_matcher(spec)
 	local op = "register_matcher"
-	validate.options(
-		op,
-		spec,
-		{ name = true, desc = true, filetypes = true, basenames = true, discover = true, resolve = true, match = true }
-	)
+	validate.options(op, spec, {
+		name = true,
+		desc = true,
+		filetypes = true,
+		basenames = true,
+		extensions = true,
+		discover = true,
+		resolve = true,
+		match = true,
+	})
 	if not validate.text(spec.name) then
 		validate.fail(op, "name", spec.name, "Supply a stable matcher name.")
 	end
@@ -461,6 +470,7 @@ function M.matchers(opts)
 				desc = provider.desc,
 				filetypes = vim.list_slice(provider.filetypes),
 				basenames = vim.deepcopy(provider.basenames),
+				extensions = vim.deepcopy(provider.extensions),
 				match = provider.match,
 				discover = provider.discover,
 				resolve = provider.resolve,

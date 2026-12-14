@@ -117,6 +117,8 @@ lua/gf/matchers/company.paths.lua. Its match module can stay in place.
 
 A declaration can also select its matcher by exact filename. For example,
 the bundled ya.make declaration sets basenames = { ["ya.make"] = "yamake" }.
+An extensions table maps filename extensions to declared filetypes in the
+same way. The aisuite matcher uses extensions = { mdc = "mdc" }.
 This activates that matcher when the session enables the buffer filetype,
 the declared alias, or all filetypes. Other yamake matchers still use their
 own activation rules.
@@ -321,11 +323,30 @@ A name= entry identifies a matcher explicitly enabled by name.
 
 AI SUITE PRESETS                                          *gf.nvim-aisuite*
 
-In aisuite.yaml, gf follows extends to a registry preset or an explicit
-*.aisuite.yaml file, rules[] to files or folders, and skills[] to SKILL.md.
+In aisuite.yaml and Arcadia ai/artifacts/presets/**/*.yaml, gf follows
+extends to a registry preset or an explicit *.aisuite.yaml file, rules[] to
+files or folders, and skills[] to SKILL.md.
 Local file:// paths may be absolute or start with ~/. A rule or skill glob
 must have one matching target. gx opens plain skillstore:// names. On a
 native hook, gf follows hooks.aisuite[].path to its build directory.
+
+In Arcadia SKILL.md and Markdown rule sources (.md and .mdc), the same
+fields work inside ya.preset in the opening YAML frontmatter. The literal
+key ya.preset takes precedence over preset nested under ya. An absent or
+null literal key enables the nested form. Install the Markdown and YAML
+Tree-sitter parsers with Markdown's YAML frontmatter injection query.
+
+For example, gf on ai/tools/aisuite/hooks/core opens that directory from
+the checkout owning the skill or rule: >yaml
+    ---
+    ya:
+      preset:
+        hooks:
+          aisuite:
+            - name: demo
+              path: ai/tools/aisuite/hooks/core
+    ---
+<
 
 CMAKE DIRECTORY PATHS                                         *gf.nvim-cmake*
 

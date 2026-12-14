@@ -209,6 +209,42 @@ function M.entries(node, buf, visit)
 	end
 end
 
+local yaml_scalars = "[(double_quote_scalar) (single_quote_scalar) (block_scalar) (string_scalar)] @scalar"
+
+---@param node TSNode
+---@param range gf.Range
+---@return {selection:gf.ScalarSelection,range:gf.Range}?
+local function selected_scalar(node, range)
+	local kind = node:type()
+	local quoted = kind == "string" or kind == "double_quote_scalar" or kind == "single_quote_scalar"
+	local span = require("gf.candidates").span(node, range.buf, quoted)
+	if require("gf.range").intersects(range, span) then
+		local s = M.selection_at(node, range.buf)
+		if s and s.value ~= "" then
+			return { selection = s, range = span }
+		end
+	end
+end
+
+---Collect selections relative to a nested YAML mapping in original buffer coordinates.
+---@param mapping TSNode
+---@param prefix integer Number of ancestor path components to remove.
+---@param range gf.Range
+---@return {selection:gf.ScalarSelection,range:gf.Range}[]
+function M.mapping_selections(mapping, prefix, range)
+	local entries = {}
+	local query = vim.treesitter.query.parse("yaml", yaml_scalars)
+	for _, node in query:iter_captures(mapping, range.buf, range.start_row, range.end_row + 1) do
+		local entry = selected_scalar(node, range)
+		if entry then
+			local s = entry.selection
+			s.root, s.path = mapping, vim.list_slice(s.path, prefix + 1)
+			entries[#entries + 1] = entry
+		end
+	end
+	return entries
+end
+
 -- Active providers share a request object during one dispatch or viewport scan.
 local selections = setmetatable({}, { __mode = "k" })
 
@@ -221,22 +257,13 @@ function M.selections_in(range)
 		return prior.entries
 	end
 	local entries = {}
-	local candidates = require("gf.candidates")
-	candidates.nodes(range, {
-		json = "(string) @scalar",
-		yaml = "[(double_quote_scalar) (single_quote_scalar) (block_scalar) (string_scalar)] @scalar",
-	}, function(node)
-		local kind = node:type()
-		local quoted = kind == "string" or kind == "double_quote_scalar" or kind == "single_quote_scalar"
-		local span = candidates.span(node, range.buf, quoted)
-		if not require("gf.range").intersects(range, span) then
-			return
+	local function visit(node)
+		local entry = selected_scalar(node, range)
+		if entry then
+			entries[#entries + 1] = entry
 		end
-		local s = M.selection_at(node, range.buf)
-		if s and s.value ~= "" then
-			entries[#entries + 1] = { selection = s, range = span }
-		end
-	end)
+	end
+	require("gf.candidates").nodes(range, { json = "(string) @scalar", yaml = yaml_scalars }, visit)
 	selections[range] = { tick = tick, entries = entries }
 	return entries
 end
