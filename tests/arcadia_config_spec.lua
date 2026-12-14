@@ -224,7 +224,7 @@ describe("Arcadia configuration fields", function()
 		for _, case in ipairs({
 			{ "i.yaml", "namespace: target" },
 			{ "copy/ai/artifacts/presets/a-team.yaml", "extends: target" },
-			{ "ai/artifacts/presets/team/a.yaml", "arcanum: {review: {rules: [target]}}" },
+			{ "ai/artifacts/presets/team/a.yaml", "arcanum: {review: {rules: [ target ]}}" },
 			{ "templates.yaml", "templates: [{create: {path: target }}]" },
 			{ "aisuite.yaml", "hooks: {aisuite: [{name: target }]}" },
 		}) do
