@@ -85,6 +85,13 @@ if mode == "link" then
 		require("gf").setup(opts)
 	end
 	vim.api.nvim_win_set_cursor(0, { 1, 0 })
+elseif mode == "arcadia" then
+	source = root .. "/aisuite.yaml"
+	vim.fn.writefile({}, root .. "/.arcadia.root")
+	vim.fn.writefile({ "hooks: {aisuite: [{name: demo, path: one}]}" }, source)
+	vim.cmd.edit(vim.fn.fnameescape(source))
+	vim.bo.filetype = "yaml"
+	vim.api.nvim_win_set_cursor(0, { 1, assert(vim.api.nvim_get_current_line():find("one}", 1, true)) - 1 })
 elseif mode == "tag" then
 	source = root .. "/Taskfile.yaml"
 	vim.fn.writefile({ "tasks:", "  build: {}", "  run: {deps: [build]}" }, source)
@@ -134,6 +141,9 @@ if policy then
 end
 assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
+if mode == "arcadia" then
+	expected = root .. "/one"
+end
 assert(require("tests.reference").at(expected), vim.api.nvim_buf_get_name(0))
 
 if arg[1] == "extension" then

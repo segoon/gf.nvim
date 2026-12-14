@@ -49,7 +49,7 @@ function M.repo_path(ctx, path)
 			return
 		end
 	end
-	local root = (vim.b[ctx.bufnr].gf or {}).source_root or vim.fs.root(ctx.filename, ".arcadia.root")
+	local root = require("gf.formats.arcadia").root(ctx.bufnr, ctx.filename)
 	return root and vim.fs.joinpath(root, path)
 end
 

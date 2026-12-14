@@ -7,6 +7,7 @@ key retains its ordinary behavior and count. For example, 2gf selects the second
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
     |gf.nvim-compose|     Follow Compose service dependencies and inheritance
+    |gf.nvim-arcadia|     Follow Arcadia configuration paths and links
     |gf.nvim-ayaml|       Navigate Arcadia CI declarations
     |gf.nvim-taskfile|    Navigate Taskfile calls and includes
     |gf.nvim-gitlab|      Follow GitLab job reuse
@@ -254,13 +255,53 @@ A buffer filter selects active registrations, including explicit activations.
 Zero denotes the current buffer. Both filters together select the intersection.
 Before setup, a buffer query returns {}.
 
+ARCADIA CONFIGURATION                                        *gf.nvim-arcadia*
+
+The arcadia_config matcher uses the YAML parser for these files (including
+.yfm). Press gf on file references and gx on web links. The source root is
+the checkout containing .arcadia.root or b:gf.source_root. Examples:
+
+    t.yaml                     spec.proto_schema.path opens a schema directory.
+                               meta.service, doc_link.url and support_links
+                               under meta link to ABC, docs and support.
+    templates.yaml             create.path and update.path in templates[] open
+                               directories beside the project template registry
+                               in devtools/ya/handlers/project/templates.
+    recipe-config.yml          In context.<name>[], arcadia:// keys select
+                               source inputs; build:// keys use b:gf.build_root.
+    codegen-module.yaml        Slash-qualified plugin keys open directories.
+                               The ya-make plugin's external-includes entries
+                               use the source root; recurse uses the module.
+    clownductor_service_info.yaml
+                               design_review and duty.abc_slug open web pages.
+    .yfm                       docs-viewer.abc-slug opens the ABC service.
+    idp.yaml                   A schema property reference such as
+                               #/infra/idp/refs/IDPApplication opens the
+                               corresponding YAML file. In mobile-bootstrap,
+                               the typed arcadia_path default opens a directory.
+    aisuite.yaml               Follow extends to a registry preset or explicit
+                               *.aisuite.yaml file, rules[] to files or folders,
+                               and skills[] to SKILL.md. Local file:// paths
+                               may be absolute or start with ~/. A rule or
+                               skill glob must have one matching target.
+                               gx opens plain skillstore:// names. gf on
+                               hooks.aisuite[].path opens the build directory.
+
+An i.yaml namespace, a built-in hook name and an unknown build root decline.
+A missing file at a resolved path reports E447. Existing a.yaml navigation is
+documented under |gf.nvim-ayaml|.
+
 YA.MAKE                                                      *gf.nvim-ya-make*
 
 The bundled ya_make provider is registered for yamake on Neovim 0.11+.
 Install the optional yamake Tree-sitter parser to enable navigation. In a file
 named ya.make, place the cursor on the path in `FILES(${CURDIR}/config)` and
 press gf. A missing parser or standalone path silently declines. For a shared include,
-set its 'filetype' to yamake. The matcher expands these directory variables:
+set its 'filetype' to yamake. Literal PEERDIR arguments open checkout-relative
+directories. RECURSE and INCLUDE open children or files beside the build file.
+SRCS opens an existing module-local file. Select the path inside its quotes.
+
+The matcher expands these directory variables:
 
     ${ARCADIA_ROOT}        Source root of the current buffer's checkout.
     ${ARCADIA_BUILD_ROOT}  Root of the build output tree.

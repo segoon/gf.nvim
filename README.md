@@ -83,10 +83,13 @@ unstyled suffix.
 
 Hints cover visible text plus a small margin. For hints immediately on opening a buffer, use ordinary setup or a lazy.nvim filetype trigger such as `ft = { "yaml", "json" }`.
 
+In an Arcadia checkout, use `gf` on an AI Suite parent preset, rule, local skill, or native hook path in `aisuite.yaml`. Use `gx` on a SkillStore link or a Tasklet support URL. See `:help gf.nvim-arcadia` for the supported config fields and root settings.
+
 <!-- BEGIN BUILT-IN MATCHERS -->
 
 | Matcher | Filetypes | Description |
 | --- | --- | --- |
+| `arcadia_config` | yaml | Follow verified Arcadia configuration paths and web links |
 | `ayaml_graph` | yaml | Follow Arcadia CI flow, job and release stage declarations |
 | `ayaml_pci_dss` | yaml | Follow Arcadia PCI DSS services, configurations and package manifests |
 | `ayaml_registry` | yaml | Follow Arcadia CI tasks to registry files and declared versions |
@@ -102,7 +105,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `openapi_link` | json, yaml | Follow OpenAPI links to local operation IDs |
 | `registry_sources` | yaml | Follow Arcadia CI project registry sources to the source tree |
 | `taskfile` | yaml | Follow Taskfile tasks and local includes |
-| `ya_make` | yamake | Follow ya.make directory variables |
+| `ya_make` | yamake | Follow ya.make macro paths and directory variables |
 
 <!-- END BUILT-IN MATCHERS -->
 

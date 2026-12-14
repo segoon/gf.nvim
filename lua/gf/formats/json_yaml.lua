@@ -213,11 +213,12 @@ end
 local selections = setmetatable({}, { __mode = "k" })
 
 ---@param range gf.Range
+---@param fallback_lang? string
 ---@return {selection:gf.ScalarSelection,range:gf.Range}[]
-function M.selections_in(range)
+function M.selections_in(range, fallback_lang)
 	local tick = vim.api.nvim_buf_get_changedtick(range.buf)
 	local prior = selections[range]
-	if prior and prior.tick == tick then
+	if prior and prior.tick == tick and prior.fallback_lang == fallback_lang then
 		return prior.entries
 	end
 	local entries = {}
@@ -236,8 +237,8 @@ function M.selections_in(range)
 		if s and s.value ~= "" then
 			entries[#entries + 1] = { selection = s, range = span }
 		end
-	end)
-	selections[range] = { tick = tick, entries = entries }
+	end, fallback_lang)
+	selections[range] = { tick = tick, entries = entries, fallback_lang = fallback_lang }
 	return entries
 end
 
