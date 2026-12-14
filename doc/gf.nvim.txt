@@ -281,6 +281,8 @@ set its 'filetype' to yamake. Literal PEERDIR arguments open checkout-relative
 directories. RECURSE and INCLUDE open children or files beside the build file.
 SRCS opens an existing module-local file. Select the path inside its quotes.
 
+In ya.make, gx on bob in OWNER(bob) or SUBSCRIBER(bob) opens his Staff profile.
+
 The matcher expands these directory variables:
 
     ${ARCADIA_ROOT}        Source root of the current buffer's checkout.
@@ -454,6 +456,14 @@ In a.yaml, gx on the root ci key opens the service page. On an action key
 under ci.actions, gx opens its Arcanum launches page.
 On a review-group role, gx opens the ABC team section. A bare duty uses
 the root service. devtools:reviewer opens DevTools review participants.
+
+In a.yaml, gx on a nested service opens ABC. Select a release key under
+ci.releases to open its timeline. Set vim.b.gf.tenant for a non-default CI
+repository. Numeric sandbox.container_resource and porto_layers IDs open
+Sandbox. A YAV secret can include a field fragment such as #password.
+Use gf on a literal task value such as common/build.yaml to open that registry
+file. Direct ci.includes values keep their include meaning.
+
 On a single-line secret value anywhere in a.yaml, such as token: sec-01cm72hgfzjncwh93xyjx51m2v,
 gx opens the secret in YAV.
 
@@ -461,7 +471,9 @@ In a.yaml and *.a.yaml templates, gf opens task: common/build at
 ci/registry/common/build.yaml under the Arcadia source root. On a version,
 CTRL-] jumps to its explicit versions key. A runtime-only label falls through.
 The source root comes from vim.b.gf.source_root or the nearest .arcadia.root marker.
-In YAML entries under ci/registry/projects/, gf on sources: tools/build or
+In .yaml entries under ci/registry/, gx on maintainers: demo opens ABC and
+gx on sandbox-task.name opens Sandbox tasks of that type.
+Use gf on named sources fields at any depth. For example, sources: tools/build or
 sources: /tools/build opens tools/build from that root. A directory opens
 with Neovim's configured directory handler.
 

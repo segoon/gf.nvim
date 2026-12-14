@@ -17,7 +17,7 @@ describe("Arcadia CI navigation", function()
     main:
       jobs:
         build:
-          task: common/build
+          task: common/build.yaml
           version: testing
           input: {task: common/build}
         noop: {task: dummy}
@@ -29,10 +29,10 @@ describe("Arcadia CI navigation", function()
 		f.jump(target)
 		f.select(source, 7, "testing")
 		f.jump(target, 2, 2, "<C-]>")
-		for _, case in ipairs({ { 8, "common" }, { 9, "dummy" } }) do
-			f.select(source, case[1], case[2])
-			f.declines("ayaml_registry")
-		end
+		f.select(source, 8, "common")
+		f.jump(target)
+		f.select(source, 9, "dummy")
+		f.declines("ayaml_registry")
 		f.select(source, 11, "live")
 		assert(
 			not require("gf.navigation").follow(
@@ -52,7 +52,7 @@ describe("Arcadia CI navigation", function()
 			root,
 			"team/a.yaml",
 			[[ci:
-  includes: {docs: ci/docs.a.yaml}
+  includes: {docs: ci/docs.a.yaml, task: ci/docs.a.yaml, service: ci/docs.a.yaml}
   definitions:
     jobs:
       local-job: {}
@@ -68,6 +68,12 @@ describe("Arcadia CI navigation", function()
 		local target = f.write(root, "ci/docs.a.yaml", "jobs:\n  old: {}")
 		f.select(source, 2, "ci/docs")
 		f.jump(target)
+		for _, alias in ipairs({ "task", "service" }) do
+			f.select(source, 2, alias .. ": ci/docs")
+			local cursor = vim.api.nvim_win_get_cursor(0)
+			vim.api.nvim_win_set_cursor(0, { 2, cursor[2] + #alias + 2 })
+			f.jump(target)
+		end
 		vim.api.nvim_buf_set_lines(0, 1, 2, false, { "  edited: {}" })
 		f.select(source, 11, "local-job")
 		f.jump(source, 5, 6, "<C-]>")

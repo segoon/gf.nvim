@@ -35,8 +35,9 @@ local function discover(query)
 				and not value:find("[$*?%[%]\\:%c]")
 				and vim.fn.isabsolutepath(value) == 0
 			local span = c.span(node, query.buf, false)
-			if (variable or literal) and ranges.intersects(query, span) then
-				refs[#refs + 1] = { kind = "file", range = span, macro = macro, value = value }
+			local staff = (macro == "OWNER" or macro == "SUBSCRIBER") and value:match("^[a-z][a-z0-9-]*$")
+			if (staff or variable or literal) and ranges.intersects(query, span) then
+				refs[#refs + 1] = { kind = staff and "link" or "file", range = span, macro = macro, value = value }
 			end
 		end,
 		"yamake"
@@ -91,6 +92,9 @@ local function match(ctx, ref)
 	end
 	if not ref then
 		return {}
+	end
+	if ref.kind == "link" then
+		return { url = "https://staff.yandex-team.ru/" .. ref.value }
 	end
 	local config = vim.b[ctx.bufnr].gf or {}
 	local path

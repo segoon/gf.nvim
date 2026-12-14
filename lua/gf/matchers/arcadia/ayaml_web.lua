@@ -2,13 +2,8 @@ local yaml = require("gf.formats.json_yaml")
 local ayaml = require("gf.formats.ayaml")
 local ranges = require("gf.range")
 
----@param value string
----@return string
-local function component(value)
-	return (value:gsub("[^A-Za-z0-9._~-]", function(byte)
-		return ("%%%02X"):format(byte:byte())
-	end))
-end
+local arcadia = require("gf.formats.arcadia")
+local component = arcadia.component
 
 ---@param selection gf.ScalarSelection
 ---@param buf integer
@@ -24,7 +19,8 @@ end
 ---@return string?
 local function ci_url(s, buf, filename)
 	local action = ayaml.is(s.path, "ci/actions/*")
-	if not (action or ayaml.is(s.path, "ci")) then
+	local release = ayaml.is(s.path, "ci/releases/*")
+	if not (release or action or ayaml.is(s.path, "ci")) then
 		return
 	end
 	local name = service(s, buf)
@@ -32,14 +28,23 @@ local function ci_url(s, buf, filename)
 		return
 	end
 	local base = "https://a.yandex-team.ru/services/" .. name
-	if not action then
-		return base
+	local tenant = (vim.b[buf].gf or {}).tenant
+	local query = type(tenant) == "string" and tenant ~= "" and tenant ~= "arcadia" and ("tenant=" .. component(tenant))
+	if not (action or release) then
+		return base .. (query and "?" .. query or "")
 	end
 	local root = (vim.b[buf].gf or {}).source_root or vim.fs.root(filename, ".arcadia.root")
 	local parent = vim.fs.dirname(filename)
 	local dir = root and (vim.fs.normalize(root) == parent and "" or vim.fs.relpath(root, parent))
 	if dir then
-		return base .. "/ci/actions/launches?dir=" .. dir:gsub("[^/]+", component) .. "&id=" .. component(s.value)
+		local route = release and "/ci/releases/timeline" or "/ci/actions/launches"
+		return base
+			.. route
+			.. "?dir="
+			.. dir:gsub("[^/]+", component)
+			.. "&id="
+			.. component(s.value)
+			.. (query and "&" .. query or "")
 	end
 end
 
@@ -80,6 +85,24 @@ local function roles(refs, query, s, span)
 	end
 end
 
+---@param s gf.ScalarSelection
+---@return string?
+local function resource(s)
+	local p = s.path
+	local field, parent = p[#p], p[#p - 1]
+	if
+		not s.key
+		and s.value:match("^%d+$")
+		and (
+			(field == "container_resource" and parent == "sandbox")
+			or field == "porto_layers"
+			or (parent == "porto_layers" and type(field) == "number")
+		)
+	then
+		return "https://sandbox.yandex-team.ru/resource/" .. s.value
+	end
+end
+
 return {
 	desc = "Open Arcanum, ABC and YAV pages from a.yaml",
 	filetypes = { "yaml" },
@@ -93,17 +116,22 @@ return {
 		end
 		for _, entry in ipairs(yaml.selections_in(query)) do
 			local s, span = entry.selection, entry.range
-			local url = s.key and ci_url(s, query.buf, filename)
-			if not s.key and ayaml.is(s.path, "service") and s.value:match("^[%w][%w_%-]*$") then
-				url = require("gf.formats.arcadia").abc(s.value)
-			end
+			local url = s.key and ci_url(s, query.buf, filename) or resource(s)
 			if
 				not s.key
-				and span.start_row == span.end_row
-				and #s.value == 30 -- sec- followed by a 26-character YAV ULID
-				and s.value:match("^sec%-[0-7][0-9abcdefghjkmnpqrstvwxyz]+$")
+				and s.path[#s.path] == "service"
+				and not ayaml.is(s.path, "ci/includes/service")
+				and s.value:match("^[%w][%w_%-]*$")
 			then
-				url = "https://yav.yandex-team.ru/secret/" .. s.value
+				url = require("gf.formats.arcadia").abc(s.value)
+			end
+			if not s.key and span.start_row == span.end_row then
+				local id, suffix = s.value:match("^(sec%-[%w_]+)(.*)$")
+				if id and #id >= 30 and (suffix == "" or suffix:sub(1, 1) == "#") then
+					url = "https://yav.yandex-team.ru/secret/"
+						.. id
+						.. (suffix == "" and "" or "#" .. component(suffix:sub(2)))
+				end
 			end
 			if url then
 				refs[#refs + 1] = { kind = "link", range = span, url = url }
@@ -111,6 +139,18 @@ return {
 				roles(refs, query, s, span)
 			end
 		end
+		local candidates = require("gf.candidates")
+		candidates.nodes(query, { yaml = "(integer_scalar) @id" }, function(node)
+			local span = candidates.span(node, query.buf, false)
+			if not ranges.intersects(query, span) then
+				return
+			end
+			local s = yaml.selection_at(node, query.buf, vim.treesitter.get_node_text(node, query.buf))
+			local url = s and resource(s)
+			if url then
+				refs[#refs + 1] = { kind = "link", range = span, url = url }
+			end
+		end)
 		return refs
 	end,
 	---@param _ gf.Context

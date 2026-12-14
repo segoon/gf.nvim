@@ -20,4 +20,12 @@ function M.relative(v)
 	return v ~= "" and not v:find("^/") and not v:find("[:\\%c%$~]") and not ("/" .. v .. "/"):find("/../", 1, true)
 end
 
+---@param value string
+---@return string
+function M.component(value)
+	return (value:gsub("[^A-Za-z0-9._~-]", function(byte)
+		return ("%%%02X"):format(byte:byte())
+	end))
+end
+
 return M

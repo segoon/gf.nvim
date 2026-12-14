@@ -49,6 +49,42 @@ describe("a.yaml web navigation", function()
 		f.select(f.write(root, "other.yaml", "service: demo\nci: {}"), 2, "ci")
 		check(2, "ci")
 	end)
+	it("opens tenant CI pages, nested services, Sandbox resources and YAV fragments", function()
+		f.select(
+			f.write(
+				root,
+				"tools/a.yaml",
+				[[service: demo
+ci:
+  releases: {"ship now": {}}
+  includes: {service: alias}
+perms: {service: other}
+sandbox: {container_resource: 12345678901234567890}
+porto_layers: ["007"]
+token: "sec-ABCDEFGHIJKLMNOPQRSTUVWXYZ#a b"]]
+			),
+			1,
+			"demo"
+		)
+		vim.b.gf = { source_root = root, tenant = "mobile/foo" }
+		check(2, "ci", "https://a.yandex-team.ru/services/demo?tenant=mobile%2Ffoo")
+		check(
+			3,
+			"ship now",
+			"https://a.yandex-team.ru/services/demo/ci/releases/timeline?dir=tools&id=ship%20now&tenant=mobile%2Ffoo"
+		)
+		check(4, "alias")
+		check(5, "other", "https://abc.yandex-team.ru/services/other")
+		check(6, "12345678901234567890", "https://sandbox.yandex-team.ru/resource/12345678901234567890")
+		check(7, "007", "https://sandbox.yandex-team.ru/resource/007")
+		check(
+			8,
+			"sec-ABCDEFGHIJKLMNOPQRSTUVWXYZ#a b",
+			"https://yav.yandex-team.ru/secret/sec-ABCDEFGHIJKLMNOPQRSTUVWXYZ#a%20b"
+		)
+		vim.b.gf = { tenant = "arcadia" }
+		check(2, "ci", "https://a.yandex-team.ru/services/demo")
+	end)
 	it("opens the selected ABC role term", function()
 		local path = f.write(
 			root,
@@ -100,8 +136,8 @@ upper: SEC-01CM72HGFZJNCWH93XYJX51M2V
 		check(11, "sec-01cm72hgfzjncwh93xyjx51m2v", base .. "sec-01cm72hgfzjncwh93xyjx51m2v")
 		check(12, "sec-a")
 		check(13, "sec-example")
-		check(14, "sec-01cm72hgfzjncwh93xyjx51m2v0")
-		check(15, "sec-01cm72hgfzjncwh93xyjx51m2i")
+		check(14, "sec-01cm72hgfzjncwh93xyjx51m2v0", base .. "sec-01cm72hgfzjncwh93xyjx51m2v0")
+		check(15, "sec-01cm72hgfzjncwh93xyjx51m2i", base .. "sec-01cm72hgfzjncwh93xyjx51m2i")
 		check(16, "SEC-01CM72HGFZJNCWH93XYJX51M2V")
 		local job = f.write(
 			root,
