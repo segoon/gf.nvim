@@ -94,10 +94,10 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
 | `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `ayaml_web` | yaml | Open Arcanum, ABC and YAV pages from a.yaml |
-| `clownductor` | yaml | Open Clownductor projects, databases, design reviews and duty services |
 | `cmake` | cmake | Follow CMake directory variables |
 | `codegen_module` | yaml | Follow code-generation plugins, build includes and child modules |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |
+| `csi` | yaml | Open Clownductor projects, databases, aliases and duty services |
 | `github_workflow` | yaml | Follow GitHub job dependencies, reusable workflows and local actions |
 | `gitlab_ci` | yaml | Follow GitLab CI job inheritance and tagged references |
 | `idp` | yaml | Follow IDP property schemas and typed project directory defaults |

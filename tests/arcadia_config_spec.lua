@@ -113,7 +113,7 @@ describe("Arcadia configuration fields", function()
 			f.select(src, 5, "stable_authproxy_manager")
 			vim.cmd.normal("gx")
 			assert(vim.wait(1000, function()
-				return opened == "https://yc.yandex-team.ru/folders/folder/managed-postgresql/cluster/cluster/overview"
+				return opened == "https://yc.yandex-team.ru/folders/folder/managed-postgresql/cluster/cluster/"
 			end))
 			assert(calls == 1)
 			opened = nil
@@ -157,9 +157,21 @@ describe("Arcadia configuration fields", function()
 				},
 				{
 					"clownductor_service_info.yaml",
-					"design_review: https://example.com/T-1",
-					"example.com",
-					"https://example.com/T-1",
+					"service: {duty: {abc_slug: my-team}}",
+					"my-team",
+					"https://abc.yandex-team.ru/services/my-team",
+				},
+				{
+					"clownductor_service_info.yaml",
+					"aliases: [{duty: {abc_slug: my-team}}]",
+					"my-team",
+					"https://abc.yandex-team.ru/services/my-team",
+				},
+				{
+					"clownductor_service_info.yaml",
+					"aliases: [{name: my-team}]",
+					"my-team",
+					"https://idp.yandex-team.ru/applications/techplatform-my-team",
 				},
 				{
 					"t.yaml",

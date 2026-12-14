@@ -5,7 +5,7 @@ Setup enables matchers for applicable buffers. If they decline, the pressed
 key retains its ordinary behavior and count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-aisuite|  Follow AI Suite presets, skills, rules and hooks
-    |gf.nvim-clownductor|  Open projects, design reviews and duty services
+    |gf.nvim-csi|  Open projects, databases, aliases and duty services
     |gf.nvim-codegen-module|  Follow plugin directories and build inputs
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
@@ -346,11 +346,12 @@ Selecting "${CMAKE_ROOT}/Modules/FindZLIB.cmake" queries the cmake executable
 on PATH for its resource directory. Successful lookups are cached per executable
 path. An unavailable executable or failed lookup silently declines.
 
-CLOWNDUCTOR SERVICE INFO                              *gf.nvim-clownductor*
+CLOWNDUCTOR SERVICE INFO                              *gf.nvim-csi*
 
 In clownductor_service_info.yaml, gx on clownductor_project opens the project
-in the UPlatform catalog. It also opens the design_review URL or the ABC
-service named by duty.abc_slug. Within mdb entries, gx on uplatform_db_name
+in the UPlatform catalog. gx on aliases[].name opens the alias application in
+IDP. gx on duty.abc_slug opens the ABC service in top-level, service and alias
+entries. Within mdb entries, gx on uplatform_db_name
 opens the logical database in IDP using its db_type. On clusters[].cluster_name
 it runs a read-only ya tool uplatform lookup asynchronously and opens the
 matching cluster in the YC console. This requires ya on PATH, network access
