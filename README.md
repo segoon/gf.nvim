@@ -94,7 +94,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `ayaml_review_groups` | yaml | Follow Arcanum reviewers to local group declarations |
 | `ayaml_template` | yaml | Follow Arcadia CI includes and extends fragments |
 | `ayaml_web` | yaml | Open Arcanum, ABC and YAV pages from a.yaml |
-| `clownductor` | yaml | Open Clownductor projects, databases, design reviews and duty services |
+| `clownductor` | yaml | Open Clownductor projects, databases, aliases and duty services |
 | `cmake` | cmake | Follow CMake directory variables |
 | `codegen_module` | yaml | Follow code-generation plugins, build includes and child modules |
 | `compose` | yaml | Follow Compose service dependencies and inheritance |

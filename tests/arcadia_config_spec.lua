@@ -157,9 +157,21 @@ describe("Arcadia configuration fields", function()
 				},
 				{
 					"clownductor_service_info.yaml",
-					"design_review: https://example.com/T-1",
-					"example.com",
-					"https://example.com/T-1",
+					"service: {duty: {abc_slug: my-team}}",
+					"my-team",
+					"https://abc.yandex-team.ru/services/my-team",
+				},
+				{
+					"clownductor_service_info.yaml",
+					"aliases: [{duty: {abc_slug: my-team}}]",
+					"my-team",
+					"https://abc.yandex-team.ru/services/my-team",
+				},
+				{
+					"clownductor_service_info.yaml",
+					"aliases: [{name: my-team}]",
+					"my-team",
+					"https://idp.yandex-team.ru/applications/techplatform-my-team",
 				},
 				{
 					"t.yaml",
