@@ -5,7 +5,7 @@ Setup enables matchers for applicable buffers. If they decline, the pressed
 key retains its ordinary behavior and count. For example, 2gf selects the second match in 'path'.
 
     |gf.nvim-aisuite|  Follow AI Suite presets, skills, rules and hooks
-    |gf.nvim-clownductor|  Open design reviews and duty services
+    |gf.nvim-clownductor|  Open projects, design reviews and duty services
     |gf.nvim-codegen-module|  Follow plugin directories and build inputs
     |gf.nvim-cmake|       Follow CMake directory variables
     |gf.nvim-workflows|   Follow GitHub workflow dependencies and calls
@@ -346,7 +346,8 @@ path. An unavailable executable or failed lookup silently declines.
 
 CLOWNDUCTOR SERVICE INFO                              *gf.nvim-clownductor*
 
-In clownductor_service_info.yaml, gx opens the design_review URL or the ABC
+In clownductor_service_info.yaml, gx on clownductor_project opens the project
+in the UPlatform catalog. It also opens the design_review URL or the ABC
 service named by duty.abc_slug.
 
 IDP FORMS                                                     *gf.nvim-idp*

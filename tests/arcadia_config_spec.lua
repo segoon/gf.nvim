@@ -68,6 +68,12 @@ describe("Arcadia configuration fields", function()
 				{ "t.yaml", "meta: {service: my-team}", "my-team", "https://abc.yandex-team.ru/services/my-team" },
 				{
 					"clownductor_service_info.yaml",
+					"clownductor_project: 'white_nights'",
+					"white_nights",
+					"https://uplatform.tplatform.yandex-team.ru/services-catalog/project/white_nights/general",
+				},
+				{
+					"clownductor_service_info.yaml",
 					"duty: {abc_slug: my-team}",
 					"my-team",
 					"https://abc.yandex-team.ru/services/my-team",

@@ -21,7 +21,7 @@ Use the following acceptance matrix. “Root” means the source checkout owning
 | templates.yaml | In devtools/ya/handlers/project/templates/templates.yaml resolve templates[].{create,update}.path from the registry directory | Generic templates.yaml files are common |
 | recipe-config.yml | Source-side context mapping keys with arcadia:// and build:// select their corresponding roots | Destination in the copied context is an output |
 | codegen-module.yaml | Root-relative slash-qualified plugin keys, external-includes of the ya-make plugin from root, literal recurse entries of that plugin from the module | Other plugins define their own fields |
-| clownductor_service_info.yaml | Open a literal HTTP(S) design_review URL and duty.abc_slug as an ABC service | Duty schedule names have no verified route here |
+| clownductor_service_info.yaml | Open the clownductor_project catalog page, a literal HTTP(S) design_review URL and duty.abc_slug as an ABC service | Duty schedule names have no verified route here |
 | aisuite.yaml | Follow parent presets, rule files or directories, local skill entrypoints, plain SkillStore URLs and native hook target directories | Multiple glob matches, versioned SkillStore URLs and built-in hook names decline |
 | idp.yaml | Schema property refs of the form #/infra/idp/refs/<name> open infra/idp/refs/<name>.yaml; the mobile-bootstrap arcadia_path default opens its checkout directory when the form declares x-format arcadia-path | Ordinary JSON Pointer semantics remain with the schema provider |
 
