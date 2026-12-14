@@ -120,8 +120,8 @@ describe("Arcadia configuration fields", function()
 	it("leaves unowned fields to counted native gf", function()
 		for _, case in ipairs({
 			{ "i.yaml", "namespace: target" },
-			{ "templates.yaml", "templates: [{create: {path: target}}]" },
-			{ "aisuite.yaml", "hooks: {aisuite: [{name: target}]}" },
+			{ "templates.yaml", "templates: [{create: {path: target }}]" },
+			{ "aisuite.yaml", "hooks: {aisuite: [{name: target }]}" },
 		}) do
 			local src = f.write(root, case[1], case[2])
 			f.select(src, 1, "target")

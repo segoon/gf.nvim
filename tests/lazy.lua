@@ -1,4 +1,5 @@
 -- Launch in a fresh Neovim process for each first-keypress case.
+local reference = require("tests.reference")
 local path = vim.env.LAZY_NVIM_PATH or (vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 assert(vim.uv.fs_stat(path .. "/lua/lazy/init.lua"), "Set LAZY_NVIM_PATH to a lazy.nvim checkout")
 local root = vim.fn.tempname()
@@ -144,7 +145,7 @@ local expected = root .. (counted and "/two/target" or "/one/target")
 if mode == "arcadia" then
 	expected = root .. "/one"
 end
-assert(require("tests.reference").at(expected), vim.api.nvim_buf_get_name(0))
+assert(reference.at(expected), vim.api.nvim_buf_get_name(0))
 
 if arg[1] == "extension" then
 	vim.cmd.enew()
@@ -158,5 +159,5 @@ if arg[1] == "extension" then
 	end))
 	assert(not package.loaded["company.paths"])
 	vim.api.nvim_feedkeys("gf", "mx", false)
-	assert(require("tests.reference").at(root .. "/two/target"))
+	assert(reference.at(root .. "/two/target"))
 end
