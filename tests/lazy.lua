@@ -1,4 +1,5 @@
 -- Launch in a fresh Neovim process for each first-keypress case.
+local reference = require("tests.reference")
 local path = vim.env.LAZY_NVIM_PATH or (vim.fn.stdpath("data") .. "/lazy/lazy.nvim")
 assert(vim.uv.fs_stat(path .. "/lua/lazy/init.lua"), "Set LAZY_NVIM_PATH to a lazy.nvim checkout")
 local root = vim.fn.tempname()
@@ -85,6 +86,13 @@ if mode == "link" then
 		require("gf").setup(opts)
 	end
 	vim.api.nvim_win_set_cursor(0, { 1, 0 })
+elseif mode == "arcadia" then
+	source = root .. "/aisuite.yaml"
+	vim.fn.writefile({}, root .. "/.arcadia.root")
+	vim.fn.writefile({ "hooks: {aisuite: [{name: demo, path: one}]}" }, source)
+	vim.cmd.edit(vim.fn.fnameescape(source))
+	vim.bo.filetype = "yaml"
+	vim.api.nvim_win_set_cursor(0, { 1, assert(vim.api.nvim_get_current_line():find("one}", 1, true)) - 1 })
 elseif mode == "tag" then
 	source = root .. "/Taskfile.yaml"
 	vim.fn.writefile({ "tasks:", "  build: {}", "  run: {deps: [build]}" }, source)
@@ -134,7 +142,10 @@ if policy then
 end
 assert(type(require("gf").matchers().cmake.match) == "function")
 local expected = root .. (counted and "/two/target" or "/one/target")
-assert(require("tests.reference").at(expected), vim.api.nvim_buf_get_name(0))
+if mode == "arcadia" then
+	expected = root .. "/one"
+end
+assert(reference.at(expected), vim.api.nvim_buf_get_name(0))
 
 if arg[1] == "extension" then
 	vim.cmd.enew()
@@ -148,5 +159,5 @@ if arg[1] == "extension" then
 	end))
 	assert(not package.loaded["company.paths"])
 	vim.api.nvim_feedkeys("gf", "mx", false)
-	assert(require("tests.reference").at(root .. "/two/target"))
+	assert(reference.at(root .. "/two/target"))
 end

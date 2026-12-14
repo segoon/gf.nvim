@@ -13,7 +13,10 @@ local validate = require("gf.validate")
 ---@class gf.Url
 ---@field url string
 
----@alias gf.Result gf.Path|gf.Url|table<unknown, never>
+---@class gf.DeferredUrl
+---@field resolve_url fun(done:fun(url:string?,err:string?))
+
+---@alias gf.Result gf.Path|gf.Url|gf.DeferredUrl|table<unknown, never>
 
 ---@class gf.Registration
 ---@field basenames? table<string,string> Exact basenames mapped to declared filetypes.

@@ -73,7 +73,7 @@ local function roles(refs, query, s, span)
 				refs[#refs + 1] = {
 					kind = "link",
 					range = range,
-					url = "https://abc.yandex-team.ru/services/" .. name .. "/team/roles#" .. fragment,
+					url = require("gf.formats.arcadia").abc(name) .. "/team/roles#" .. fragment,
 				}
 			end
 		end
@@ -94,6 +94,9 @@ return {
 		for _, entry in ipairs(yaml.selections_in(query)) do
 			local s, span = entry.selection, entry.range
 			local url = s.key and ci_url(s, query.buf, filename)
+			if not s.key and ayaml.is(s.path, "service") and s.value:match("^[%w][%w_%-]*$") then
+				url = require("gf.formats.arcadia").abc(s.value)
+			end
 			if
 				not s.key
 				and span.start_row == span.end_row

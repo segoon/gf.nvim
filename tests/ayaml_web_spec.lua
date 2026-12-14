@@ -38,6 +38,7 @@ describe("a.yaml web navigation", function()
 			)
 			f.select(path, 2, "ci")
 			vim.api.nvim_buf_set_lines(0, 0, 1, false, { "service: demo" })
+			check(1, "demo", "https://abc.yandex-team.ru/services/demo")
 			check(2, "ci", "https://a.yandex-team.ru/services/demo")
 			check(4, "build")
 			vim.b.gf = { source_root = root }

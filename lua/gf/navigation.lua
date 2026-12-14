@@ -54,6 +54,20 @@ function M.follow(name, result)
 	if next(result) == nil then
 		return false
 	end
+	if result.resolve_url ~= nil then
+		validate.options(op, result, { resolve_url = true })
+		if type(result.resolve_url) ~= "function" then
+			validate.fail(op, "resolve_url", result.resolve_url, "Supply a URL lookup callback.")
+		end
+		result.resolve_url(function(url, err)
+			if url then
+				M.follow(name, { url = url })
+			else
+				M.error(op .. ": " .. (err or "URL lookup failed"))
+			end
+		end)
+		return true
+	end
 	if result.url ~= nil then
 		validate.options(op, result, { url = true })
 		if not validate.text(result.url) then

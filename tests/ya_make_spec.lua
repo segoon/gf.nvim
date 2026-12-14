@@ -45,6 +45,38 @@ describe("ya.make navigation", function()
 
 		gf.setup()
 	end)
+	with_parser("follows plain macro arguments against the owning base", function()
+		write(a .. "/lib/ya.make")
+		write(a .. "/mod/lib/ya.make")
+		write(a .. "/mod/input file.cpp")
+		write(a .. "/mod/settings.inc")
+		write(a .. "/mod/ya.make", {
+			"PEERDIR(skip lib)",
+			"RECURSE(lib)",
+			'SRCS(GLOBAL "input file.cpp")',
+			"INCLUDE(settings.inc)",
+			"OTHER(lib)",
+		})
+		for _, case in ipairs({
+			{ 1, 13, "/lib" },
+			{ 2, 9, "/mod/lib" },
+			{ 3, 14, "/mod/input file.cpp" },
+			{
+				4,
+				10,
+				"/mod/settings.inc",
+			},
+		}) do
+			select(a, case[1], case[2])
+			gf.gf()
+			at(a .. case[3])
+		end
+		write(a .. "/input file.cpp")
+		for _, case in ipairs({ { 3, 6 }, { 5, 7 }, { 3, 14 } }) do
+			select(a, case[1], case[2])
+			assert(vim.deep_equal(gf.matchers().ya_make.match(require("gf.context")()), {}))
+		end
+	end)
 	with_parser("expands source paths in the current project", function()
 		select(a, 2)
 		vim.bo.filetype = ""

@@ -1,8 +1,8 @@
 return {
 	desc = "Follow local JSON and YAML schema references",
 	filetypes = { "json", "yaml" },
-	discover = require("gf.formats.json_yaml").discover(function(s)
-		if not s.key and s.path[#s.path] == "$ref" then
+	discover = require("gf.formats.json_yaml").discover(function(s, filename)
+		if not s.key and s.path[#s.path] == "$ref" and not require("gf.formats.idp")(s, filename) then
 			return "file"
 		end
 	end),
