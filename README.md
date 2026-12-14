@@ -48,9 +48,13 @@ Already installed grammars work independently of the installer.
 
 Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
 
-In `a.yaml`, use `gx` on the root `ci` key for the service page or on a `ci.actions` entry key for its launches page.
-On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
-Use `gx` on a single-line YAV secret ID, such as `token: sec-01cm72hgfzjncwh93xyjx51m2v`, to open its YAV page.
+In `ya.make`, use `gx` on an individual login in `OWNER(bob)` or `SUBSCRIBER(bob)` to open the Staff profile.
+
+In `a.yaml`, use `gx` on the root `ci` key, an action key or a release key to open the service page, launches or release timeline. Set `vim.b.gf.tenant` for a non-default CI repository. A nested `service` opens ABC. On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
+
+Numeric `sandbox.container_resource` and `porto_layers` IDs open Sandbox. A single-line YAV secret such as `sec-01cm72hgfzjncwh93xyjx51m2v#password` opens its YAV page at the selected field. Use `gf` on a literal task value such as `common/build.yaml` to open its registry file. Direct `ci.includes` values open included files.
+
+In `ci/registry/**/*.yaml`, use `gf` on `sources`, or `gx` on `maintainers: demo` and `sandbox-task: {name: BUILD}` to open ABC and Sandbox.
 
 Reference hints are off by default. Enable inline symbols for files (🗎), tags (⌖)
 and links (↗) with one setting.
@@ -106,7 +110,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `openapi_link` | json, yaml | Follow OpenAPI links to local operation IDs |
 | `project_templates` | yaml | Follow project template generator and updater directories |
 | `recipe_config` | yaml | Follow Compose test recipe source and build inputs |
-| `registry_sources` | yaml | Follow Arcadia CI project registry sources to the source tree |
+| `registry_sources` | yaml | Follow Arcadia CI registry sources, maintainers and Sandbox tasks |
 | `taskfile` | yaml | Follow Taskfile tasks and local includes |
 | `tasklet` | yaml | Follow Tasklet schema paths and service, documentation and support links |
 | `ya_make` | yamake | Follow ya.make macro paths and directory variables |

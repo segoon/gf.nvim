@@ -24,6 +24,43 @@ describe("Arcadia registry sources", function()
 		end
 	end)
 
+	it("opens named registry sources at any depth and preserves legacy project files", function()
+		local target = f.write(root, "target", "")
+		f.write(root, ".arcadia.root", "")
+		for _, name in ipairs({
+			"ci/registry/build.yaml",
+			"ci/registry/a/b/build.yaml",
+			"ci/registry/projects/build.yml",
+		}) do
+			local content = vim.endswith(name, ".yaml") and "job: {sources: target}" or "sources: target"
+			f.select(f.write(root, name, content), 1, "target")
+			f.jump(target)
+		end
+	end)
+	it("opens registry URLs from exact scalar spans", function()
+		f.write(root, ".arcadia.root", "")
+		local source = f.write(root, entry, 'maintainers: demo\nsandbox-task: {name: "BUILD X"}\nother: {name: nope}')
+		local opened
+		vim.ui.open = function(url)
+			opened = url
+			return {}
+		end
+		for row, case in ipairs({
+			{ "demo", "https://abc.yandex-team.ru/services/demo" },
+			{ "BUILD X", "https://sandbox.yandex-team.ru/tasks?type=BUILD%20X" },
+		}) do
+			f.select(source, row, case[1])
+			local col = vim.api.nvim_win_get_cursor(0)[2]
+			local refs = require("gf")
+				.matchers().registry_sources
+				.discover(require("gf.range").new(vim.api.nvim_get_current_buf(), row - 1, col, row - 1, col + 1))
+			assert(#refs == 1 and refs[1].range.start_col == col and refs[1].range.end_col == col + #case[1])
+			vim.cmd.normal("gx")
+			assert(opened == case[2])
+		end
+		f.select(source, 3, "nope")
+		f.declines("registry_sources")
+	end)
 	it("reports the resolved missing target without moving", function()
 		local source = f.write(root, entry, "sources: tools/missing")
 		f.write(root, ".arcadia.root", "")
@@ -42,7 +79,6 @@ describe("Arcadia registry sources", function()
 		f.write(root, ".arcadia.root", "")
 		for _, case in ipairs({
 			{ "sources: tools/build", "sources" },
-			{ "job: {sources: tools/build}", "tools" },
 			{ "sources: [tools/build]", "tools" },
 			{ "sources: ${ROOT}/tools", "tools" },
 			{ "sources: ../tools", "tools" },
@@ -52,7 +88,7 @@ describe("Arcadia registry sources", function()
 			f.select(source, 1, case[2])
 			f.declines("registry_sources")
 		end
-		source = f.write(root, "ci/registry/projects-old/build.yaml", "sources: target")
+		source = f.write(root, "ci/registry-old/projects/build.yaml", "sources: target")
 		f.select(source, 1, "target")
 		f.declines("registry_sources")
 		f.write(root, "one/target", "")

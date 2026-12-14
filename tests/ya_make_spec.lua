@@ -45,6 +45,25 @@ describe("ya.make navigation", function()
 
 		gf.setup()
 	end)
+	with_parser("opens only individual Staff arguments", function()
+		for _, macro in ipairs({ "OWNER", "SUBSCRIBER" }) do
+			local line = macro .. '(alice rb:team "bob" g:team) # carol'
+			write(a .. "/mod/ya.make", { line })
+			select(a, 1, line:find("bob", 1, true) - 1)
+			vim.cmd.edit({ bang = true })
+			vim.api.nvim_win_set_cursor(0, { 1, line:find("bob", 1, true) - 1 })
+			local buf = vim.api.nvim_get_current_buf()
+			local refs = gf.matchers().ya_make.discover(require("gf.range").new(buf, 0, 0, 0, #line))
+			assert(#refs == 2 and refs[2].kind == "link")
+			local opened
+			vim.ui.open = function(url)
+				opened = url
+				return {}
+			end
+			vim.cmd.normal("gx")
+			assert(opened == "https://staff.yandex-team.ru/bob")
+		end
+	end)
 	with_parser("follows plain macro arguments against the owning base", function()
 		write(a .. "/lib/ya.make")
 		write(a .. "/mod/lib/ya.make")
@@ -172,6 +191,14 @@ describe("ya.make navigation", function()
 			return get_parser(buf, lang, ...)
 		end
 		assert(declines())
+		vim.api.nvim_buf_set_lines(0, -1, -1, false, { "OWNER(bob)" })
+		local row = vim.api.nvim_buf_line_count(0) - 1
+		assert(
+			#gf.matchers().ya_make.discover(require("gf.range").new(vim.api.nvim_get_current_buf(), row, 6, row, 9))
+				== 0
+		)
+		vim.api.nvim_buf_set_lines(0, row, -1, false, {})
+		vim.bo.modified = false
 		vim.opt_local.isfname:remove("/")
 		write(b .. "/mod/config")
 		vim.cmd.normal("2gf")

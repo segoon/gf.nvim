@@ -8,7 +8,7 @@ Follow a project registry entry to its source tree while browsing Arcadia CI con
 
 ### Requirement: Follow registry sources
 
-In a YAML config beneath the Arcadia source root's `ci/registry/projects/`, gf SHALL resolve the literal top-level `sources` scalar from that root, accepting an optional leading slash. A directory target SHALL open directly.
+In any .yaml file beneath the Arcadia source root's ci/registry/, gf SHALL resolve a named literal sources scalar at any depth from that root, accepting an optional leading slash. A directory target SHALL open directly. Existing top-level project sources navigation SHALL continue for supported YAML filenames.
 
 #### Scenario: Either path spelling
 
@@ -20,7 +20,14 @@ In a YAML config beneath the Arcadia source root's `ci/registry/projects/`, gf S
 - **WHEN** the selected source resolves to an absent path
 - **THEN** gf reports E447 with the resolved path and preserves the buffer and cursor.
 
-#### Scenario: Unrecognized context
 
-- **WHEN** the cursor selects the key, a nested sources field, a sequence item, an expression, or a value outside the registry projects subtree, or the Arcadia root cannot be established
-- **THEN** the matcher declines silently and normal dispatch continues with the original count.
+#### Scenario: Unrecognized context
+- **WHEN** a user selects a sequence item, expression, escaping path, or sources value outside the registry
+- **THEN** the matcher declines silently.
+
+### Requirement: Registry web links
+Within ci/registry/**/*.yaml including direct children, gx SHALL open a literal named maintainers scalar at its ABC service page and a sandbox-task.name scalar at the Sandbox /tasks page with the task type as an encoded type query parameter.
+
+#### Scenario: Task type and maintainer in one entry
+- **WHEN** a registry entry declares sandbox-task.name BUILD and maintainers demo
+- **THEN** selecting BUILD opens https://sandbox.yandex-team.ru/tasks?type=BUILD and selecting demo opens https://abc.yandex-team.ru/services/demo.

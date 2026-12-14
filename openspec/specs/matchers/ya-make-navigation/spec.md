@@ -78,3 +78,10 @@ In a parsed ya.make macro argument the matcher SHALL open literal PEERDIR direct
 #### Scenario: Literal source with spaces
 - **WHEN** the user selects a quoted module-local SRCS argument with spaces
 - **THEN** gf opens the complete source filename and discovery identifies the same argument content.
+
+### Requirement: Open individual owners and subscribers
+In parsed OWNER and SUBSCRIBER arguments, gx SHALL open the selected literal Staff login at https://staff.yandex-team.ru/{login}. Discovery SHALL expose the argument content as a link and decline group prefixes, expressions and comments.
+
+#### Scenario: Mixed people and groups
+- **WHEN** a parsed OWNER or SUBSCRIBER contains `alice rb:team "bob" g:team` and the user selects bob
+- **THEN** gx opens Bob's Staff profile using login `bob` and only alice and bob have Staff link spans.

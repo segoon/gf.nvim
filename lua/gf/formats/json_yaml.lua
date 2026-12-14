@@ -101,8 +101,9 @@ end
 ---@param node TSNode
 ---@param buf integer
 ---@return gf.ScalarSelection?
-function M.selection_at(node, buf)
-	local value, path, key, tag = nil, {}, false, nil
+---@param value? string Pre-decoded scalar text.
+function M.selection_at(node, buf, value)
+	local path, key, tag = {}, false, nil
 	while node do
 		if node:has_error() then
 			return
