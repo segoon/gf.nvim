@@ -91,13 +91,34 @@ local function suffix_at(ctx, node)
 	end
 end
 
+---Malformed lists can expose fragments of escaped words as separate nodes.
+---@param node TSNode
+---@param buf integer
+---@return string?
+local function literal(node, buf)
+	local list = node:parent()
+	if not list or list:has_error() then
+		return
+	end
+	local name = vim.treesitter.get_node_text(node, buf)
+	if not name:find([=[[$%%*?%[%]\\]]=]) then
+		return name
+	end
+end
+
 return {
-	desc = "Follow CURDIR paths beside the containing Makefile",
+	desc = "Follow local Make targets and CURDIR paths",
 	filetypes = { "make" },
 	---@param query gf.Range
 	---@return gf.Reference[]
 	discover = function(query)
 		local refs = {}
+		local candidates = require("gf.candidates")
+		candidates.nodes(query, { make = "(rule (prerequisites (word) @name))" }, function(node)
+			if literal(node, query.buf) then
+				candidates.add(refs, query, "tag", candidates.span(node, query.buf, false))
+			end
+		end)
 		local ranges = require("gf.range")
 		local last = query.end_row + (query.end_col > 0 and 1 or 0)
 		local lines = vim.api.nvim_buf_get_lines(query.buf, query.start_row, last, false)
@@ -109,12 +130,7 @@ return {
 				if node then
 					local suffix, start, stop = suffix_at(ctx, node)
 					if suffix then
-						require("gf.candidates").add(
-							refs,
-							query,
-							"file",
-							ranges.new(query.buf, row, start - 1, row, stop)
-						)
+						candidates.add(refs, query, "file", ranges.new(query.buf, row, start - 1, row, stop))
 					end
 				end
 			end
@@ -122,10 +138,25 @@ return {
 		return refs
 	end,
 	---@param ctx gf.Context
+	---@param ref gf.Reference?
 	---@return gf.Result
-	resolve = function(ctx)
+	resolve = function(ctx, ref)
 		local filename = ctx.filename
 		if not filename then
+			return {}
+		end
+		if ref and ref.kind == "tag" then
+			local syntax = ctx:parse_treesitter({ lang = "make" })
+			if not syntax then
+				return {}
+			end
+			local targets = vim.treesitter.query.parse("make", "(rule (targets (word) @name))")
+			for _, target in targets:iter_captures(syntax.node:tree():root(), ctx.bufnr) do
+				if literal(target, ctx.bufnr) == syntax.text then
+					local row, col = target:start()
+					return { path = filename, line = row + 1, col = col + 1 }
+				end
+			end
 			return {}
 		end
 		local node = context_node(ctx)

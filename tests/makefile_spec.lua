@@ -78,4 +78,72 @@ describe("Make navigation", function()
 		vim.bo.filetype = "make"
 		assert(vim.tbl_isempty(select_ref({ "include $(CURDIR)/absent" }, 1, "CURDIR")))
 	end)
+	it("discovers whole literal prerequisites and keeps CURDIR file-only", function()
+		fixture("spans")
+		local lines = {
+			"all: app.o $(CURDIR)/cfg | out # ignore",
+			"\techo app",
+			"X := value",
+			"other: $(X) pre$(X) *.o %.c a?a?b",
+			"glob: [ab]",
+		}
+		vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+		local discover = require("gf.matchers.makefile").discover
+		local buf = vim.api.nvim_get_current_buf()
+		local range = require("gf.range").new
+		local refs = discover(range(buf, 0, 0, #lines, 0))
+		local found = {}
+		for _, ref in ipairs(refs) do
+			local r = ref.range
+			found[lines[r.start_row + 1]:sub(r.start_col + 1, r.end_col)] = ref.kind
+		end
+		assert(vim.deep_equal({ ["app.o"] = "tag", out = "tag", ["$(CURDIR)/cfg"] = "file" }, found))
+		assert(#refs == 3)
+		assert(vim.deep_equal(range(buf, 0, 5, 0, 10), discover(range(buf, 0, 6, 0, 7))[1].range))
+	end)
+	it("jumps to the first exact live target and returns", function()
+		fixture("live")
+		local lines =
+			{ "check: build test", ".PHONY: test", "all: | test", "TEST:", "test-old:", "lint test:", "test:" }
+		vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+		for _, pos in ipairs({ { 1, 14 }, { 2, 10 }, { 3, 8 } }) do
+			vim.api.nvim_win_set_cursor(0, pos)
+			vim.cmd.normal(vim.keycode("<C-]>"))
+			assert(vim.deep_equal({ 6, 5 }, vim.api.nvim_win_get_cursor(0)))
+			vim.cmd.normal(vim.keycode("<C-t>"))
+			assert(vim.deep_equal(pos, vim.api.nvim_win_get_cursor(0)))
+		end
+	end)
+	it("keeps gf for a file with the same name", function()
+		fixture("collision")
+		vim.opt_local.path = { root }
+		vim.fn.writefile({}, root .. "/app.o")
+		select_ref({ "all: app.o $(CURDIR)/cfg", "app.o:" }, 1, "app.o")
+		vim.cmd.normal(vim.keycode("<C-]>"))
+		assert(vim.deep_equal({ 2, 0 }, vim.api.nvim_win_get_cursor(0)))
+		vim.cmd.normal(vim.keycode("<C-t>"))
+		vim.cmd.normal("gf")
+		assert(require("tests.reference").at(root .. "/app.o"))
+	end)
+	it("delegates counted tags without a local target, filename or parser", function()
+		for _, mode in ipairs({ "missing", "unnamed", "parser" }) do
+			vim.cmd.enew()
+			if mode ~= "unnamed" then
+				vim.api.nvim_buf_set_name(0, root .. "/" .. mode .. ".mk")
+			end
+			local counts = {}
+			vim.keymap.set("n", "<C-]>", function()
+				table.insert(counts, vim.v.count)
+			end, { buffer = true })
+			vim.bo.filetype = "make"
+			if mode == "parser" then
+				vim.treesitter.get_parser = function()
+					return nil
+				end
+			end
+			select_ref({ "all: app.o", mode == "missing" and "%.o:" or "app.o:" }, 1, "app.o")
+			vim.cmd.normal("2" .. vim.keycode("<C-]>"))
+			assert(vim.deep_equal({ 2 }, counts))
+		end
+	end)
 end)

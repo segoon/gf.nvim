@@ -421,6 +421,17 @@ prerequisites, assignment values and recipe commands. Place the cursor on the
 variable or the literal suffix. In /repo/mk/common.mk, $(CURDIR)/rules.mk
 opens /repo/mk/rules.mk. Remove the obsolete vim.b.gf.make_curdir setting.
 
+With the make parser, press <C-]> on test in the first rule below to jump to
+test in the second rule. Press <C-t> to return. >
+    check: build test
+    lint test:
+<
+This works on literal prerequisites, including those after | (order-only).
+The first exact, case-sensitive target in the current buffer wins. Unsaved
+edits count. The matcher skips included files, expansions and pattern rules.
+Tag hints can appear even when there is no local definition. In that case
+<C-]> falls back to ordinary tag lookup. Use gf to open a file of the same name.
+
 Both build matchers decline silently when the relevant parser is unavailable.
 If all matchers decline, native gf receives the original count.
 

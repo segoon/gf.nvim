@@ -48,6 +48,8 @@ Already installed grammars work independently of the installer.
 
 Use `gf` on files and schema pointers, `<C-]>` on named declarations, and `gx` on provider-owned links. Return from a tag jump with `<C-t>`. Unhandled keys fall through to their ordinary behavior.
 
+In a Makefile, press `<C-]>` on `test` in `check: build test` to jump to the first exact target definition in the current buffer, including unsaved edits. Press `<C-t>` to return. Tag hints can appear on prerequisites without a local definition. Use `gf` to open files.
+
 In `ya.make`, use `gx` on an individual login in `OWNER(bob)` or `SUBSCRIBER(bob)` to open the Staff profile.
 
 In `a.yaml`, use `gx` on the root `ci` key, an action key or a release key to open the service page, launches or release timeline. Set `vim.b.gf.tenant` for a non-default CI repository. A nested `service` opens ABC. On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
@@ -106,7 +108,7 @@ Hints cover visible text plus a small margin. For hints immediately on opening a
 | `gitlab_ci` | yaml | Follow GitLab CI job inheritance and tagged references |
 | `idp` | yaml | Follow IDP property schemas and typed project directory defaults |
 | `jsonschema_ref` | json, yaml | Follow local JSON and YAML schema references |
-| `makefile` | make | Follow CURDIR paths beside the containing Makefile |
+| `makefile` | make | Follow local Make targets and CURDIR paths |
 | `openapi_link` | json, yaml | Follow OpenAPI links to local operation IDs |
 | `project_templates` | yaml | Follow project template generator and updater directories |
 | `recipe_config` | yaml | Follow Compose test recipe source and build inputs |
