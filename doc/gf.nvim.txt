@@ -475,6 +475,10 @@ Sandbox. A YAV secret can include a field fragment such as #password.
 Use gf on a literal task value such as common/build.yaml to open that registry
 file. Direct ci.includes values keep their include meaning.
 
+In a.yaml, press gx on an absolute tasklet.account_name value such as
+/root/generic/monium_agent to open the Tasklets account in Arcanum. This
+also works in shared runtime definitions.
+
 On a single-line secret value anywhere in a.yaml, such as token: sec-01cm72hgfzjncwh93xyjx51m2v,
 gx opens the secret in YAV.
 

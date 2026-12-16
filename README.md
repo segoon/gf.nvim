@@ -54,6 +54,8 @@ In `ya.make`, use `gx` on an individual login in `OWNER(bob)` or `SUBSCRIBER(bob
 
 In `a.yaml`, use `gx` on the root `ci` key, an action key or a release key to open the service page, launches or release timeline. Set `vim.b.gf.tenant` for a non-default CI repository. A nested `service` opens ABC. On a review-group role, `gx` opens its ABC team section. A bare `duty` uses the root service, and `devtools:reviewer` opens DevTools review participants.
 
+In `a.yaml`, press `gx` on an absolute `tasklet.account_name` value such as `/root/generic/monium_agent` to open the Tasklets account in Arcanum. This also works in shared runtime definitions.
+
 Numeric `sandbox.container_resource` and `porto_layers` IDs open Sandbox. A single-line YAV secret such as `sec-01cm72hgfzjncwh93xyjx51m2v#password` opens its YAV page at the selected field. Use `gf` on a literal task value such as `common/build.yaml` to open its registry file. Direct `ci.includes` values open included files.
 
 In `ci/registry/**/*.yaml`, use `gf` on `sources`, or `gx` on `maintainers: demo` and `sandbox-task: {name: BUILD}` to open ABC and Sandbox.
