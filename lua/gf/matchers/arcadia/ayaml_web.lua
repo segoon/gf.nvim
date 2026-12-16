@@ -126,6 +126,15 @@ return {
 				url = require("gf.formats.arcadia").abc(s.value)
 			end
 			if not s.key and span.start_row == span.end_row then
+				local path = s.path
+				if
+					path[#path - 1] == "tasklet"
+					and path[#path] == "account_name"
+					and s.value:match("^/root/[^/%s][^%s]*$")
+					and not s.value:find("${", 1, true)
+				then
+					url = "https://a.yandex-team.ru/tasklets/configuration?resource=account&name=" .. component(s.value)
+				end
 				local id, suffix = s.value:match("^(sec%-[%w_]+)(.*)$")
 				if id and #id >= 30 and (suffix == "" or suffix:sub(1, 1) == "#") then
 					url = "https://yav.yandex-team.ru/secret/"

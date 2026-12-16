@@ -29,6 +29,50 @@ describe("a.yaml web navigation", function()
 			assert(url == opened, vim.inspect(opened))
 		end
 	end
+	it("opens Tasklets accounts in shared and inline runtimes", function()
+		local path = f.write(
+			root,
+			"a.yaml",
+			[[shared:
+  tasklet_runtime:
+    tasklet:
+      account_name: /root/generic/monium_agent # shared
+runtime:
+  tasklet:
+    account_name: "/root/generic/demo" # inline]]
+		)
+		f.select(path, 4, "monium_agent")
+		local base = "https://a.yandex-team.ru/tasklets/configuration?resource=account&name=%2Froot%2Fgeneric%2F"
+		check(4, "/root/generic/monium_agent", base .. "monium_agent")
+		check(7, "/root/generic/demo", base .. "demo")
+	end)
+	it("declines unsupported Tasklets account selections", function()
+		local path = f.write(
+			root,
+			"a.yaml",
+			[[tasklet:
+  account_name: /root/demo # comment
+other: {account_name: /root/demo}
+jobs:
+  - tasklet: {account_name: generic/demo}
+  - tasklet: {account_name: /root/}
+  - tasklet:
+      account_name: >-
+        /root/generic
+        demo
+  - tasklet: {account_name: "/root/${account}"}]]
+		)
+		f.select(path, 2, "account_name")
+		check(2, "account_name")
+		check(2, "comment")
+		check(3, "/root/demo")
+		check(5, "generic/demo")
+		check(6, "/root/")
+		check(9, "/root/generic")
+		check(11, "/root/")
+		f.select(f.write(root, "other.yaml", "tasklet: {account_name: /root/demo}"), 1, "/root/demo")
+		check(1, "/root/demo")
+	end)
 	it("uses the current service and repository-relative action directory", function()
 		for _, dir in ipairs({ "tools/demo", "" }) do
 			local path = f.write(
